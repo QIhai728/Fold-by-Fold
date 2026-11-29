@@ -1,2 +1,11 @@
-# Fold-by-Fold
-A little game that teaches you how to fold clothes. Practice folding different garments step by step, from T-shirts to trousers, so you’ll know exactly where to start the next time you do laundry.
+# 叠叠有方 · Fold by Fold
+
+一款练习叠衣服的竖屏微信小游戏。初版包含短袖 T 恤跟练、独立练习和完成后可回看的口诀卡。拖动左右衣身向内折，再将下摆向领口折，点「放进抽屉」完成。独立练习的完成记录保存在当前设备。
+
+## 试玩
+
+双击 `preview.html` 即可在浏览器用鼠标或触屏试玩。浏览器与微信版本使用同一套关卡及手势逻辑。
+
+## 在微信中运行
+
+用微信开发者工具导入项目根目录，选择「小游戏」。项目配置中的 `touristappid` 为占位值；需要真机预览、上传时，请使用自己的微信小游戏 AppID。编译后从封面进入叠衣桌。

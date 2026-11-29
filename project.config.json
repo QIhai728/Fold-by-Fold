@@ -1,0 +1,10 @@
+{
+  "compileType": "game",
+  "appid": "touristappid",
+  "projectname": "Fold-by-Fold",
+  "setting": { "es6": true },
+  "packOptions": { "ignore": [
+    { "type": "file", "value": "preview.html" },
+    { "type": "file", "value": "README.md" }
+  ] }
+}

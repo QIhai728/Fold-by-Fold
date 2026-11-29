@@ -1,0 +1,196 @@
+// All artwork and hit regions share the same 360 × 640 design coordinates.
+function startGame(canvas, options) {
+  const c = canvas.getContext('2d')
+  const ink = '#303f36', paper = '#f6f2e8', green = '#49644f', peach = '#df987e'
+  let screen = 'cover', solo = false, folds = [], hint = false, drag = null
+  let notice = '', buttons = [], press = null, originX, originY, scale, width, height, ratio
+  let finished = false
+  try { finished = !!options.read() } catch (e) {}
+  function resize(w, h, dpr) {
+    width = w; height = h; ratio = Math.min(dpr || 1, 3)
+    const top = options.top || 0, available = h - top - (options.bottom || 0)
+    scale = Math.min(w / 360, available / 640)
+    originX = (w - 360 * scale) / 2
+    originY = top + (available - 640 * scale) / 2
+    canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio)
+    drag = press = null
+    draw()
+  }
+  function path(points, fill, stroke = ink, close = true) {
+    c.beginPath()
+    points.forEach(([x,y], i) => i ? c.lineTo(x,y) : c.moveTo(x,y))
+    if (close) c.closePath()
+    if (fill) { c.fillStyle = fill; c.fill() }
+    if (stroke) { c.strokeStyle = stroke; c.stroke() }
+  }
+  function line(points, color = ink) { path(points, null, color, false) }
+  function box(x,y,w,h,r,fill,stroke) {
+    c.beginPath(); c.moveTo(x+r,y)
+    c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r)
+    c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath()
+    if (fill) { c.fillStyle=fill; c.fill() }
+    if (stroke) { c.strokeStyle=stroke; c.stroke() }
+  }
+  function label(value,x,y,size=16,color=ink,align='left',bold=false) {
+    c.fillStyle=color; c.textAlign=align; c.textBaseline='middle'
+    c.font=(bold?'bold ':'')+size+'px "PingFang SC","Microsoft YaHei",sans-serif'
+    c.fillText(value,x,y)
+  }
+  function button(text,y,action,secondary=false) {
+    box(26,y,308,48,12,secondary?'#e9e6d9':green)
+    label(text,180,y+24,17,secondary?ink:'#fffaf0','center',true)
+    buttons.push({x:26,y,w:308,h:48,action})
+  }
+  function heading(title,sub) {
+    label('FOLD BY FOLD',26,28,12,green,'left',true)
+    line([[26,46],[334,46]],'#b8c0af')
+    label(title,26,90,32,ink,'left',true); label(sub,27,128,15)
+  }
+  function board() {
+    box(24,164,312,324,20,'#e8e7d5')
+    c.save(); c.fillStyle='#c9ccb9'
+    for(let y=180;y<480;y+=14) for(let x=40;x<327;x+=14) c.fillRect(x,y,1.4,1.4)
+    c.restore()
+  }
+  function stack() {
+    const colors=['#95a88a','#e5bd78',peach]
+    colors.forEach((col,i)=>{
+      const x=90+i*4,y=350-i*27
+      box(x,y,176,33,12,col,ink)
+      line([[x+16,y+23],[x+143,y+23],[x+151,y+20]],'#59634e')
+    })
+    path([[98,302],[128,270],[222,270],[269,300],[254,308],[108,308]],peach)
+    line([[146,270],[153,278],[177,280],[189,270]])
+    box(222,306,23,11,2,'#fff4d7',ink)
+  }
+  const wings = {
+    left:[[144,234],[112,242],[72,280],[97,308],[118,293],[117,391],[144,391]],
+    right:[[216,234],[248,242],[288,280],[263,308],[242,293],[243,391],[216,391]]
+  }
+  function progress(part) {
+    return folds.includes(part)?1:drag && drag.part===part?drag.p:0
+  }
+  function shirt() {
+    const front=solo?'#e7b579':'#9bb69e', reverse=solo?'#f1ca93':'#bdd0b3'
+    const bottom=progress('bottom')
+    c.save()
+    if(bottom) { c.beginPath(); c.rect(30,170,300,221-75*bottom); c.clip() }
+    path([[144,234],[162,228],[171,235],[189,235],[198,228],[216,234],[216,391],[144,391]],front)
+    line([[162,228],[167,241],[180,245],[193,241],[198,228]],green)
+    for(const part of ['left','right']) {
+      const hinge=part==='left'?144:216, p=progress(part)
+      const flip=Math.cos(Math.PI*p)
+      const transform=([x,y])=>[hinge+(x-hinge)*flip,y-6*Math.sin(Math.PI*p)]
+      path(wings[part].map(transform),p>.5?reverse:front)
+      line((part==='left'?[[78,276],[102,303]]:[[282,276],[258,303]]).map(transform),green)
+    }
+    c.restore()
+    if(bottom) {
+      const edge=391-150*bottom
+      path([[144,316],[216,316],[216,edge],[144,edge]],bottom>.5?reverse:front)
+      line([[150,edge],[210,edge]],green)
+    }
+    if(folds.length<3 && (!solo || hint) && !drag) {
+      const part=nextPart()
+      c.save(); c.setLineDash([5,5])
+      if(part==='bottom') line([[135,316],[225,316]],green)
+      else {const x=part==='left'?144:216;line([[x,241],[x,397]],green)}
+      c.restore()
+      const x=part==='left'?99:part==='right'?261:181, y=part==='bottom'?369:278
+      c.save();c.translate(x,y);c.rotate(part==='left'?0:part==='right'?Math.PI:-Math.PI/2)
+      line([[0,0],[33,0],[26,-6]]);line([[33,0],[26,6]]);c.restore()
+    }
+  }
+  function nextPart(){return ['left','right','bottom'].find(p=>!folds.includes(p))}
+  function start(independent) {
+    solo=independent; folds=[]; hint=false; notice='';screen='play'
+  }
+  function prompt() {
+    if(notice) return notice
+    if(folds.length===3) return '叠好了，把它放进抽屉吧。'
+    if(solo && !hint) return '试试看，你记得下一折吗？'
+    return {left:'捏住左侧衣身，向中间折。',right:'捏住右侧衣身，向中间折。',bottom:'把下摆向上折，对齐领口。'}[nextPart()]
+  }
+  function storeShirt(){
+    if(solo){ finished=true; try{options.save()}catch(e){} }
+    screen=solo?'done':'stored'
+  }
+  function draw() {
+    c.setTransform(ratio,0,0,ratio,0,0);c.fillStyle=paper;c.fillRect(0,0,width,height)
+    c.translate(originX,originY);c.scale(scale,scale);c.lineWidth=1.7;c.lineJoin='round';c.lineCap='round'
+    buttons=[]
+    if(screen==='cover' || screen==='menu') {
+      const cover=screen==='cover'
+      heading(cover?'叠叠有方':'我的叠衣桌',cover?'从一件 T 恤开始，学会自己收衣服。':'短袖 T 恤 · 基础折法')
+      board();stack()
+      label(cover?'两边往里收，下摆找领口。':finished?'已学会 · 短袖 T 恤':'第一课 · 短袖 T 恤',180,434,16,green,'center',true)
+      button(cover?'进入叠衣桌':'开始跟练',510,()=>cover?screen='menu':start(false))
+      if(!cover) button('独立练习',568,()=>start(true),true)
+    } else if(screen==='play') {
+      heading(solo?'独立练习':'跟着叠',prompt());board();shirt()
+      label('短袖 T 恤',45,189,13,green,'left',true)
+      label(folds.length+' / 3',314,189,13,green,'right',true)
+      for(let i=0;i<3;i++) box(128+i*36,452,30,5,2,i<folds.length?green:'#bdc4b1')
+      if(folds.length===3) button('放进抽屉',505,storeShirt)
+      else if(solo) button(hint?'收起提示':'看一步提示',505,()=>{hint=!hint;notice=''},true)
+      if(folds.length) button('撤回上一折',562,()=>{folds.pop();notice=''},true)
+      label('主菜单',333,28,14,green,'right')
+      buttons.push({x:258,y:5,w:80,h:40,action:()=>{screen='menu'}})
+    } else {
+      const done=screen==='done'
+      heading(done?'叠衣口诀卡':'第一件，收好了',done?'短袖 T 恤 · 抽屉折法':'换一件颜色，试着自己叠一次。')
+      board()
+      if(done){
+        ;['左侧衣身往里收','右侧衣身往里收','提起下摆，对齐领口'].forEach((s,i)=>{
+          c.save();c.translate(0,198+i*83);c.translate(19,-64);c.scale(.34,.34)
+          const saved=folds;folds=['left','right','bottom'].slice(0,i+1);shirt();folds=saved;c.restore()
+          label(s,128,222+i*83,15)
+        })
+        label('拿一件自己的 T 恤试试吧。',180,452,15,green,'center',true)
+      } else stack()
+      button(done?'再练一次':'开始独立练习',510,()=>start(true))
+      button('回到主菜单',568,()=>{screen='menu'},true)
+    }
+    if(screen==='menu' && finished){
+      label('口诀卡',332,28,14,green,'right')
+      buttons.push({x:261,y:5,w:77,h:40,action:()=>{screen='done'}})
+    }
+  }
+  function position(x,y){return [(x-originX)/scale,(y-originY)/scale]}
+  function inside(b,x,y){return x>=b.x && x<=b.x+b.w && y>=b.y && y<=b.y+b.h}
+  function down(px,py,id){
+    if(drag || press) return
+    const [x,y]=position(px,py), target=buttons.find(b=>inside(b,x,y))
+    if(target){press={target,id};return}
+    if(screen!=='play'||folds.length===3)return
+    let part
+    if(y>=237 && y<=396 && x>=68 && x<145)part='left'
+    if(y>=237 && y<=396 && x>215 && x<=292)part='right'
+    if(y>=323 && y<=402 && x>=144 && x<=216)part='bottom'
+    if(!part || folds.includes(part)) return
+    if(part==='bottom' && folds.length<2){notice='先把两侧衣身折进来。';draw();return}
+    notice='';drag={x,y,part,p:0,id};draw()
+  }
+  function move(px,py,id){
+    if(!drag || drag.id!==id)return
+    const [x,y]=position(px,py)
+    const distance=drag.part==='bottom'?(drag.y-y)/115:(x-drag.x)*(drag.part==='left'?1:-1)/82
+    drag.p=Math.max(0,Math.min(1,distance));draw()
+  }
+  function up(px,py,id){
+    if(press && id===press.id){
+      const target=press.target;press=null
+      if(inside(target,...position(px,py)))target.action()
+    } else if(drag && drag.id===id){
+      move(px,py,id)
+      if(drag.p>=.65){folds.push(drag.part);hint=false}
+      else notice=solo&&!hint?'还差一点，再试一次。':'沿折线再拖远一点。'
+      drag=null
+    }
+    draw()
+  }
+  function cancel(){drag=press=null;draw()}
+  resize(options.width,options.height,options.ratio)
+  return {down,move,up,cancel,resize}
+}
+if(typeof module!=='undefined')module.exports=startGame
