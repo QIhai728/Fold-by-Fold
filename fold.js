@@ -9,7 +9,16 @@ function startGame(canvas, options) {
     {id:'pants', name:'长裤', key:'foldByFoldPantsFinished'}
   ]
   const finished = new Set()
-  try { for(const item of clothes) if(options.read(item.key)) finished.add(item.id) } catch (e) {}
+  function readFinished(){
+    try {
+      for(const item of clothes) if(options.read(item.key)) finished.add(item.id)
+    } catch (e) {}
+  }
+  readFinished()
+  function showCards(){
+    readFinished()
+    screen='cards'
+  }
   function resize(w, h, dpr) {
     width = w; height = h; ratio = Math.min(dpr || 1, 3)
     const top = options.top || 0, available = h - top - (options.bottom || 0)
@@ -293,11 +302,20 @@ function startGame(canvas, options) {
         button('下一步 · 挑一件衣服',574,openBasket)
       }
     } else if(screen==='cards'){
-      heading('叠衣口诀卡',finished.size?'选择要复习的衣物。':'完成一次独立训练，就能在这里复习。')
+      heading('叠衣口诀卡','选择衣物，查看口诀或去练习。')
       board()
-      clothes.filter(item=>finished.has(item.id)).forEach((item,index)=>button(item.name,230+index*85,()=>{
-        start(true,item.id);screen='done'
-      },true))
+      clothes.forEach((item,index)=>{
+        const unlocked=finished.has(item.id)
+        const y=218+index*84
+        box(40,y,280,68,12,'#f1eadb','#c9bfa9')
+        label(item.name,56,y+22,17,ink,'left',true)
+        label(unlocked?'已解锁':'独立训练完成后解锁',56,y+47,12,green)
+        label(unlocked?'查看口诀 ›':'去练习 ›',304,y+34,14,green,'right',true)
+        buttons.push({x:40,y,w:280,h:68,action:()=>{
+          start(true,item.id)
+          if(unlocked)screen='done'
+        }})
+      })
       button('回到主菜单',550,()=>{screen='menu'},true)
     } else if(screen==='basket'){
       heading('今日衣篮',packed.length?'第一件已收好，点选篮里剩下的一件。':'点一下篮里的衣服，开始折叠。')
@@ -344,7 +362,7 @@ function startGame(canvas, options) {
     }
     if(showDesk && !options.homeVisibility){
       label('口诀卡',332,28,14,green,'right')
-      buttons.push({x:261,y:5,w:77,h:40,action:()=>{screen='cards'}})
+      buttons.push({x:261,y:5,w:77,h:40,action:showCards})
     }
     if(screen==='cover'){
       buttons=[]
@@ -399,7 +417,7 @@ function startGame(canvas, options) {
   resize(options.width,options.height,options.ratio)
   return {down,move,up,cancel,resize,
     enterBasket(mode){independentMode=mode==='solo';openBasket();draw()},
-    openCards(){screen='cards';draw()}
+    openCards(){showCards();draw()}
   }
 }
 if(typeof module!=='undefined')module.exports=startGame
