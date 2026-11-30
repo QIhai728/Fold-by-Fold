@@ -1,8 +1,8 @@
 // All artwork and hit regions share the same 360 × 640 design coordinates.
 function startGame(canvas, options) {
   const c = canvas.getContext('2d')
-  const ink = '#303f36', paper = '#f6f2e8', green = '#49644f', peach = '#df987e'
-  let screen = 'cover', solo = false, folds = [], hint = false, drag = null
+  const ink = '#22342a', paper = '#f3eee3', green = '#3e5c46', peach = '#df987e'
+  let screen = options.homeVisibility ? 'menu' : 'cover', solo = false, folds = [], hint = false, drag = null
   let notice = '', buttons = [], press = null, originX, originY, scale, width, height, ratio
   const clothes = [
     {id:'shirt', name:'短袖 T 恤', key:'foldByFoldFinished'},
@@ -51,10 +51,7 @@ function startGame(canvas, options) {
     label(title,26,90,32,ink,'left',true); label(sub,27,128,15)
   }
   function board() {
-    box(24,164,312,324,20,'#e8e7d5')
-    c.save(); c.fillStyle='#c9ccb9'
-    for(let y=180;y<480;y+=14) for(let x=40;x<327;x+=14) c.fillRect(x,y,1.4,1.4)
-    c.restore()
+    box(24,164,312,324,20,'#fbf7ee','#ddd4c2')
   }
   function stack() {
     const colors=['#95a88a','#e5bd78',peach]
@@ -75,7 +72,7 @@ function startGame(canvas, options) {
     return folds.includes(part)?1:drag && drag.part===part?drag.p:0
   }
   function shirt() {
-    const front=solo?'#e7b579':'#9bb69e', reverse=solo?'#f1ca93':'#bdd0b3'
+    const front=(solo || basket)?'#e7b579':'#9bb69e', reverse=(solo || basket)?'#f1ca93':'#bdd0b3'
     const bottom=progress('bottom')
     c.save()
     if(bottom) { c.beginPath(); c.rect(30,170,300,221-75*bottom); c.clip() }
@@ -105,6 +102,7 @@ function startGame(canvas, options) {
       line([[0,0],[33,0],[26,-6]]);line([[33,0],[26,6]]);c.restore()
     }
   }
+  let independentMode=false
   let garment = 'shirt', basket = false, packed = []
   const total = () => garment === 'pants' ? 2 : 3
   function openBasket() {
@@ -145,14 +143,14 @@ function startGame(canvas, options) {
       path([[65,62],[85,39],[104,32],[124,38],[139,29],[159,35],
             [179,58],[165,73],[155,67],[158,112],[85,112],[87,69],[78,77]],'#e7b579')
       path([[104,32],[114,42],[125,45],[135,40],[139,29],[128,34],[119,35]],'#f5d3a4')
-      buttons.push({x:64,y:y+29,w:113,h:74,action:()=>start(true,'shirt',true)})
+      buttons.push({x:64,y:y+29,w:113,h:74,action:()=>start(independentMode,'shirt',true)})
     }
     if(!packed.includes('pants')){
       path([[200,32],[271,38],[281,112],[247,111],[234,77],[230,112],[190,112]],'#8da8b4')
       path([[200,32],[271,38],[273,49],[198,43]],'#aec3cb')
       line([[238,46],[235,68],[231,73]])
       line([[263,49],[258,60],[249,62]])
-      buttons.push({x:190,y:y+30,w:92,h:73,action:()=>start(true,'pants',true)})
+      buttons.push({x:190,y:y+30,w:92,h:73,action:()=>start(independentMode,'pants',true)})
     }
     path([[45,101],[315,101],[302,153],[59,153]],'#dcb989')
     for(let i=0;i<10;i++)line([[61+i*25,107],[68+i*25,148]],'#b18d63')
@@ -189,44 +187,62 @@ function startGame(canvas, options) {
   function prompt() {
     if(notice) return notice
     if(folds.length===total()) return '叠好了，把它放进抽屉吧。'
-    if(solo && !hint) return '试试看，你记得下一折吗？'
+    if(solo) return garment==='pants'?'裤腿先对齐，裤脚找裤腰。':'两边往里收，下摆找领口。'
     if(garment==='pants') return folds.length?'提起叠好的裤脚，向上对齐裤腰。':'把一条裤腿向另一条对折。'
     return {left:'捏住左侧衣身，向中间折。',right:'捏住右侧衣身，向中间折。',bottom:'把下摆向上折，对齐领口。'}[nextPart()]
   }
   function storeGarment(){
+    if(solo){ finished.add(garment); try{options.save(clothes.find(item=>item.id===garment).key)}catch(e){} }
     if(basket){
       packed.push(garment)
       screen=packed.length===2?'drawer':'basket'
       return
     }
     if(!solo && garment==='pants'){screen='pantsStored';return}
-    if(solo){ finished.add(garment); try{options.save(clothes.find(item=>item.id===garment).key)}catch(e){} }
     screen=solo?'done':'stored'
   }
   function draw() {
     c.setTransform(ratio,0,0,ratio,0,0);c.fillStyle=paper;c.fillRect(0,0,width,height)
     c.translate(originX,originY);c.scale(scale,scale);c.lineWidth=1.7;c.lineJoin='round';c.lineCap='round'
+    if(options.homeVisibility)options.homeVisibility(screen==='menu')
     buttons=[]
     if(screen==='cover'){
       heading('叠叠有方','从一件 T 恤开始，学会自己收衣服。')
       board();stack();label('两边往里收，下摆找领口。',180,434,16,green,'center',true)
       button('进入叠衣桌',510,()=>{screen='menu'})
     } else if(screen==='menu'){
-      heading('我的叠衣桌','先选练习方式，再挑一件衣服。')
+      if(!options.homeVisibility){
+        label('叠叠有方',22,21,15,ink,'left',true)
+        label('FOLD BY FOLD',22,39,10,green)
+        line([[20,52],[340,52]],'#c9bfa9')
+        label('我的叠衣桌',20,84,30,ink,'left',true)
+        label('先选怎么练，再从今日衣篮挑一件。',20,119,14)
+        label('今天想怎么练？',20,153,13,green)
+        ;['跟练','独立训练'].forEach((title,index)=>{
+          const y=170+index*71, selected=independentMode===Boolean(index)
+          box(20,y,320,71,10,selected?'#e8eee3':'#fbf7ee','#ddd4c2')
+          if(selected)box(20,y+8,3,55,1,green)
+          label(title,36,y+21,17,ink,'left',true)
+          label(index?'只看口诀，自己叠 · 约 2 分钟':'一步一步，跟着做 · 约 3 分钟',36,y+48,13)
+          box(304,y+26,18,18,9,selected?green:paper,'#7f8a7d')
+          if(selected)line([[308,y+35],[312,y+39],[318,y+31]],'#fff')
+          buttons.push({x:20,y,w:320,h:71,action:()=>{independentMode=Boolean(index)}})
+        })
+        box(20,334,320,83,16,'#fbf7ee','#ddd4c2')
+        label('今日衣篮',36,356,15,ink,'left',true)
+        label('2 件待叠',324,356,12,green,'right')
+        label('短袖 T 恤　　　　长裤',36,390,14)
+        label('叠前准备',24,456,13,green,'left',true)
+        label(independentMode?'动手前想一想：第一折，要把哪两处对齐？':'把衣服铺平，找一找领口或裤腰的位置。',24,481,14)
+        label(independentMode?'已选「独立训练」· 约 2 分钟':'已选「跟练」· 约 3 分钟',180,554,12,green,'center')
+        button('下一步 · 挑一件衣服',574,openBasket)
+      }
+    } else if(screen==='cards'){
+      heading('叠衣口诀卡',finished.size?'选择要复习的衣物。':'完成一次独立训练，就能在这里复习。')
       board()
-      button('跟练',226,()=>{screen='guided'})
-      button('独立训练',310,()=>{screen='training'},true)
-      button('今日衣篮',510,openBasket)
-    } else if(['guided','training','cards'].includes(screen)){
-      const cards=screen==='cards', independent=screen==='training'
-      const title=cards?'叠衣口诀卡':independent?'独立训练':'跟练'
-      heading(title,cards?'选择要复习的衣物。':independent?'选一件衣服，试着自己叠好。':'选一件衣服，沿着折线一步步叠。')
-      board()
-      const items=cards?clothes.filter(item=>finished.has(item.id)):clothes
-      items.forEach((item,index)=>button(item.name,230+index*85,()=>{
-        start(independent || cards,item.id)
-        if(cards)screen='done'
-      }))
+      clothes.filter(item=>finished.has(item.id)).forEach((item,index)=>button(item.name,230+index*85,()=>{
+        start(true,item.id);screen='done'
+      },true))
       button('回到主菜单',550,()=>{screen='menu'},true)
     } else if(screen==='basket'){
       heading('今日衣篮',packed.length?'第一件已收好，点选篮里剩下的一件。':'点一下篮里的衣服，开始折叠。')
@@ -249,7 +265,7 @@ function startGame(canvas, options) {
       label(folds.length+' / '+total(),314,189,13,green,'right',true)
       for(let i=0;i<total();i++) box(128+i*36,452,30,5,2,i<folds.length?green:'#bdc4b1')
       if(folds.length===total()) button('放进抽屉',505,storeGarment)
-      else if(solo) button(hint?'收起提示':'看一步提示',505,()=>{hint=!hint;notice=''},true)
+
       if(folds.length) button('撤回上一折',562,()=>{folds.pop();notice=''},true)
       label('主菜单',333,28,14,green,'right')
       buttons.push({x:258,y:5,w:80,h:40,action:()=>{screen='menu'}})
@@ -271,7 +287,7 @@ function startGame(canvas, options) {
       button(done?'再练一次':'开始独立训练',510,()=>start(true,garment))
       button('回到主菜单',568,()=>{screen='menu'},true)
     }
-    if(screen==='menu' && finished.size){
+    if(screen==='menu' && !options.homeVisibility){
       label('口诀卡',332,28,14,green,'right')
       buttons.push({x:261,y:5,w:77,h:40,action:()=>{screen='cards'}})
     }
@@ -318,6 +334,9 @@ function startGame(canvas, options) {
   }
   function cancel(){drag=press=null;draw()}
   resize(options.width,options.height,options.ratio)
-  return {down,move,up,cancel,resize}
+  return {down,move,up,cancel,resize,
+    enterBasket(mode){independentMode=mode==='solo';openBasket();draw()},
+    openCards(){screen='cards';draw()}
+  }
 }
 if(typeof module!=='undefined')module.exports=startGame

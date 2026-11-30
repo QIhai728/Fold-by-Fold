@@ -1,13 +1,126 @@
 <!doctype html>
-<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>叠叠有方 · Fold by Fold</title>
-<style>*{box-sizing:border-box}html,body{margin:0;height:100%;background:#f5efe2}canvas{display:block;width:100%;height:100%;touch-action:none}</style>
-<canvas aria-label="叠叠有方，触控叠衣小游戏"></canvas>
-<script src="fold.js"></script><script>
-const canvas=document.querySelector('canvas')
-const game=startGame(canvas,{width:innerWidth,height:innerHeight,ratio:devicePixelRatio,read:key=>localStorage.getItem(key),save:key=>localStorage.setItem(key,'1')})
-canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);game.down(e.clientX,e.clientY,e.pointerId)}
-canvas.onpointermove=e=>game.move(e.clientX,e.clientY,e.pointerId)
-canvas.onpointerup=e=>game.up(e.clientX,e.clientY,e.pointerId)
-canvas.onpointercancel=game.cancel
-onresize=()=>game.resize(innerWidth,innerHeight,devicePixelRatio)
-</script></html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>我的叠衣桌 · 叠叠有方</title>
+<style>
+:root{--bg:#F3EEE3;--surface:#FBF7EE;--surface-2:#F1EADB;--ink:#22342A;--ink-2:#5C695E;--primary:#3E5C46;--primary-press:#314A38;--primary-soft:#E8EEE3;--line:#DDD4C2;--line-strong:#C9BFA9;--control-line:#7F8A7D;--accent:#8A4B33;--accent-soft:#F4E2D7;--focus:#2C6B4B;--dock-height:128px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",sans-serif;line-break:strict;word-break:normal;overflow-wrap:break-word}
+.wrap{width:min(calc(100% - 40px),440px);margin-inline:auto}
+svg{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.defs,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;margin:-1px}
+header{min-height:56px;padding-block:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line-strong)}
+.brand,.pill,.name,.basket-title,.cta,.garment,.basket-head{display:flex;align-items:center}
+.brand{gap:8px}.brand>svg{width:20px;height:20px;color:var(--primary)}
+.brand b,.brand small{display:block}.brand b{font-size:.875rem;font-weight:600}.brand small{font-size:.625rem;letter-spacing:.14em;color:var(--ink-2);margin-top:2px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+#cardsButton{min-height:44px;padding:2px 0}.pill{min-height:40px;gap:6px;padding:6px 12px;border:1px solid var(--control-line);border-radius:999px;font-size:.8125rem}.pill svg{width:16px;height:16px}
+#cardsButton:hover .pill{background:var(--surface-2)}#cardsButton:active .pill{background:var(--line)}
+main{padding-bottom:calc(var(--dock-height) + 20px)}
+.intro{padding-top:28px}.group-title{font-weight:600;color:var(--ink-2)}
+.prep{margin:24px 4px 0;padding-left:12px;border-left:2px dashed var(--line-strong)}.prep h2{margin:0;color:var(--primary);font-size:.8125rem;font-weight:600}.prep p{margin:4px 0 0;font-size:.875rem;line-height:1.65;color:var(--ink-2)}
+h1{font-size:2rem;line-height:1.25;font-weight:700;margin:0 0 8px}
+.subtitle{font-size:.9375rem;line-height:1.65;margin:0;color:var(--ink-2)}
+fieldset{min-width:0;border:0;padding:0;margin:28px 0 0}.group-title{padding:0;margin:0 0 8px;font-size:.8125rem}
+.panel,.basket{border:1px solid var(--line);border-radius:20px;background:var(--surface)}
+.panel{overflow:hidden}.row{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr) 22px;gap:12px;align-items:center;min-height:100px;padding:16px;cursor:pointer;transition:background-color 160ms}
+.row+.row:after{content:"";position:absolute;top:0;left:68px;right:16px;border-top:1px solid var(--line)}
+.row:hover{background:var(--surface-2)}.row:active{background:var(--line)}
+.row.selected{background:var(--primary-soft)}.selected:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--primary)}
+.row:focus-within{outline:2px solid var(--focus);outline-offset:-4px}
+.icon,.check{display:grid;place-items:center}.icon{width:40px;height:40px;border-radius:12px;background:var(--surface-2);color:var(--primary)}.icon svg{width:24px;height:24px}.selected .icon{background:var(--primary);color:white}
+.name{gap:8px;flex-wrap:wrap;font-size:1.0625rem;font-weight:600;line-height:1.4}
+.badge{font-size:.6875rem;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:999px}
+.desc,.meta{display:block}.desc{margin-top:4px;font-size:.875rem;line-height:1.5}.meta{margin-top:4px;color:var(--ink-2);font-size:.75rem;line-height:1.5}
+.check{width:22px;height:22px;border:1.5px solid var(--control-line);border-radius:50%}.check svg{opacity:0;transform:scale(.75);transition:opacity 180ms,transform 180ms}
+.selected .check{background:var(--primary);border-color:var(--primary);color:white}.selected .check svg{opacity:1;transform:scale(1)}
+.basket{margin-top:24px;padding:16px}.basket-head{justify-content:space-between;gap:8px;flex-wrap:wrap}.basket-title{margin:0;font-size:.9375rem;font-weight:600;gap:8px}.count{font-size:.75rem;color:var(--ink-2)}
+.items{display:flex;margin-top:16px}.garment{flex:1;min-width:0;gap:8px;padding:4px 0;color:var(--primary);font-size:.6875rem}.garment+.garment{border-left:1px solid var(--line);padding-left:12px}.garment svg{width:30px;height:30px}.empty{border:1px dashed var(--control-line);padding:12px;color:var(--ink-2)}
+footer{position:fixed;z-index:2;inset:auto 0 0;padding:20px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,var(--bg) 20px)}
+.status{text-align:center;font-size:.75rem;color:var(--ink-2);margin:0 0 8px}.flash{animation:fade 120ms ease-out}.cta{width:100%;min-height:54px;padding:12px 36px;position:relative;justify-content:center;border-radius:16px;background:var(--primary);color:white;font-size:1.0625rem;font-weight:600}.cta svg{position:absolute;right:16px;width:16px;height:16px}.cta:hover,.cta:active{background:var(--primary-press)}.cta:active{transform:translateY(1px)}
+.toast{position:fixed;z-index:3;bottom:calc(var(--dock-height) + 4px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 40px);background:var(--surface);border:1px solid var(--control-line);padding:8px 12px;border-radius:12px;font-size:.875rem}.toast:empty{display:none}
+.intro,fieldset,.basket{animation:enter 240ms both}fieldset{animation-delay:40ms}.basket{animation-delay:80ms}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}}@keyframes fade{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}body.playing{overflow:hidden}body.playing #home,[hidden]{display:none!important}</style>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="fold" viewBox="0 0 24 24"><path d="M3 5h18v14H3z M3 5l9 9 9-9 M12 14v5"/></symbol>
+<symbol id="card" viewBox="0 0 24 24"><path d="M3 6h15v13H3z M7 3h14v13 M6 10h8 M6 14h5"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M3 6h2m3 0h12M3 12h2m3 0h6M3 18h2m3 0h4 M16 13l5 4-5 4z"/></symbol>
+<symbol id="solo" viewBox="0 0 24 24"><path d="m5 4 5-1 3 3 3-3 4 2v8M5 4l-2 5 3 2 1-2v11h6M8 4l2 5 3-3 3 3 2-5 M15 17l2 2 5-5"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+<symbol id="basket" viewBox="0 0 24 24"><path d="m6 10 5-7m7 7-5-7M2 10h20l-3 10H5z M9 13v4m6-4v4"/></symbol>
+<symbol id="tee" viewBox="0 0 32 32"><path d="m10 5 3-1q3 5 6 0l3 1 7 6-4 5-3-2v14H10V14l-3 2-4-5z M11 25h10"/></symbol>
+<symbol id="pants" viewBox="0 0 32 32"><path d="M8 3h16l3 26h-8l-3-17-3 17H5z M8 7h16 M17 7v4"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+</svg>
+<div id="home"><header class="wrap"><div class="brand"><svg aria-hidden="true"><use href="#fold"/></svg><div><b>叠叠有方</b><small>FOLD BY FOLD</small></div></div>
+<button id="cardsButton"><span class="pill"><svg aria-hidden="true"><use href="#card"/></svg>口诀卡</span></button></header>
+<main class="wrap"><section class="intro"><h1>我的叠衣桌</h1><p class="subtitle">先选怎么练，再从今日衣篮挑一件。</p></section>
+<fieldset><legend class="group-title">今天想怎么练？</legend><div class="panel" id="modes"></div></fieldset>
+<section class="basket" aria-labelledby="basketTitle"><div class="basket-head"><h2 class="basket-title" id="basketTitle"><svg aria-hidden="true"><use href="#basket"/></svg>今日衣篮</h2><span class="count" id="count" aria-hidden="true"></span></div><div id="items" class="items" aria-hidden="true"></div><span id="summary" class="sr"></span></section><aside class="prep"><h2>叠前准备</h2><p id="prepText"></p></aside></main>
+<footer><div class="wrap"><p class="status" id="status" aria-live="polite"></p><button class="cta" id="next"><span></span><svg aria-hidden="true"><use href="#arrow"/></svg></button></div></footer>
+</div><canvas id="table" aria-label="叠衣练习桌" hidden></canvas><script src="fold.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
+// 模式选择：原生单选组负责 Tab 和方向键交互。时长为原型示例。
+const modes=[
+ {id:'guided',title:'跟练',desc:'一步一步，跟着做',tips:'有提示',minutes:3,icon:'list'},
+ {id:'solo',title:'独立训练',desc:'只看口诀，自己叠',tips:'无提示',minutes:2,icon:'solo'}
+];
+let selected='guided';
+try{const stored=sessionStorage.getItem('foldMenuMode');if(modes.some(m=>m.id===stored))selected=stored}catch{}
+function updateMode(id){
+ selected=id;
+ const mode=modes.find(m=>m.id===id);
+ prepText.textContent=id==='guided'?'把衣服铺平，找一找领口或裤腰的位置。':'动手前想一想：第一折，要把哪两处对齐？';
+ document.querySelectorAll('.row').forEach(row=>row.classList.toggle('selected',row.querySelector('input').checked));
+ $('status').textContent='已选「'+mode.title+'」· 约 '+mode.minutes+' 分钟';
+ $('status').classList.remove('flash');void $('status').offsetWidth;$('status').classList.add('flash');
+ try{sessionStorage.setItem('foldMenuMode',id)}catch{}
+}
+for(const mode of modes){
+ const row=document.createElement('label');row.className='row';
+ row.innerHTML='<input class="sr" type="radio" name="practice" value="'+mode.id+'"><span class="icon">'+icon(mode.icon)+'</span><span><span class="name">'+mode.title+(mode.id==='guided'?'<span class="badge">推荐</span>':'')+'</span><span class="desc">'+mode.desc+'</span><span class="meta">'+mode.tips+' · 约 '+mode.minutes+' 分钟</span></span><span class="check">'+icon('tick')+'</span>';
+ const radio=row.querySelector('input');radio.checked=mode.id===selected;radio.onchange=()=>updateMode(mode.id);$('modes').append(row);
+}
+updateMode(selected);
+// 衣篮预览：沿用现版的两种衣物，数量和无障碍摘要来自同一份数据。
+const garments=[{name:'短袖 T 恤',icon:'tee'},{name:'长裤',icon:'pants'}];
+function renderBasket(list){
+ $('count').textContent=list.length+' 件待叠';
+ $('items').replaceChildren();
+ for(const garment of list.slice(0,3)){
+  const item=document.createElement('span');item.className='garment';
+  item.innerHTML=icon(garment.icon);item.append(document.createTextNode(garment.name));$('items').append(item);
+ }
+ if(!list.length){const empty=document.createElement('span');empty.className='empty';empty.textContent='衣篮空着';$('items').append(empty)}
+ $('summary').textContent=list.length?'今日衣篮有'+list.map(g=>g.name).join('、')+'，共 '+list.length+' 件。':'衣篮空着';
+ $('next').firstElementChild.textContent=list.length?'下一步 · 挑一件衣服':'去装一件衣服';
+}
+renderBasket(garments);
+// 模式选择与口诀卡接入同一个游戏实例，返回首页时保留选择。
+const canvas=$('table');
+const game=startGame(canvas,{
+ width:innerWidth,height:innerHeight,ratio:devicePixelRatio,
+ read:key=>localStorage.getItem(key),save:key=>localStorage.setItem(key,'1'),
+ homeVisibility(visible){
+   canvas.hidden=visible;
+   document.body.classList.toggle('playing',!visible);
+ }
+});
+$('next').onclick=()=>game.enterBasket(selected);
+$('cardsButton').onclick=()=>game.openCards();
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);game.down(e.clientX,e.clientY,e.pointerId)};
+canvas.onpointermove=e=>game.move(e.clientX,e.clientY,e.pointerId);
+canvas.onpointerup=e=>game.up(e.clientX,e.clientY,e.pointerId);
+canvas.onpointercancel=game.cancel;
+onresize=()=>game.resize(innerWidth,innerHeight,devicePixelRatio);
+const footer=document.querySelector('footer');
+function fitDock(){document.documentElement.style.setProperty('--dock-height',Math.ceil(footer.getBoundingClientRect().height)+'px')}
+new ResizeObserver(fitDock).observe(footer);fitDock();
+</script>
+</html>
