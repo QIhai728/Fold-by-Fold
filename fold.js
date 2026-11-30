@@ -133,14 +133,49 @@ function startGame(canvas, options) {
       else {line([[150,356],[182,356],[175,351]]);line([[182,356],[175,361]])}
     }
   }
-  function drawer() {
-    box(46,260,268,126,14,'#ccae8d',ink)
-    box(56,269,248,87,9,'#a68e74',ink)
-    box(69,291,96,54,7,'#e7b579',ink)
-    line([[97,292],[104,300],[126,300],[135,292]])
-    box(194,282,75,63,6,'#aec3cb',ink)
-    line([[198,292],[266,292]])
-    line([[161,370],[199,370]])
+  function clothesBasket(y) {
+    c.save(); c.translate(0,y)
+    // The back rim sits behind the garments; the shallow front hides their hems.
+    box(48,67,264,69,22,'#ae8663',ink)
+    if(!packed.includes('shirt')){
+      path([[65,62],[85,39],[104,32],[124,38],[139,29],[159,35],
+            [179,58],[165,73],[155,67],[158,112],[85,112],[87,69],[78,77]],'#e7b579')
+      path([[104,32],[114,42],[125,45],[135,40],[139,29],[128,34],[119,35]],'#f5d3a4')
+      buttons.push({x:64,y:y+29,w:113,h:74,action:()=>start(true,'shirt',true)})
+    }
+    if(!packed.includes('pants')){
+      path([[200,32],[271,38],[281,112],[247,111],[234,77],[230,112],[190,112]],'#8da8b4')
+      path([[200,32],[271,38],[273,49],[198,43]],'#aec3cb')
+      line([[238,46],[235,68],[231,73]])
+      line([[263,49],[258,60],[249,62]])
+      buttons.push({x:190,y:y+30,w:92,h:73,action:()=>start(true,'pants',true)})
+    }
+    path([[45,101],[315,101],[302,153],[59,153]],'#dcb989')
+    for(let i=0;i<10;i++)line([[61+i*25,107],[68+i*25,148]],'#b18d63')
+    line([[53,122],[308,122]],'#b18d63');line([[57,138],[305,138]],'#b18d63')
+    box(43,97,274,11,5,'#ecd0a4',ink)
+    c.restore()
+  }
+  function drawer(y) {
+    c.save();c.translate(0,y)
+    box(42,0,276,112,12,'#d9b695',ink)
+    box(51,8,258,78,8,'#ebd8b7',ink)
+    line([[180,10],[180,83]],'#b69a76')
+    packed.forEach((item,index)=>{
+      c.save();c.translate(index*129,0)
+      if(item==='shirt'){
+        box(69,21,94,54,7,'#e7b579',ink)
+        path([[93,22],[103,31],[119,34],[132,29],[138,22]],'#f4d29e')
+        line([[75,66],[156,66]],'#aa794b')
+      } else {
+        box(77,17,79,60,5,'#8da8b4',ink)
+        box(77,17,79,11,3,'#aec3cb',ink)
+        line([[117,28],[117,41],[112,45]])
+        line([[146,29],[142,39],[133,42]])
+      }
+      c.restore()
+    })
+    box(161,94,38,5,2,ink);c.restore()
   }
   function nextPart(){return ['left','right','bottom'].find(p=>!folds.includes(p))}
   function start(independent, item='shirt', inBasket=false) {
@@ -180,16 +215,17 @@ function startGame(canvas, options) {
       button('长裤 · 跟练',353,()=>start(false,'pants'))
       button('今日衣篮',510,openBasket)
     } else if(screen==='basket'){
-      heading('今日衣篮','挑一件衣服，自己想想第一折。')
-      board();label('已收好 '+packed.length+' / 2 件',180,224,18,green,'center',true)
-      if(!packed.includes('shirt'))button('拿起短袖 T 恤',274,()=>start(true,'shirt',true))
-      if(!packed.includes('pants'))button('拿起长裤',350,()=>start(true,'pants',true))
+      heading('今日衣篮',packed.length?'第一件已收好，点选篮里剩下的一件。':'点一下篮里的衣服，开始折叠。')
+      board()
+      clothesBasket(packed.length?170:230)
+      if(packed.length)drawer(352)
+      label('已收好 '+packed.length+' / 2 件',180,514,16,green,'center',true)
       button('回到主菜单',550,()=>{screen='menu'},true)
     } else if(screen==='drawer' || screen==='pantsStored'){
       const both=screen==='drawer'
       heading(both?'衣篮收好了':'长裤收好了',both?'今天的两件衣服，都进了抽屉。':'裤腿先对齐，裤脚找裤腰。')
       board()
-      if(both)drawer()
+      if(both)drawer(267)
       else pants()
       button(both?'再收一篮':'试试今日衣篮',510,openBasket)
       button('回到主菜单',568,()=>{screen='menu'},true)
