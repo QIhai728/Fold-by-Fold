@@ -64,6 +64,59 @@ function startGame(canvas, options) {
     line([[146,270],[153,278],[177,280],[189,270]])
     box(222,306,23,11,2,'#fff4d7',ink)
   }
+  const coverButton = {x:24,y:554,w:312,h:54}
+  const coverDuration = 400
+  let coverStartedAt = null
+  let coverProgress = 0
+  function drawCover(){
+    c.save()
+    c.globalAlpha = 1-Math.max(0,(coverProgress-.72)/.28)
+    c.save()
+    c.setTransform(ratio,0,0,ratio,0,0)
+    c.fillStyle=paper
+    c.fillRect(0,0,width,height)
+    c.restore()
+    label('叠叠有方',180,135,36,ink,'center',true)
+    label('FOLD BY FOLD',180,173,12,green,'center')
+    c.save()
+    c.translate(28,215)
+    line([[32,194],[272,194]],'#c9bfa9')
+    path([[104,55],[127,49],[139,58],[156,58],[169,49],[196,55],[207,170],[104,172]],
+      '#a8bfa7',green)
+    line([[128,50],[135,62],[148,66],[161,62],[168,50]],green)
+    const unfolded = Math.min(1,coverProgress/.75)
+    const angle = Math.PI*(1+Math.cos(Math.PI*unfolded))/2
+    c.save()
+    c.translate(104,0)
+    c.scale(Math.cos(angle),1)
+    const side = angle>Math.PI/2 ? '#c5d2bc' : '#a8bfa7'
+    path([[0,55],[-29,58],[-70,91],[-48,118],[-28,105],[-28,172],[0,172]],side,green)
+    line([[-66,94],[-46,115]],green)
+    c.restore()
+    c.setLineDash([4,5])
+    line([[104,64],[104,168]],green)
+    c.restore()
+    const pressed=!!press || coverStartedAt!==null
+    const y=coverButton.y+(pressed?1:0)
+    box(coverButton.x,y,coverButton.w,coverButton.h,16,pressed?'#314a38':green)
+    label('打开叠衣桌',180,y+27,17,'#fff','center',true)
+    line([[297,y+27],[311,y+27],[306,y+22]],'#fff')
+    line([[311,y+27],[306,y+32]],'#fff')
+    c.restore()
+  }
+  function openDesk(){
+    if(coverStartedAt!==null)return
+    coverStartedAt=Date.now()
+    const requestFrame=typeof requestAnimationFrame==='function'
+      ? requestAnimationFrame : callback=>setTimeout(callback,16)
+    function advance(){
+      coverProgress=Math.min(1,(Date.now()-coverStartedAt)/coverDuration)
+      if(coverProgress===1)screen='menu'
+      draw()
+      if(screen==='cover')requestFrame(advance)
+    }
+    requestFrame(advance)
+  }
   const wings = {
     left:[[144,234],[112,242],[72,280],[97,308],[118,293],[117,391],[144,391]],
     right:[[216,234],[248,242],[288,280],[263,308],[242,293],[243,391],[216,391]]
@@ -206,11 +259,13 @@ function startGame(canvas, options) {
     c.translate(originX,originY);c.scale(scale,scale);c.lineWidth=1.7;c.lineJoin='round';c.lineCap='round'
     if(options.homeVisibility)options.homeVisibility(screen==='menu')
     buttons=[]
-    if(screen==='cover'){
-      heading('叠叠有方','从一件 T 恤开始，学会自己收衣服。')
-      board();stack();label('两边往里收，下摆找领口。',180,434,16,green,'center',true)
-      button('进入叠衣桌',510,()=>{screen='menu'})
-    } else if(screen==='menu'){
+    if(screen==='cover' && coverProgress===0){
+      drawCover()
+      if(coverStartedAt===null)buttons.push({...coverButton,action:openDesk})
+      return
+    }
+    const showDesk = screen==='menu' || screen==='cover'
+    if(showDesk){
       if(!options.homeVisibility){
         label('叠叠有方',22,21,15,ink,'left',true)
         label('FOLD BY FOLD',22,39,10,green)
@@ -287,9 +342,13 @@ function startGame(canvas, options) {
       button(done?'再练一次':'开始独立训练',510,()=>start(true,garment))
       button('回到主菜单',568,()=>{screen='menu'},true)
     }
-    if(screen==='menu' && !options.homeVisibility){
+    if(showDesk && !options.homeVisibility){
       label('口诀卡',332,28,14,green,'right')
       buttons.push({x:261,y:5,w:77,h:40,action:()=>{screen='cards'}})
+    }
+    if(screen==='cover'){
+      buttons=[]
+      drawCover()
     }
   }
   function position(x,y){return [(x-originX)/scale,(y-originY)/scale]}
@@ -297,7 +356,11 @@ function startGame(canvas, options) {
   function down(px,py,id){
     if(drag || press) return
     const [x,y]=position(px,py), target=buttons.find(b=>inside(b,x,y))
-    if(target){press={target,id};return}
+    if(target){
+      press={target,id}
+      if(screen==='cover')draw()
+      return
+    }
     if(screen!=='play'||folds.length===total())return
     let part
     if(garment==='pants'){

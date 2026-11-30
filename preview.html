@@ -41,8 +41,30 @@ fieldset{min-width:0;border:0;padding:0;margin:28px 0 0}.group-title{padding:0;m
 footer{position:fixed;z-index:2;inset:auto 0 0;padding:20px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,var(--bg) 20px)}
 .status{text-align:center;font-size:.75rem;color:var(--ink-2);margin:0 0 8px}.flash{animation:fade 120ms ease-out}.cta{width:100%;min-height:54px;padding:12px 36px;position:relative;justify-content:center;border-radius:16px;background:var(--primary);color:white;font-size:1.0625rem;font-weight:600}.cta svg{position:absolute;right:16px;width:16px;height:16px}.cta:hover,.cta:active{background:var(--primary-press)}.cta:active{transform:translateY(1px)}
 .toast{position:fixed;z-index:3;bottom:calc(var(--dock-height) + 4px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 40px);background:var(--surface);border:1px solid var(--control-line);padding:8px 12px;border-radius:12px;font-size:.875rem}.toast:empty{display:none}
-.intro,fieldset,.basket{animation:enter 240ms both}fieldset{animation-delay:40ms}.basket{animation-delay:80ms}
-@keyframes enter{from{opacity:0;transform:translateY(8px)}}@keyframes fade{from{opacity:0}}
+@keyframes fade{from{opacity:0}}
+.entry{display:grid}
+.entry>#home,.welcome{grid-area:1/1;min-width:0}
+.welcome{
+  z-index:3;display:grid;align-content:center;min-height:100svh;
+  padding:calc(28px + env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom));
+  background:var(--bg);text-align:center
+}
+.welcome .wrap{display:grid;justify-items:center;gap:clamp(24px,6svh,56px)}
+.welcome h1{font-size:clamp(1.75rem,9.6vw,2.25rem);margin:0}
+.welcome-brand{margin:8px 0 0;color:var(--primary);font-size:.75rem;letter-spacing:.14em}
+.welcome-shirt{width:min(100%,304px);height:auto;display:block;color:var(--primary)}
+.shirt-flap{transform-origin:104px 0;transform:scaleX(-1)}
+.welcome .cta{max-width:320px}
+.welcome.is-opening{
+  pointer-events:none;
+  animation:welcome-out 400ms linear both
+}
+.welcome.is-opening .shirt-flap{animation:unfold-shirt 300ms ease-in-out forwards}
+.welcome.is-opening .shirt-flap path:first-child{animation:turn-fabric 300ms linear forwards}
+.welcome.is-opening .cta{background:var(--primary-press);transform:translateY(1px)}
+@keyframes welcome-out{0%,72%{opacity:1}to{opacity:0}}
+@keyframes unfold-shirt{to{transform:scaleX(1)}}
+@keyframes turn-fabric{0%,49%{fill:#C5D2BC}50%,100%{fill:#A8BFA7}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}body.playing{overflow:hidden}body.playing #home,[hidden]{display:none!important}</style>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -56,13 +78,30 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}body.play
 <symbol id="pants" viewBox="0 0 32 32"><path d="M8 3h16l3 26h-8l-3-17-3 17H5z M8 7h16 M17 7v4"/></symbol>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
 </svg>
-<div id="home"><header class="wrap"><div class="brand"><svg aria-hidden="true"><use href="#fold"/></svg><div><b>叠叠有方</b><small>FOLD BY FOLD</small></div></div>
+<div class="entry">
+<section class="welcome" id="welcome" aria-labelledby="welcomeTitle">
+ <div class="wrap">
+  <div><h1 id="welcomeTitle">叠叠有方</h1><p class="welcome-brand">FOLD BY FOLD</p></div>
+  <svg class="welcome-shirt" viewBox="0 0 304 214" aria-hidden="true">
+   <path d="M32 194H272" stroke="#C9BFA9"/>
+   <path d="M104 55 127 49 139 58H156L169 49 196 55 207 170 104 172Z" fill="#A8BFA7"/>
+   <path d="m128 50 7 12 13 4 13-4 7-12"/>
+   <g class="shirt-flap">
+    <path d="M104 55 75 58 34 91 56 118 76 105V172H104Z" fill="#C5D2BC"/>
+    <path d="m38 94 20 21"/>
+   </g>
+   <path d="M104 64V168" stroke-dasharray="4 5"/>
+  </svg>
+  <button class="cta" id="openDesk" type="button">打开叠衣桌 <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+ </div>
+</section>
+<div id="home" hidden inert><header class="wrap"><div class="brand"><svg aria-hidden="true"><use href="#fold"/></svg><div><b>叠叠有方</b><small>FOLD BY FOLD</small></div></div>
 <button id="cardsButton"><span class="pill"><svg aria-hidden="true"><use href="#card"/></svg>口诀卡</span></button></header>
-<main class="wrap"><section class="intro"><h1>我的叠衣桌</h1><p class="subtitle">先选怎么练，再从今日衣篮挑一件。</p></section>
+<main class="wrap"><section class="intro"><h1 id="deskTitle" tabindex="-1">我的叠衣桌</h1><p class="subtitle">先选怎么练，再从今日衣篮挑一件。</p></section>
 <fieldset><legend class="group-title">今天想怎么练？</legend><div class="panel" id="modes"></div></fieldset>
 <section class="basket" aria-labelledby="basketTitle"><div class="basket-head"><h2 class="basket-title" id="basketTitle"><svg aria-hidden="true"><use href="#basket"/></svg>今日衣篮</h2><span class="count" id="count" aria-hidden="true"></span></div><div id="items" class="items" aria-hidden="true"></div><span id="summary" class="sr"></span></section><aside class="prep"><h2>叠前准备</h2><p id="prepText"></p></aside></main>
 <footer><div class="wrap"><p class="status" id="status" aria-live="polite"></p><button class="cta" id="next"><span></span><svg aria-hidden="true"><use href="#arrow"/></svg></button></div></footer>
-</div><canvas id="table" aria-label="叠衣练习桌" hidden></canvas><script src="fold.js"></script>
+</div></div><canvas id="table" aria-label="叠衣练习桌" hidden></canvas><script src="fold.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
@@ -122,5 +161,30 @@ onresize=()=>game.resize(innerWidth,innerHeight,devicePixelRatio);
 const footer=document.querySelector('footer');
 function fitDock(){document.documentElement.style.setProperty('--dock-height',Math.ceil(footer.getBoundingClientRect().height)+'px')}
 new ResizeObserver(fitDock).observe(footer);fitDock();
+
+const welcome=$('welcome');
+const home=$('home');
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function finishOpening(){
+ welcome.hidden=true;
+ home.hidden=false;
+ home.inert=false;
+ fitDock();
+ window.scrollTo(0,0);
+ $('deskTitle').focus({preventScroll:true});
+}
+$('openDesk').onclick=()=>{
+ if(reduceMotion.matches){finishOpening();return}
+ if(welcome.classList.contains('is-opening'))return;
+ welcome.classList.add('is-opening');
+ home.hidden=false;
+ fitDock();
+};
+welcome.addEventListener('animationend',event=>{
+ if(event.target===welcome && event.animationName==='welcome-out')finishOpening();
+});
+reduceMotion.addEventListener('change',event=>{
+ if(event.matches && !welcome.hidden && welcome.classList.contains('is-opening'))finishOpening();
+});
 </script>
 </html>
