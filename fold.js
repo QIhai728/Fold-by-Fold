@@ -4,8 +4,12 @@ function startGame(canvas, options) {
   const ink = '#303f36', paper = '#f6f2e8', green = '#49644f', peach = '#df987e'
   let screen = 'cover', solo = false, folds = [], hint = false, drag = null
   let notice = '', buttons = [], press = null, originX, originY, scale, width, height, ratio
-  let finished = false
-  try { finished = !!options.read() } catch (e) {}
+  const clothes = [
+    {id:'shirt', name:'短袖 T 恤', key:'foldByFoldFinished'},
+    {id:'pants', name:'长裤', key:'foldByFoldPantsFinished'}
+  ]
+  const finished = new Set()
+  try { for(const item of clothes) if(options.read(item.key)) finished.add(item.id) } catch (e) {}
   function resize(w, h, dpr) {
     width = w; height = h; ratio = Math.min(dpr || 1, 3)
     const top = options.top || 0, available = h - top - (options.bottom || 0)
@@ -195,8 +199,8 @@ function startGame(canvas, options) {
       screen=packed.length===2?'drawer':'basket'
       return
     }
-    if(garment==='pants'){screen='pantsStored';return}
-    if(solo){ finished=true; try{options.save()}catch(e){} }
+    if(!solo && garment==='pants'){screen='pantsStored';return}
+    if(solo){ finished.add(garment); try{options.save(clothes.find(item=>item.id===garment).key)}catch(e){} }
     screen=solo?'done':'stored'
   }
   function draw() {
@@ -208,12 +212,22 @@ function startGame(canvas, options) {
       board();stack();label('两边往里收，下摆找领口。',180,434,16,green,'center',true)
       button('进入叠衣桌',510,()=>{screen='menu'})
     } else if(screen==='menu'){
-      heading('我的叠衣桌','选一件衣服跟练，或收好今天的一篮。')
+      heading('我的叠衣桌','先选练习方式，再挑一件衣服。')
       board()
-      button('短袖 T 恤 · 跟练',211,()=>start(false))
-      button('短袖 T 恤 · 独立练习',273,()=>start(true),true)
-      button('长裤 · 跟练',353,()=>start(false,'pants'))
+      button('跟练',226,()=>{screen='guided'})
+      button('独立训练',310,()=>{screen='training'},true)
       button('今日衣篮',510,openBasket)
+    } else if(['guided','training','cards'].includes(screen)){
+      const cards=screen==='cards', independent=screen==='training'
+      const title=cards?'叠衣口诀卡':independent?'独立训练':'跟练'
+      heading(title,cards?'选择要复习的衣物。':independent?'选一件衣服，试着自己叠好。':'选一件衣服，沿着折线一步步叠。')
+      board()
+      const items=cards?clothes.filter(item=>finished.has(item.id)):clothes
+      items.forEach((item,index)=>button(item.name,230+index*85,()=>{
+        start(independent || cards,item.id)
+        if(cards)screen='done'
+      }))
+      button('回到主菜单',550,()=>{screen='menu'},true)
     } else if(screen==='basket'){
       heading('今日衣篮',packed.length?'第一件已收好，点选篮里剩下的一件。':'点一下篮里的衣服，开始折叠。')
       board()
@@ -227,10 +241,10 @@ function startGame(canvas, options) {
       board()
       if(both)drawer(267)
       else pants()
-      button(both?'再收一篮':'试试今日衣篮',510,openBasket)
+      button(both?'再收一篮':'开始长裤独立训练',510,both?openBasket:()=>start(true,'pants'))
       button('回到主菜单',568,()=>{screen='menu'},true)
     } else if(screen==='play') {
-      heading(solo?'独立练习':'跟着叠',prompt());board();if(garment==='pants')pants();else shirt()
+      heading(solo?'独立训练':'跟着叠',prompt());board();if(garment==='pants')pants();else shirt()
       label(garment==='pants'?'长裤':'短袖 T 恤',45,189,13,green,'left',true)
       label(folds.length+' / '+total(),314,189,13,green,'right',true)
       for(let i=0;i<total();i++) box(128+i*36,452,30,5,2,i<folds.length?green:'#bdc4b1')
@@ -241,22 +255,25 @@ function startGame(canvas, options) {
       buttons.push({x:258,y:5,w:80,h:40,action:()=>{screen='menu'}})
     } else {
       const done=screen==='done'
-      heading(done?'叠衣口诀卡':'第一件，收好了',done?'短袖 T 恤 · 抽屉折法':'换一件颜色，试着自己叠一次。')
+      heading(done?'叠衣口诀卡':'第一件，收好了',done?(garment==='pants'?'长裤 · 对折收纳':'短袖 T 恤 · 抽屉折法'):'换一件颜色，试着自己叠一次。')
       board()
       if(done){
-        ;['左侧衣身往里收','右侧衣身往里收','提起下摆，对齐领口'].forEach((s,i)=>{
+        const isPants=garment==='pants'
+        const steps=isPants?['先把两条裤腿对齐','提起裤脚，对齐裤腰']:['左侧衣身往里收','右侧衣身往里收','提起下摆，对齐领口']
+        const parts=isPants?['left','cuffs']:['left','right','bottom']
+        steps.forEach((s,i)=>{
           c.save();c.translate(0,198+i*83);c.translate(19,-64);c.scale(.34,.34)
-          const saved=folds;folds=['left','right','bottom'].slice(0,i+1);shirt();folds=saved;c.restore()
+          const saved=folds;folds=parts.slice(0,i+1);if(isPants)pants();else shirt();folds=saved;c.restore()
           label(s,128,222+i*83,15)
         })
-        label('拿一件自己的 T 恤试试吧。',180,452,15,green,'center',true)
+        label(isPants?'拿一条自己的长裤试试吧。':'拿一件自己的 T 恤试试吧。',180,452,15,green,'center',true)
       } else stack()
-      button(done?'再练一次':'开始独立练习',510,()=>start(true))
+      button(done?'再练一次':'开始独立训练',510,()=>start(true,garment))
       button('回到主菜单',568,()=>{screen='menu'},true)
     }
-    if(screen==='menu' && finished){
+    if(screen==='menu' && finished.size){
       label('口诀卡',332,28,14,green,'right')
-      buttons.push({x:261,y:5,w:77,h:40,action:()=>{screen='done'}})
+      buttons.push({x:261,y:5,w:77,h:40,action:()=>{screen='cards'}})
     }
   }
   function position(x,y){return [(x-originX)/scale,(y-originY)/scale]}

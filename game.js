@@ -9,8 +9,8 @@ const game = startGame(canvas, {
   ratio: windowInfo.pixelRatio,
   top: Math.max(safe ? safe.top : 0, menu.bottom + 4),
   bottom: safe ? Math.max(0, windowInfo.windowHeight - safe.bottom) : 0,
-  read: () => wx.getStorageSync('foldByFoldFinished'),
-  save: () => wx.setStorageSync('foldByFoldFinished', true)
+  read: key => wx.getStorageSync(key),
+  save: key => wx.setStorageSync(key, true)
 })
 function touch(handler) {
   return event => {
