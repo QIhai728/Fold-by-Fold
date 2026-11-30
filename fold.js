@@ -101,17 +101,66 @@ function startGame(canvas, options) {
       line([[0,0],[33,0],[26,-6]]);line([[33,0],[26,6]]);c.restore()
     }
   }
+  let garment = 'shirt', basket = false, packed = []
+  const total = () => garment === 'pants' ? 2 : 3
+  function openBasket() {
+    packed=[]; basket=true; screen='basket'
+  }
+  function pants() {
+    const leftLeg=[[180,231],[140,231],[133,397],[166,399],[180,285]]
+    const moving=folds[0] || (drag && drag.part) || 'left'
+    const mirror=moving==='right'
+    const flip=progress(moving), lift=progress('cuffs')
+    c.save()
+    if(mirror){c.translate(360,0);c.scale(-1,1)}
+    c.save();c.beginPath();c.rect(114,220,132,181-84*lift);c.clip()
+    const half=(factor,tint)=>{
+      const map=([x,y])=>[180+(x-180)*factor,y]
+      path(leftLeg.map(map),tint)
+      line([[140,242],[180,242]].map(map))
+      line([[137,390],[165,392]].map(map))
+      line([[142,248],[153,246],[151,258],[141,263]].map(map),'#576c72')
+    }
+    half(-1,'#8da8b4');half(Math.cos(Math.PI*flip),flip>.5?'#aec3cb':'#8da8b4')
+    c.restore()
+    if(lift){const edge=399-168*lift;path([[187,315],[224,315],[227,edge],[194,edge]],'#acc2cb');line([[196,edge],[225,edge]])}
+    c.restore()
+    if(!drag && folds.length<2 && (!solo || hint)){
+      const cuff=folds.length===1, x=mirror?149:211
+      c.save();c.setLineDash([5,5])
+      line(cuff?[[x-26,315],[x+26,315]]:[[180,226],[180,405]],green);c.restore()
+      if(cuff){line([[x,375],[x,344],[x-5,351]]);line([[x,344],[x+5,351]])}
+      else {line([[150,356],[182,356],[175,351]]);line([[182,356],[175,361]])}
+    }
+  }
+  function drawer() {
+    box(46,260,268,126,14,'#ccae8d',ink)
+    box(56,269,248,87,9,'#a68e74',ink)
+    box(69,291,96,54,7,'#e7b579',ink)
+    line([[97,292],[104,300],[126,300],[135,292]])
+    box(194,282,75,63,6,'#aec3cb',ink)
+    line([[198,292],[266,292]])
+    line([[161,370],[199,370]])
+  }
   function nextPart(){return ['left','right','bottom'].find(p=>!folds.includes(p))}
-  function start(independent) {
+  function start(independent, item='shirt', inBasket=false) {
+    garment=item; basket=inBasket
     solo=independent; folds=[]; hint=false; notice='';screen='play'
   }
   function prompt() {
     if(notice) return notice
-    if(folds.length===3) return '叠好了，把它放进抽屉吧。'
+    if(folds.length===total()) return '叠好了，把它放进抽屉吧。'
     if(solo && !hint) return '试试看，你记得下一折吗？'
+    if(garment==='pants') return folds.length?'提起叠好的裤脚，向上对齐裤腰。':'把一条裤腿向另一条对折。'
     return {left:'捏住左侧衣身，向中间折。',right:'捏住右侧衣身，向中间折。',bottom:'把下摆向上折，对齐领口。'}[nextPart()]
   }
-  function storeShirt(){
+  function storeGarment(){
+    if(basket){
+      packed.push(garment)
+      screen=packed.length===2?'drawer':'basket'
+      return
+    }
+    if(garment==='pants'){screen='pantsStored';return}
     if(solo){ finished=true; try{options.save()}catch(e){} }
     screen=solo?'done':'stored'
   }
@@ -119,19 +168,37 @@ function startGame(canvas, options) {
     c.setTransform(ratio,0,0,ratio,0,0);c.fillStyle=paper;c.fillRect(0,0,width,height)
     c.translate(originX,originY);c.scale(scale,scale);c.lineWidth=1.7;c.lineJoin='round';c.lineCap='round'
     buttons=[]
-    if(screen==='cover' || screen==='menu') {
-      const cover=screen==='cover'
-      heading(cover?'叠叠有方':'我的叠衣桌',cover?'从一件 T 恤开始，学会自己收衣服。':'短袖 T 恤 · 基础折法')
-      board();stack()
-      label(cover?'两边往里收，下摆找领口。':finished?'已学会 · 短袖 T 恤':'第一课 · 短袖 T 恤',180,434,16,green,'center',true)
-      button(cover?'进入叠衣桌':'开始跟练',510,()=>cover?screen='menu':start(false))
-      if(!cover) button('独立练习',568,()=>start(true),true)
+    if(screen==='cover'){
+      heading('叠叠有方','从一件 T 恤开始，学会自己收衣服。')
+      board();stack();label('两边往里收，下摆找领口。',180,434,16,green,'center',true)
+      button('进入叠衣桌',510,()=>{screen='menu'})
+    } else if(screen==='menu'){
+      heading('我的叠衣桌','选一件衣服跟练，或收好今天的一篮。')
+      board()
+      button('短袖 T 恤 · 跟练',211,()=>start(false))
+      button('短袖 T 恤 · 独立练习',273,()=>start(true),true)
+      button('长裤 · 跟练',353,()=>start(false,'pants'))
+      button('今日衣篮',510,openBasket)
+    } else if(screen==='basket'){
+      heading('今日衣篮','挑一件衣服，自己想想第一折。')
+      board();label('已收好 '+packed.length+' / 2 件',180,224,18,green,'center',true)
+      if(!packed.includes('shirt'))button('拿起短袖 T 恤',274,()=>start(true,'shirt',true))
+      if(!packed.includes('pants'))button('拿起长裤',350,()=>start(true,'pants',true))
+      button('回到主菜单',550,()=>{screen='menu'},true)
+    } else if(screen==='drawer' || screen==='pantsStored'){
+      const both=screen==='drawer'
+      heading(both?'衣篮收好了':'长裤收好了',both?'今天的两件衣服，都进了抽屉。':'裤腿先对齐，裤脚找裤腰。')
+      board()
+      if(both)drawer()
+      else pants()
+      button(both?'再收一篮':'试试今日衣篮',510,openBasket)
+      button('回到主菜单',568,()=>{screen='menu'},true)
     } else if(screen==='play') {
-      heading(solo?'独立练习':'跟着叠',prompt());board();shirt()
-      label('短袖 T 恤',45,189,13,green,'left',true)
-      label(folds.length+' / 3',314,189,13,green,'right',true)
-      for(let i=0;i<3;i++) box(128+i*36,452,30,5,2,i<folds.length?green:'#bdc4b1')
-      if(folds.length===3) button('放进抽屉',505,storeShirt)
+      heading(solo?'独立练习':'跟着叠',prompt());board();if(garment==='pants')pants();else shirt()
+      label(garment==='pants'?'长裤':'短袖 T 恤',45,189,13,green,'left',true)
+      label(folds.length+' / '+total(),314,189,13,green,'right',true)
+      for(let i=0;i<total();i++) box(128+i*36,452,30,5,2,i<folds.length?green:'#bdc4b1')
+      if(folds.length===total()) button('放进抽屉',505,storeGarment)
       else if(solo) button(hint?'收起提示':'看一步提示',505,()=>{hint=!hint;notice=''},true)
       if(folds.length) button('撤回上一折',562,()=>{folds.pop();notice=''},true)
       label('主菜单',333,28,14,green,'right')
@@ -162,8 +229,15 @@ function startGame(canvas, options) {
     if(drag || press) return
     const [x,y]=position(px,py), target=buttons.find(b=>inside(b,x,y))
     if(target){press={target,id};return}
-    if(screen!=='play'||folds.length===3)return
+    if(screen!=='play'||folds.length===total())return
     let part
+    if(garment==='pants'){
+      if(!folds.length && y>=232 && y<=405 && x>=130 && x<=230)part=x<180?'left':'right'
+      const targetX=folds[0]==='left'?209:151
+      if(folds.length===1 && y>=339 && y<=405 && Math.abs(x-targetX)<=24)part='cuffs'
+      if(!part)return
+      notice='';drag={x,y,part,p:0,id};draw();return
+    }
     if(y>=237 && y<=396 && x>=68 && x<145)part='left'
     if(y>=237 && y<=396 && x>215 && x<=292)part='right'
     if(y>=323 && y<=402 && x>=144 && x<=216)part='bottom'
@@ -174,7 +248,7 @@ function startGame(canvas, options) {
   function move(px,py,id){
     if(!drag || drag.id!==id)return
     const [x,y]=position(px,py)
-    const distance=drag.part==='bottom'?(drag.y-y)/115:(x-drag.x)*(drag.part==='left'?1:-1)/82
+    const distance=(drag.part==='bottom'||drag.part==='cuffs')?(drag.y-y)/115:(x-drag.x)*(drag.part==='left'?1:-1)/82
     drag.p=Math.max(0,Math.min(1,distance));draw()
   }
   function up(px,py,id){
