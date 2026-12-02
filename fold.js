@@ -174,6 +174,8 @@ function startGame(canvas, options) {
   }
   let independentMode=false
   let garment = 'shirt', basket = false, packed = []
+  const takeDuration = 320
+  let takeProgress = 0
   const stowDuration = 450
   let stowProgress = 0
   let stowingItem = null
@@ -181,7 +183,7 @@ function startGame(canvas, options) {
   function openBasket() {
     packed=[]; basket=true; screen='basket'
   }
-  function pants(steps=folds, gesture=drag) {
+  function pants(steps=folds, gesture=drag, showGuide=!solo || hint) {
     const leftLeg=[[180,231],[140,231],[133,397],[166,399],[180,285]]
     const moving=steps[0] || (gesture && gesture.part) || 'left'
     const mirror=moving==='right'
@@ -200,7 +202,7 @@ function startGame(canvas, options) {
     c.restore()
     if(lift){const edge=399-168*lift;path([[187,315],[224,315],[227,edge],[194,edge]],'#acc2cb');line([[196,edge],[225,edge]])}
     c.restore()
-    if(!gesture && steps.length<2 && (!solo || hint)){
+    if(!gesture && steps.length<2 && showGuide){
       const cuff=steps.length===1, x=mirror?149:211
       c.save();c.setLineDash([5,5])
       line(cuff?[[x-26,315],[x+26,315]]:[[180,226],[180,405]],green);c.restore()
@@ -208,29 +210,80 @@ function startGame(canvas, options) {
       else {line([[150,356],[182,356],[175,351]]);line([[182,356],[175,361]])}
     }
   }
-  function clothesBasket(y, pendingGarment) {
+  function basketGarment(id){
+    if(id==='shirt'){
+      path([[65,62],[85,39],[104,32],[124,38],[139,29],[159,35],
+            [179,58],[165,73],[155,67],[158,112],[85,112],[87,69],[78,77]],'#e7b579')
+      path([[104,32],[114,42],[125,45],[135,40],[139,29],[128,34],[119,35]],'#f5d3a4')
+    } else {
+      path([[200,32],[271,38],[281,112],[247,111],[234,77],[230,112],[190,112]],'#8da8b4')
+      path([[200,32],[271,38],[273,49],[198,43]],'#aec3cb')
+      line([[238,46],[235,68],[231,73]])
+      line([[263,49],[258,60],[249,62]])
+    }
+  }
+  function clothesBasket(y, pendingGarment){
     c.save(); c.translate(0,y)
     // The back rim sits behind the garments; the shallow front hides their hems.
     box(48,67,264,69,22,'#ae8663',ink)
     const isRemaining = id=>id!==pendingGarment && !packed.some(item=>item.id===id)
     if(isRemaining('shirt')){
-      path([[65,62],[85,39],[104,32],[124,38],[139,29],[159,35],
-            [179,58],[165,73],[155,67],[158,112],[85,112],[87,69],[78,77]],'#e7b579')
-      path([[104,32],[114,42],[125,45],[135,40],[139,29],[128,34],[119,35]],'#f5d3a4')
-      if(!pendingGarment)buttons.push({x:64,y:y+29,w:113,h:74,action:()=>start(independentMode,'shirt',true)})
+      basketGarment('shirt')
+      if(!pendingGarment)buttons.push({x:64,y:y+29,w:113,h:74,action:()=>takeFromBasket('shirt')})
     }
     if(isRemaining('pants')){
-      path([[200,32],[271,38],[281,112],[247,111],[234,77],[230,112],[190,112]],'#8da8b4')
-      path([[200,32],[271,38],[273,49],[198,43]],'#aec3cb')
-      line([[238,46],[235,68],[231,73]])
-      line([[263,49],[258,60],[249,62]])
-      if(!pendingGarment)buttons.push({x:190,y:y+30,w:92,h:73,action:()=>start(independentMode,'pants',true)})
+      basketGarment('pants')
+      if(!pendingGarment)buttons.push({x:190,y:y+30,w:92,h:73,action:()=>takeFromBasket('pants')})
     }
     path([[45,101],[315,101],[302,153],[59,153]],'#dcb989')
     for(let i=0;i<10;i++)line([[61+i*25,107],[68+i*25,148]],'#b18d63')
     line([[53,122],[308,122]],'#b18d63');line([[57,138],[305,138]],'#b18d63')
     box(43,97,274,11,5,'#ecd0a4',ink)
     c.restore()
+  }
+  function easeBetween(value,start,end){
+    const t=Math.max(0,Math.min(1,(value-start)/(end-start)))
+    return t*t*(3-2*t)
+  }
+  function drawTaking(){
+    const y=packed.length?170:230
+    const isShirt=garment==='shirt'
+    const basketX=isShirt?122:235
+    const basketCenterY=isShirt?70:72
+    const deckY=isShirt?310:315
+    const lift=easeBetween(takeProgress,0,.35)*(packed.length?37:47)
+    const travel=easeBetween(takeProgress,.24,1)
+    const blend=easeBetween(takeProgress,.35,.64)
+    const x=basketX+(180-basketX)*travel
+    const raisedY=y+basketCenterY-lift
+    const centerY=raisedY+(deckY-raisedY)*travel
+    if(takeProgress<.55)heading('今日衣篮','')
+    else heading(solo?'独立训练':'跟着叠',prompt())
+    board()
+    c.save()
+    c.globalAlpha=1-easeBetween(takeProgress,.26,.76)
+    clothesBasket(y,garment)
+    if(packed.length)drawer(352)
+    c.restore()
+    if(blend<1){
+      c.save()
+      c.globalAlpha=1-blend
+      c.beginPath();c.rect(24,164,312,y+97-164);c.clip()
+      c.translate(x-basketX,centerY-basketCenterY)
+      basketGarment(garment)
+      c.restore()
+    }
+    if(blend>0){
+      c.save()
+      c.globalAlpha=blend
+      c.translate(x,centerY)
+      const startingWidth=isShirt ? .52 : .95
+      c.scale(startingWidth+(1-startingWidth)*travel,.5+.5*travel)
+      c.translate(-180,-deckY)
+      if(isShirt)shirt([],null,true,false)
+      else pants([],null,false)
+      c.restore()
+    }
   }
   function foldedCenter(item){
     if(item.id==='shirt')return {x:180,y:272}
@@ -331,15 +384,28 @@ function startGame(canvas, options) {
     }
     stowingItem=item
     stowProgress=0
-    screen='stowing'
+    animateTransition('stowing',stowDuration,progress=>{stowProgress=progress},()=>{
+      stowingItem=null
+      storeGarment(item)
+    })
+  }
+  function takeFromBasket(item){
+    start(independentMode,item,true)
+    if(reduceMotion())return
+    takeProgress=0
+    animateTransition('taking',takeDuration,progress=>{takeProgress=progress},()=>{screen='play'})
+  }
+  function animateTransition(transition,duration,update,finish){
+    screen=transition
     const started=Date.now()
     function advance(){
-      if(screen!=='stowing')return
-      stowProgress=Math.min(1,(Date.now()-started)/stowDuration)
-      if(stowProgress===1 || reduceMotion()){
-        stowingItem=null
-        storeGarment(item)
-      } else requestFrame(advance)
+      if(screen!==transition)return
+      const progress=Math.min(1,(Date.now()-started)/duration)
+      if(progress===1 || reduceMotion())finish()
+      else {
+        update(progress)
+        requestFrame(advance)
+      }
       draw()
     }
     requestFrame(advance)
@@ -400,6 +466,8 @@ function startGame(canvas, options) {
       button('回到主菜单',550,()=>{screen='menu'},true)
     } else if(screen==='shirtGuide'){
       drawShirtGuide()
+    } else if(screen==='taking'){
+      drawTaking()
     } else if(screen==='stowing'){
       heading(basket?'今日衣篮':'放进抽屉','')
       board()
