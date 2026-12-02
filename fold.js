@@ -131,10 +131,17 @@ function startGame(canvas, options) {
     left:[[144,234],[112,242],[72,280],[97,308],[118,293],[117,391],[144,391]],
     right:[[216,234],[248,242],[288,280],[263,308],[242,293],[243,391],[216,391]]
   }
+  const shirtGuide = [
+    {fold:'left', title:'左侧衣身往中间折', instruction:'把 T 恤背面朝上铺平，领口朝上。'},
+    {fold:'right', title:'右侧也往中间折', instruction:'把右侧袖子随衣身一起折进去。'},
+    {fold:'bottom', title:'下摆向上折', instruction:'把下摆折向领口，叠成小长方形。'}
+  ]
+  const shirtFoldOrder=shirtGuide.map(step=>step.fold)
+  let guideStep = 0
   function progress(part,steps,gesture) {
     return steps.includes(part)?1:gesture && gesture.part===part?gesture.p:0
   }
-  function shirt(steps=folds, gesture=drag, warm=solo || basket) {
+  function shirt(steps=folds, gesture=drag, warm=solo || basket, showGuide=!solo || hint) {
     const front=warm?'#e7b579':'#9bb69e', reverse=warm?'#f1ca93':'#bdd0b3'
     const bottom=progress('bottom',steps,gesture)
     c.save()
@@ -154,7 +161,7 @@ function startGame(canvas, options) {
       path([[144,316],[216,316],[216,edge],[144,edge]],bottom>.5?reverse:front)
       line([[150,edge],[210,edge]],green)
     }
-    if(steps.length<3 && (!solo || hint) && !gesture) {
+    if(steps.length<shirtGuide.length && showGuide && !gesture) {
       const part=nextPart(steps)
       c.save(); c.setLineDash([5,5])
       if(part==='bottom') line([[135,316],[225,316]],green)
@@ -266,7 +273,32 @@ function startGame(canvas, options) {
     box(161,y+94,38,5,2,ink)
     c.restore()
   }
-  function nextPart(steps=folds){return ['left','right','bottom'].find(p=>!steps.includes(p))}
+  function nextPart(steps=folds){return shirtFoldOrder.find(fold=>!steps.includes(fold))}
+  function openShirtGuide(){
+    guideStep=0
+    screen='shirtGuide'
+  }
+  function drawShirtGuide(){
+    const step=shirtGuide[guideStep]
+    const last=guideStep===shirtGuide.length-1
+    heading('桌边跟叠','短袖 T 恤 · 第 '+(guideStep+1)+' / '+shirtGuide.length+' 步')
+    label('回到口诀卡',332,28,14,green,'right',true)
+    buttons.push({x:244,y:6,w:92,h:44,action:()=>{screen='done'}})
+    board()
+    label(step.title,44,192,21,ink,'left',true)
+    c.save()
+    c.translate(180,310)
+    c.scale(1.12,1.12)
+    c.translate(-180,-310)
+    shirt(shirtFoldOrder.slice(0,guideStep),null,true,true)
+    c.restore()
+    label(step.instruction,44,451,15)
+    button(last?'叠好了':'下一步',510,()=>{
+      if(last)screen='done'
+      else guideStep++
+    })
+    if(guideStep)button('上一步',568,()=>{guideStep--},true)
+  }
   function start(independent, item='shirt', inBasket=false) {
     garment=item; basket=inBasket
     solo=independent; folds=[]; hint=false; notice='';screen='play'
@@ -366,6 +398,8 @@ function startGame(canvas, options) {
         }})
       })
       button('回到主菜单',550,()=>{screen='menu'},true)
+    } else if(screen==='shirtGuide'){
+      drawShirtGuide()
     } else if(screen==='stowing'){
       heading(basket?'今日衣篮':'放进抽屉','')
       board()
@@ -411,7 +445,7 @@ function startGame(canvas, options) {
       if(done){
         const isPants=garment==='pants'
         const steps=isPants?['先把两条裤腿对齐','提起裤脚，对齐裤腰']:['左侧衣身往里收','右侧衣身往里收','提起下摆，对齐领口']
-        const parts=isPants?['left','cuffs']:['left','right','bottom']
+        const parts=isPants?['left','cuffs']:shirtFoldOrder
         steps.forEach((s,i)=>{
           c.save();c.translate(0,198+i*83);c.translate(19,-64);c.scale(.34,.34)
           const steps=parts.slice(0,i+1)
@@ -419,7 +453,12 @@ function startGame(canvas, options) {
           c.restore()
           label(s,128,222+i*83,15)
         })
-        label(isPants?'拿一条自己的长裤试试吧。':'拿一件自己的 T 恤试试吧。',180,452,15,green,'center',true)
+        if(isPants)label('拿一条自己的长裤试试吧。',180,452,15,green,'center',true)
+        else {
+          box(62,426,236,48,14,'#f1eadb',green)
+          label('桌边跟叠',180,450,16,green,'center',true)
+          buttons.push({x:62,y:426,w:236,h:48,action:openShirtGuide})
+        }
       } else stack()
       button(done?'再练一次':'开始独立训练',510,()=>start(true,garment))
       button('回到主菜单',568,()=>{screen='menu'},true)
