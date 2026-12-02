@@ -718,10 +718,8 @@ function startGame(canvas, options) {
           if(selected)line([[308,y+35],[312,y+39],[318,y+31]],'#fff')
           buttons.push({x:20,y,w:320,h:71,action:()=>{independentMode=Boolean(index)}})
         })
-        box(20,334,320,83,16,'#fbf7ee','#ddd4c2')
-        label('今日衣篮',36,356,15,ink,'left',true)
-        label(clothes.length+' 种可练',324,356,12,green,'right')
-        label('每轮最多选 '+basketCapacity+' 件衣物。',36,390,14)
+        box(20,334,320,48,16,'#fbf7ee','#ddd4c2')
+        label('今日衣篮',36,358,15,ink,'left',true)
         label('叠前准备',24,456,13,green,'left',true)
         label(independentMode?'动手前想一想：第一折，要把哪两处对齐？':'把衣服铺平，找一找领口或裤腰的位置。',24,481,14)
         const motionOn=reduceMotion()
@@ -952,7 +950,7 @@ function startGame(canvas, options) {
   resize(options.width,options.height,options.ratio)
   return {down,move,up,cancel,resize,
     reduceMotion,setReduceMotion,
-    basketItems:clothes.map(({name,icon})=>({name,icon})),basketCapacity,
+    basketItems:clothes.map(({name,icon})=>({name,icon})),
     enterBasket(mode){independentMode=mode==='solo';openBasket();draw()},
     openCards(){showCards();draw()}
   }

@@ -54,7 +54,7 @@ h1{font-size:2rem;line-height:1.25;font-weight:700;margin:0 0 8px}
  display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;
  padding:6px 0;border-bottom:1px solid var(--line-soft)
 }
-.brand,.pill,.name,.basket-title,.basket-head,.prep h2{display:flex;align-items:center}
+.brand,.pill,.name,.basket-title,.prep h2{display:flex;align-items:center}
 .brand{gap:8px;min-width:0}
 .brand>svg{width:24px;height:24px;color:var(--ink);stroke-width:2}
 .brand b,.brand small{display:block}
@@ -109,10 +109,8 @@ fieldset{min-width:0;border:0;padding:0;margin:22px 0 0}
 .selected .check svg{opacity:1;transform:scale(1)}
 
 .basket{margin-top:20px;padding:13px 16px 11px}
-.basket-head{justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
 .basket-title{margin:0;gap:7px;font-size:1rem;font-weight:700;line-height:1.4}
 .basket-title svg{width:17px;height:17px;stroke-width:2}
-.count{font-size:.75rem;font-weight:600;color:var(--ink-soft)}
 .basket-art{position:relative;width:min(100%,260px);margin:2px auto 0}
 .basket-rim{
  position:absolute;top:48px;left:0;width:100%;height:34px;z-index:1;
@@ -258,7 +256,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}body.play
 <button id="cardsButton"><span class="pill"><svg aria-hidden="true"><use href="#card"/></svg>口诀卡</span></button></header>
 <main class="wrap"><section class="intro"><h1 id="deskTitle" tabindex="-1">我的叠衣桌</h1></section>
 <fieldset><legend class="group-title">今天想怎么练？</legend><div class="panel" id="modes"></div></fieldset>
-<section class="basket" aria-labelledby="basketTitle"><div class="basket-head"><h2 class="basket-title" id="basketTitle"><svg aria-hidden="true"><use href="#basket"/></svg>今日衣篮</h2><span class="count" id="count" aria-hidden="true"></span></div><div class="basket-art" aria-hidden="true">
+<section class="basket" aria-labelledby="basketTitle"><h2 class="basket-title" id="basketTitle"><svg aria-hidden="true"><use href="#basket"/></svg>今日衣篮</h2><div class="basket-art" aria-hidden="true">
  <svg class="basket-rim" viewBox="0 0 260 34" aria-hidden="true">
   <path d="M13 6Q130 9 247 6L234 29Q130 35 26 29Z" fill="var(--ochre)" stroke-width="2.5"/>
   <path d="m27 12 15 16m15-16 16 17m15-17 16 18m15-18 16 19m15-19 16 18m15-18 16 17m15-17 14 16 M50 12 36 29m44-17L66 30m44-18L96 31m44-19-14 19m44-19-14 19m44-19-14 18m44-18-14 17" stroke="#805D37" stroke-width="1.2"/>
@@ -273,7 +271,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}body.play
 </label>
 </main>
 <footer><div class="wrap"><p class="sr" id="status" aria-live="polite"></p><button class="cta" id="next"><span></span><svg aria-hidden="true"><use href="#arrow"/></svg></button></div></footer>
-</div></div><canvas id="table" aria-label="叠衣练习桌" hidden></canvas><script src="fold.js?v=97ed5feb2eaa"></script>
+</div></div><canvas id="table" aria-label="叠衣练习桌" hidden></canvas><script src="fold.js?v=848a9ce882a3"></script>
 <script>
 const $=id=>document.getElementById(id);
 const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
@@ -299,15 +297,14 @@ for(const mode of modes){
 }
 updateMode(selected);
 // 衣篮预览与游戏共用同一份衣物清单。
-function renderBasket(list,capacity){
- $('count').textContent=list.length+' 种可练 · 每轮最多 '+capacity+' 件';
+function renderBasket(list){
  $('items').replaceChildren();
  for(const garment of list.slice(0,3)){
   const item=document.createElement('span');item.className='garment';
   item.innerHTML=icon(garment.icon);item.append(document.createTextNode(garment.name));$('items').append(item);
  }
  if(!list.length){const empty=document.createElement('span');empty.className='empty';empty.textContent='衣篮空着';$('items').append(empty)}
- $('summary').textContent=list.length?'可练衣物有'+list.map(g=>g.name).join('、')+'。每轮最多选 '+capacity+' 件。':'衣篮空着';
+ $('summary').textContent=list.length?'可练衣物有'+list.map(g=>g.name).join('、')+'。':'衣篮空着';
  $('next').firstElementChild.textContent=list.length?'下一步 · 挑一件衣服':'去装一件衣服';
 }
 // 模式选择与口诀卡接入同一个游戏实例，返回首页时保留选择。
@@ -322,7 +319,7 @@ const game=startGame(canvas,{
    document.body.classList.toggle('playing',!visible);
  }
 });
-renderBasket(game.basketItems,game.basketCapacity);
+renderBasket(game.basketItems);
 $('next').onclick=()=>game.enterBasket(selected);
 $('cardsButton').onclick=()=>game.openCards();
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);game.down(e.clientX,e.clientY,e.pointerId)};
