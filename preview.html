@@ -273,7 +273,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}body.play
 </label>
 </main>
 <footer><div class="wrap"><p class="sr" id="status" aria-live="polite"></p><button class="cta" id="next"><span></span><svg aria-hidden="true"><use href="#arrow"/></svg></button></div></footer>
-</div></div><canvas id="table" aria-label="叠衣练习桌" hidden></canvas><script src="fold.js?v=9f1810b808c3"></script>
+</div></div><canvas id="table" aria-label="叠衣练习桌" hidden></canvas><script src="fold.js?v=97ed5feb2eaa"></script>
 <script>
 const $=id=>document.getElementById(id);
 const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
@@ -299,15 +299,15 @@ for(const mode of modes){
 }
 updateMode(selected);
 // 衣篮预览与游戏共用同一份衣物清单。
-function renderBasket(list){
- $('count').textContent=list.length+' 件待叠';
+function renderBasket(list,capacity){
+ $('count').textContent=list.length+' 种可练 · 每轮最多 '+capacity+' 件';
  $('items').replaceChildren();
  for(const garment of list.slice(0,3)){
   const item=document.createElement('span');item.className='garment';
   item.innerHTML=icon(garment.icon);item.append(document.createTextNode(garment.name));$('items').append(item);
  }
  if(!list.length){const empty=document.createElement('span');empty.className='empty';empty.textContent='衣篮空着';$('items').append(empty)}
- $('summary').textContent=list.length?'今日衣篮有'+list.map(g=>g.name).join('、')+'，共 '+list.length+' 件。':'衣篮空着';
+ $('summary').textContent=list.length?'可练衣物有'+list.map(g=>g.name).join('、')+'。每轮最多选 '+capacity+' 件。':'衣篮空着';
  $('next').firstElementChild.textContent=list.length?'下一步 · 挑一件衣服':'去装一件衣服';
 }
 // 模式选择与口诀卡接入同一个游戏实例，返回首页时保留选择。
@@ -322,7 +322,7 @@ const game=startGame(canvas,{
    document.body.classList.toggle('playing',!visible);
  }
 });
-renderBasket(game.basketItems);
+renderBasket(game.basketItems,game.basketCapacity);
 $('next').onclick=()=>game.enterBasket(selected);
 $('cardsButton').onclick=()=>game.openCards();
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);game.down(e.clientX,e.clientY,e.pointerId)};

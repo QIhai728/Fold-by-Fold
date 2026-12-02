@@ -23,7 +23,9 @@ function startGame(canvas, options) {
     {id:'towel',name:'毛巾',key:'foldByFoldTowelFinished',icon:'towel'}
   ]
   const basketCapacity = 3
-  const todayBasket = clothes.slice(0,basketCapacity)
+  let todayBasket = []
+  let chosenClothes = new Set()
+  let basketMessage = ''
   const finished = new Set()
   function readFinished(){
     try {
@@ -66,9 +68,9 @@ function startGame(canvas, options) {
     c.fillText(value,x,y)
   }
   function button(text,y,action,secondary=false) {
-    box(26,y,308,48,12,secondary?'#e9e6d9':green)
-    label(text,180,y+24,17,secondary?ink:'#fffaf0','center',true)
-    buttons.push({x:26,y,w:308,h:48,action})
+    box(26,y,308,48,12,secondary || !action?'#e9e6d9':green)
+    label(text,180,y+24,17,action?(secondary?ink:'#fffaf0'):'#5c695e','center',true)
+    if(action)buttons.push({x:26,y,w:308,h:48,action})
   }
   function heading(title,sub) {
     label('FOLD BY FOLD',26,28,12,green,'left',true)
@@ -312,7 +314,75 @@ function startGame(canvas, options) {
     else shirt(steps,gesture,warm,showGuide)
   }
   function openBasket() {
-    packed=[]; basket=true; screen='basket'
+    packed=[]
+    todayBasket=[]
+    chosenClothes=new Set()
+    basketMessage=''
+    basket=true
+    screen='basketSetup'
+  }
+  function previewRandomBasket(){
+    const pool=clothes.slice()
+    for(let last=pool.length-1;last>0;last--){
+      const index=Math.floor(Math.random()*(last+1))
+      const item=pool[last]
+      pool[last]=pool[index]
+      pool[index]=item
+    }
+    const next=pool.slice(0,basketCapacity)
+    if(pool.length>basketCapacity && next.every(item=>todayBasket.includes(item))){
+      next[next.length-1]=pool[basketCapacity]
+    }
+    todayBasket=next
+    screen='basketPreview'
+  }
+  function chooseForBasket(item){
+    basketMessage=''
+    if(chosenClothes.delete(item.id))return
+    if(chosenClothes.size===basketCapacity){
+      basketMessage='最多选 '+basketCapacity+' 件，先取消一件再选。'
+      return
+    }
+    chosenClothes.add(item.id)
+  }
+  function startChosenBasket(){
+    todayBasket=clothes.filter(item=>chosenClothes.has(item.id))
+    screen='basket'
+  }
+  function drawBasketSetup(){
+    heading('今日衣篮','这一轮想怎么装篮？每篮最多 '+basketCapacity+' 件。')
+    board()
+    button('随机装篮',226,previewRandomBasket)
+    label('随机抽取三件不同的衣物',180,296,15,ink,'center')
+    button('自己选择',351,()=>{screen='basketChoose'},true)
+    label('自己挑选一到三件衣物',180,421,15,ink,'center')
+    button('回到主菜单',550,()=>{screen='menu'},true)
+  }
+  function drawBasketChoices(){
+    heading('自己选择','点选一到三件，装进这一轮的衣篮。')
+    board()
+    clothes.forEach((item,index)=>{
+      const selected=chosenClothes.has(item.id)
+      const y=188+index*61
+      box(40,y,280,51,12,selected?'#e4ede0':'#f1eadb','#c9bfa9')
+      label(item.name,56,y+25,16,ink,'left',true)
+      box(283,y+15,22,22,5,selected?green:'#fffdf6',green)
+      if(selected)line([[288,y+26],[292,y+30],[300,y+21]],'#fffdf6')
+      buttons.push({x:40,y,w:280,h:51,action:()=>chooseForBasket(item)})
+    })
+    label(basketMessage || '已选 '+chosenClothes.size+' / '+basketCapacity+' 件',180,465,14,green,'center',true)
+    button('开始练习',505,chosenClothes.size?startChosenBasket:null)
+    button('返回装篮方式',562,openBasket,true)
+  }
+  function drawRandomPreview(){
+    heading('随机装篮','这一篮抽到了这 '+todayBasket.length+' 件。')
+    board()
+    clothesBasket(235)
+    todayBasket.forEach((item,index)=>label(item.name,slotX(index),418,14,ink,'center',true))
+    button('开始练习',505,()=>{screen='basket'})
+    button('换一篮',562,previewRandomBasket,true)
+    label('装篮方式',332,28,14,green,'right')
+    buttons.push({x:245,y:5,w:92,h:44,action:openBasket})
   }
   function pants(steps=folds, gesture=drag, showGuide=!solo || hint) {
     const leftLeg=[[180,231],[140,231],[133,397],[166,399],[180,285]]
@@ -392,7 +462,7 @@ function startGame(canvas, options) {
       if(item.id===pendingGarment || packed.some(stored=>stored.id===item.id))continue
       const x=slotX(index)
       basketPreview(item,x)
-      if(!pendingGarment)buttons.push({x:x-42,y:y+29,w:84,h:74,action:()=>takeFromBasket(item.id)})
+      if(screen==='basket')buttons.push({x:x-42,y:y+29,w:84,h:74,action:()=>takeFromBasket(item.id)})
     }
     path([[45,101],[315,101],[302,153],[59,153]],'#dcb989')
     for(let i=0;i<10;i++)line([[61+i*25,107],[68+i*25,148]],'#b18d63')
@@ -457,15 +527,15 @@ function startGame(canvas, options) {
     drawGarment(item.id,item.steps,null,item.warm,false)
     c.restore()
   }
-  const slotWidth = 258/Math.max(1,todayBasket.length)
-  const slotX = index=>51+slotWidth*(index+.5)
+  const slotWidth = ()=>258/Math.max(1,todayBasket.length)
+  const slotX = index=>51+slotWidth()*(index+.5)
   const slotY = 54
   const slotScale = .76
   function drawer(y, movingItem=null){
     box(42,y,276,112,12,'#d9b695',ink)
     box(51,y+8,258,78,8,'#ebd8b7',ink)
     for(let index=1;index<todayBasket.length;index++){
-      const x=51+slotWidth*index
+      const x=51+slotWidth()*index
       line([[x,y+10],[x,y+83]],'#b69a76')
     }
     const storedItems=basket?packed:[]
@@ -650,8 +720,8 @@ function startGame(canvas, options) {
         })
         box(20,334,320,83,16,'#fbf7ee','#ddd4c2')
         label('今日衣篮',36,356,15,ink,'left',true)
-        label(todayBasket.length+' 件待叠',324,356,12,green,'right')
-        label(todayBasket.map(item=>item.name).join('　·　'),36,390,14)
+        label(clothes.length+' 种可练',324,356,12,green,'right')
+        label('每轮最多选 '+basketCapacity+' 件衣物。',36,390,14)
         label('叠前准备',24,456,13,green,'left',true)
         label(independentMode?'动手前想一想：第一折，要把哪两处对齐？':'把衣服铺平，找一找领口或裤腰的位置。',24,481,14)
         const motionOn=reduceMotion()
@@ -681,6 +751,12 @@ function startGame(canvas, options) {
       button('回到主菜单',550,()=>{screen='menu'},true)
     } else if(screen==='shirtGuide'){
       drawShirtGuide()
+    } else if(screen==='basketSetup'){
+      drawBasketSetup()
+    } else if(screen==='basketChoose'){
+      drawBasketChoices()
+    } else if(screen==='basketPreview'){
+      drawRandomPreview()
     } else if(screen==='taking'){
       drawTaking()
     } else if(screen==='stowing'){
@@ -876,7 +952,7 @@ function startGame(canvas, options) {
   resize(options.width,options.height,options.ratio)
   return {down,move,up,cancel,resize,
     reduceMotion,setReduceMotion,
-    basketItems:todayBasket.map(({name,icon})=>({name,icon})),
+    basketItems:clothes.map(({name,icon})=>({name,icon})),basketCapacity,
     enterBasket(mode){independentMode=mode==='solo';openBasket();draw()},
     openCards(){showCards();draw()}
   }
