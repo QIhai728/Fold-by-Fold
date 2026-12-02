@@ -43,22 +43,21 @@ h1{font-size:2rem;line-height:1.25;font-weight:700;margin:0 0 8px}
  --sage:#A9C3A1;
  --sage-soft:#E4EDE0;
  --apricot:#E8A25C;
- --apricot-soft:#F7E3CC;
  --blue:#8FAEBA;
  --ochre:#D6A15B;
  --ochre-soft:#F1E0C4;
  --line-soft:#D9CDB8;
- min-height:100svh;background:var(--bg);color:var(--ink)
+ display:flex;flex-direction:column;min-height:100svh;background:var(--bg);color:var(--ink)
 }
 #home header{
- display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;
+ display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;min-height:56px;
  padding:6px 0;border-bottom:1px solid var(--line-soft)
 }
-.brand,.pill,.name,.basket-title,.prep h2{display:flex;align-items:center}
+.brand,.pill,.basket-title{display:flex;align-items:center}
 .brand{gap:8px;min-width:0}
 .brand>svg{width:24px;height:24px;color:var(--ink);stroke-width:2}
 .brand b,.brand small{display:block}
-.brand b{font-size:.9375rem;font-weight:700}
+.brand b{font-size:.9375rem;font-weight:700;word-break:keep-all}
 .brand small{margin-top:2px;font-size:.59375rem;letter-spacing:.16em;color:var(--ink-soft)}
 #cardsButton{flex:none;min-height:44px;padding:2px 0}
 .pill{
@@ -68,37 +67,35 @@ h1{font-size:2rem;line-height:1.25;font-weight:700;margin:0 0 8px}
 .pill svg{width:16px;height:16px;stroke-width:1.5}
 #cardsButton:hover .pill,#cardsButton:active .pill{background:var(--ochre-soft)}
 
-#home main{padding-bottom:calc(var(--dock-height) + 18px)}
-.intro{padding-top:24px}
-#deskTitle{font-size:2.125rem;font-weight:800;line-height:1.15}
-fieldset{min-width:0;border:0;padding:0;margin:22px 0 0}
+#home main{
+ flex:1;display:flex;flex-direction:column;padding-bottom:calc(var(--dock-height) + 8px)
+}
+.intro{padding-top:23px}
+#deskTitle{font-size:2.125rem;font-weight:800;line-height:1.15;word-break:keep-all}
+fieldset{min-width:0;border:0;padding:0;margin:18px 0 0}
 .group-title{padding:0;margin:0 0 8px;font-size:.8125rem;font-weight:700;line-height:1.4}
-.panel,.basket{border:2px solid var(--ink);border-radius:24px;background:var(--surface)}
+.panel,.basket{border:1.5px solid var(--ink);border-radius:20px;background:var(--surface)}
 .panel{overflow:hidden}
 .row{
- position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) 22px;align-items:center;
- gap:12px;min-height:100px;padding:18px 16px;cursor:pointer;
+ position:relative;display:grid;grid-template-columns:36px minmax(0,1fr) 20px;align-items:center;
+ gap:12px;min-height:72px;padding:12px 14px;cursor:pointer;
  background:var(--surface);transition:background-color 180ms ease
 }
 .row+.row::after{
- content:"";position:absolute;top:0;left:72px;right:16px;border-top:1px solid var(--line-soft)
+ content:"";position:absolute;top:0;left:62px;right:14px;border-top:1px solid var(--line-soft)
 }
 .row:hover,.row:active{background:var(--surface-2)}
 .row.selected{background:var(--sage-soft)}
 .icon,.check{display:grid;place-items:center}
 .icon{
- width:44px;height:44px;border:1.5px solid var(--ink);border-radius:14px;
+ width:36px;height:36px;border:1.5px solid var(--ink);border-radius:11px;
  color:var(--ink);background:var(--surface-2);transition:background-color 180ms ease
 }
-.icon svg{width:33px;height:33px;stroke-width:2}
+.icon svg{width:27px;height:27px;stroke-width:2}
 .selected .icon{background:var(--primary);--mode-cloth:var(--surface)}
-.name{gap:6px;flex-wrap:wrap;font-size:1.125rem;font-weight:700;line-height:1.3}
-.badge{
- padding:1px 6px;border:1.5px solid var(--ink);border-radius:6px;background:var(--apricot-soft);
- font-size:.6875rem;font-weight:700;line-height:1.4
-}
-.meta{display:block;margin-top:4px;color:var(--ink-soft);font-size:.75rem;font-weight:500;line-height:1.5}
-.check{width:22px;height:22px;border:2px solid var(--ink);border-radius:50%}
+.name{display:block;font-size:1rem;font-weight:700;line-height:1.35}
+.meta{display:block;margin-top:3px;color:var(--ink-soft);font-size:.8125rem;font-weight:500;line-height:1.5}
+.check{width:20px;height:20px;border:1.5px solid var(--ink);border-radius:50%}
 .row input:focus-visible ~ .check{outline:2px solid var(--focus);outline-offset:3px}
 .check svg{
  width:14px;height:14px;stroke-width:2.4;opacity:0;transform:scale(.82);
@@ -107,18 +104,24 @@ fieldset{min-width:0;border:0;padding:0;margin:22px 0 0}
 .selected .check{background:var(--primary);color:var(--surface)}
 .selected .check svg{opacity:1;transform:scale(1)}
 
-.tabletop-button{
- display:grid;grid-template-columns:minmax(0,1fr) 16px;align-items:center;gap:10px;
- width:100%;min-height:56px;margin-top:14px;padding:8px 14px;
- border:1.5px solid var(--ink);border-radius:14px;background:var(--surface);text-align:left
+.desk-link{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;
+ width:100%;min-height:48px;padding:8px 4px 8px 10px;
+ border-bottom:1px solid var(--line-soft);color:var(--primary);text-align:left
 }
-.tabletop-button:hover,.tabletop-button:active{background:var(--surface-2)}
-.tabletop-button strong,.tabletop-button small{display:block;line-height:1.5}
-.tabletop-button strong{font-size:.9375rem}
-.tabletop-button small{color:var(--ink-soft);font-size:.75rem}
-.tabletop-button svg{width:16px;height:16px}
+.desk-link:hover,.desk-link:active{background:var(--surface-2)}
+.desk-link-copy{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;line-height:1.5}
+.desk-link-copy strong{font-size:.9375rem}
+.desk-link-copy small{color:var(--ink-soft);font-size:.75rem}
+.desk-link svg{width:16px;height:16px}
+#tabletopButton{margin-top:6px}
+#recentPractice{margin-top:10px}
+#recentPractice .desk-link-copy small{font-size:.8125rem}
+.desk-link-action{
+ display:flex;align-items:center;gap:6px;font-size:.8125rem;font-weight:600;word-break:keep-all
+}
 
-.basket{margin-top:20px;padding:13px 16px 11px}
+.basket{margin-top:20px;padding:13px 14px 12px}
 .basket-title{margin:0;gap:7px;font-size:1rem;font-weight:700;line-height:1.4}
 .basket-title svg{width:17px;height:17px;stroke-width:2}
 .basket-art{position:relative;width:min(100%,260px);margin:2px auto 0}
@@ -137,14 +140,11 @@ fieldset{min-width:0;border:0;padding:0;margin:22px 0 0}
 .empty{border:1px dashed var(--line-soft);padding:12px;color:var(--ink-soft)}
 .basket-art:has(.empty) .basket-rim{display:none}
 
-.prep{margin:18px 3px 0;padding-left:11px;border-left:2px dashed var(--ochre)}
-.prep h2{gap:6px;margin:0;font-size:.75rem;font-weight:700;line-height:1.4}
-.prep h2 svg{width:16px;height:16px;color:var(--ink);stroke-width:1.8}
-.prep p{margin:4px 0 0;color:var(--ink-soft);font-size:.875rem;font-weight:500;line-height:1.6}
+.motion-tools{padding-top:12px}
 .motion-switch{
  display:flex;align-items:center;justify-content:space-between;gap:12px;
- min-height:44px;margin-top:14px;padding:6px 12px;border:1.5px solid var(--ink);border-radius:14px;
- background:var(--surface);font-size:.875rem;font-weight:600;line-height:1.5;cursor:pointer
+ min-height:44px;padding:4px 2px;
+ color:var(--ink-soft);font-size:.875rem;font-weight:600;line-height:1.5;cursor:pointer
 }
 .motion-switch:has(input:disabled){cursor:default}
 .motion-switch small{display:block;color:var(--ink-soft);font-size:.75rem;font-weight:500}
@@ -164,9 +164,11 @@ fieldset{min-width:0;border:0;padding:0;margin:22px 0 0}
 /* CTA：固定底栏延续启动页的深绿实心按钮。 */
 #home footer{
  position:fixed;z-index:2;inset:auto 0 0;background:var(--bg);
- padding:11px 0 calc(12px + env(safe-area-inset-bottom))
+ padding:8px 0 calc(12px + env(safe-area-inset-bottom))
 }
 #next{min-height:55px;font-weight:700}
+#next>span{word-break:keep-all}
+#nextLead{white-space:nowrap}
 #next svg{stroke-width:2}
 .entry{display:grid}
 .entry>#home,.welcome{grid-area:1/1;min-width:0}
@@ -240,9 +242,6 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}body.play
  <rect x="7" y="13" width="54" height="42" rx="4" fill="#88b5a7"/>
  <path d="M8 19h52M8 49h52M8 45h52" stroke="#547c70"/>
 </symbol>
-<symbol id="prep-mark" viewBox="0 0 20 20">
- <path d="m10 2 2.5 4.7 5.2.9-3.7 3.7.7 5.3-4.7-2.4-4.7 2.4.8-5.3L2.3 7.7l5.2-1Z" fill="var(--ochre)"/>
-</symbol>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
 </svg>
 <div class="entry">
@@ -264,10 +263,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}body.play
 </section>
 <div id="home" hidden inert><header class="wrap"><div class="brand"><svg aria-hidden="true"><use href="#fold"/></svg><div><b>叠叠有方</b><small>FOLD BY FOLD</small></div></div>
 <button id="cardsButton"><span class="pill"><svg aria-hidden="true"><use href="#card"/></svg>口诀卡</span></button></header>
-<main class="wrap"><section class="intro"><h1 id="deskTitle" tabindex="-1">我的叠衣桌</h1></section>
+<main class="wrap"><section class="intro"><h1 id="deskTitle" tabindex="-1">我的<wbr>叠衣桌</h1></section>
 <fieldset><legend class="group-title">今天想怎么练？</legend><div class="panel" id="modes"></div></fieldset>
-<button class="tabletop-button" id="tabletopButton" type="button" aria-labelledby="tabletopLabel" aria-describedby="tabletopDescription">
- <span><strong id="tabletopLabel">桌边跟叠</strong><small id="tabletopDescription">拿起一件真衣服，照着步骤叠。</small></span>
+<button class="desk-link" id="tabletopButton" type="button" aria-labelledby="tabletopLabel" aria-describedby="tabletopDescription">
+ <span class="desk-link-copy"><strong id="tabletopLabel">桌边跟叠</strong><small id="tabletopDescription">用手边的衣服练</small></span>
  <svg aria-hidden="true"><use href="#arrow"/></svg>
 </button>
 <section class="basket" aria-labelledby="basketTitle"><h2 class="basket-title" id="basketTitle"><svg aria-hidden="true"><use href="#basket"/></svg>今日衣篮</h2><div class="basket-art" aria-hidden="true">
@@ -277,36 +276,43 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}body.play
   <path d="M13 5Q129 8.5 247 5l-3 7q-114 4-228 0Z" fill="var(--ochre)" stroke-width="2.5"/>
  </svg>
  <div id="items" class="items" aria-hidden="true"></div>
-</div><span id="summary" class="sr"></span></section><aside class="prep"><h2><svg aria-hidden="true"><use href="#prep-mark"/></svg>叠前准备</h2><p id="prepText"></p></aside>
+</div><span id="summary" class="sr"></span></section>
+<button class="desk-link" id="recentPractice" type="button" aria-labelledby="recentLabel recentGarment replayLabel" hidden>
+ <span class="desk-link-copy"><small id="recentLabel">上次练过</small><strong id="recentGarment"></strong></span>
+ <span class="desk-link-action"><span id="replayLabel">再练一次</span><svg aria-hidden="true"><use href="#arrow"/></svg></span>
+</button>
+<div class="motion-tools">
 <label class="motion-switch">
  <input class="sr" id="motionSetting" type="checkbox" role="switch" aria-labelledby="motionLabel" aria-describedby="motionSystem">
  <span><span id="motionLabel">减少动态效果</span><small id="motionSystem" hidden>随系统开启</small></span>
  <span class="motion-track" aria-hidden="true"></span>
 </label>
+</div>
 </main>
-<footer><div class="wrap"><p class="sr" id="status" aria-live="polite"></p><button class="cta" id="next"><span></span><svg aria-hidden="true"><use href="#arrow"/></svg></button></div></footer>
-</div></div><canvas id="table" aria-label="叠衣练习桌" hidden></canvas><script src="fold.js?v=a1c6d93563f5"></script>
+<footer><div class="wrap"><p class="sr" id="status" aria-live="polite"></p>
+ <button class="cta" id="next"><span><span id="nextLead">下一步 · </span><wbr><span id="nextVerb"></span></span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+</div></footer>
+</div></div><canvas id="table" aria-label="叠衣练习桌" hidden></canvas><script src="fold.js?v=5ce7c2bd6648"></script>
 <script>
 const $=id=>document.getElementById(id);
 const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
-// 模式选择：原生单选组负责 Tab 和方向键交互。时长为原型示例。
+// 模式选择：原生单选组负责 Tab 和方向键交互。
 const modes=[
- {id:'guided',title:'跟练',tips:'有提示',minutes:3,icon:'list'},
- {id:'solo',title:'独立训练',tips:'无提示',minutes:2,icon:'solo'}
+ {id:'guided',title:'跟练',tips:'有步骤提示',icon:'list'},
+ {id:'solo',title:'独立训练',tips:'只看口诀',icon:'solo'}
 ];
 let selected='guided';
 try{const stored=sessionStorage.getItem('foldMenuMode');if(modes.some(m=>m.id===stored))selected=stored}catch{}
 function updateMode(id){
  selected=id;
  const mode=modes.find(m=>m.id===id);
- prepText.textContent=id==='guided'?'把衣服铺平，找一找领口或裤腰的位置。':'动手前想一想：第一折，要把哪两处对齐？';
  document.querySelectorAll('.row').forEach(row=>row.classList.toggle('selected',row.querySelector('input').checked));
- $('status').textContent='已选「'+mode.title+'」· 约 '+mode.minutes+' 分钟';
+ $('status').textContent='已选「'+mode.title+'」';
  try{sessionStorage.setItem('foldMenuMode',id)}catch{}
 }
 for(const mode of modes){
  const row=document.createElement('label');row.className='row';
- row.innerHTML='<input class="sr" type="radio" name="practice" value="'+mode.id+'"><span class="icon">'+icon(mode.icon)+'</span><span><span class="name">'+mode.title+(mode.id==='guided'?'<span class="badge">推荐</span>':'')+'</span><span class="meta">'+mode.tips+' · 约 '+mode.minutes+' 分钟</span></span><span class="check">'+icon('tick')+'</span>';
+ row.innerHTML='<input class="sr" type="radio" name="practice" value="'+mode.id+'"><span class="icon">'+icon(mode.icon)+'</span><span><span class="name">'+mode.title+'</span><span class="meta">'+mode.tips+'</span></span><span class="check">'+icon('tick')+'</span>';
  const radio=row.querySelector('input');radio.checked=mode.id===selected;radio.onchange=()=>updateMode(mode.id);$('modes').append(row);
 }
 updateMode(selected);
@@ -319,24 +325,30 @@ function renderBasket(list){
  }
  if(!list.length){const empty=document.createElement('span');empty.className='empty';empty.textContent='衣篮空着';$('items').append(empty)}
  $('summary').textContent=list.length?'可练衣物有'+list.map(g=>g.name).join('、')+'。':'衣篮空着';
- $('next').firstElementChild.textContent=list.length?'下一步 · 挑一件衣服':'去装一件衣服';
+ $('nextLead').hidden=!list.length;
+ $('nextVerb').textContent=list.length?'挑一件衣服':'去装一件衣服';
 }
 // 首页入口接入同一个游戏实例，返回首页时保留练习方式。
 const canvas=$('table');
 const systemMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const game=startGame(canvas,{
  width:innerWidth,height:innerHeight,ratio:devicePixelRatio,
- read:key=>localStorage.getItem(key),save:(key,value=true)=>localStorage.setItem(key,value?'1':'0'),
+ read:key=>localStorage.getItem(key),save:(key,value=true)=>localStorage.setItem(key,typeof value==='boolean'?(value?'1':'0'):value),
  reduceMotion:()=>systemMotion.matches,
- homeVisibility(visible){
+ homeVisibility(visible,lastPractice){
    canvas.hidden=visible;
    document.body.classList.toggle('playing',!visible);
+   if(visible){
+     $('recentPractice').hidden=!lastPractice;
+     $('recentGarment').textContent=lastPractice?.name??'';
+   }
  }
 });
 renderBasket(game.basketItems);
 $('next').onclick=()=>game.enterBasket(selected);
 $('cardsButton').onclick=()=>game.openCards();
 $('tabletopButton').onclick=()=>game.openTabletop();
+$('recentPractice').onclick=()=>game.replayLastPractice(selected);
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);game.down(e.clientX,e.clientY,e.pointerId)};
 canvas.onpointermove=e=>game.move(e.clientX,e.clientY,e.pointerId);
 canvas.onpointerup=e=>game.up(e.clientX,e.clientY,e.pointerId);
