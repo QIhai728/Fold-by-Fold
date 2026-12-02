@@ -165,15 +165,24 @@ function startGame(canvas, options) {
       {fold:'cuffs',title:'裤脚折向裤腰',instruction:'把两只裤脚一起向上折，对齐裤腰。'}
     ]
   }
+  const sweaterSleeveCrease = [[116,249],[88,277]]
+  const [shoulderFold,armpitFold]=sweaterSleeveCrease
+  const sweaterSideEdge = [armpitFold,[98,278],[123,271],[123,400],
+    [146,400],[146,235],[126,240],shoulderFold]
+  const sweaterSleeveEdge = [shoulderFold,[97,251],[52,254],[52,277],armpitFold]
+  const sweaterCuffEdge = [[52,254],[61,253.4],[61,277],[52,277]]
+  const leftSleeveCrease = sweaterSleeveCrease.map(([x,y])=>[292-x,y])
+  const rightSleeveCrease = leftSleeveCrease.map(([x,y])=>[360-x,y])
+  const diagonal = Math.SQRT1_2
   const sweaterFolds = [
     {id:'left',grab:[102,266],axis:[1,0],distance:82,area:[44,232,102,150],
       hint:'把左侧衣身和袖子一起向内折。',card:'左侧衣身向内折',crease:[[146,235],[146,398]]},
-    {id:'leftCuff',grab:[227,264],axis:[0,1],distance:56,area:[197,244,53,45],
-      hint:'抓住伸出的袖口，沿衣身向下回折。',card:'左袖口向下回折',crease:[[194,250],[194,282]]},
+    {id:'leftCuff',grab:[235,265],axis:[-diagonal,diagonal],distance:56,area:[197,244,53,45],
+      hint:'捏住左袖口，斜向内下方折，贴平衣身。',card:'左袖斜向下折，贴平衣身',crease:leftSleeveCrease},
     {id:'right',grab:[258,266],axis:[-1,0],distance:82,area:[214,232,102,150],
       hint:'把右侧衣身和袖子一起向内折。',card:'右侧衣身向内折',crease:[[214,235],[214,398]]},
-    {id:'rightCuff',grab:[133,264],axis:[0,1],distance:56,area:[110,244,53,45],
-      hint:'把另一只伸出的袖口也向下回折。',card:'右袖口向下回折',crease:[[166,250],[166,282]]},
+    {id:'rightCuff',grab:[125,265],axis:[diagonal,diagonal],distance:56,area:[110,244,53,45],
+      hint:'捏住右袖口，斜向内下方折，贴平衣身。',card:'右袖斜向下折，贴平衣身',crease:rightSleeveCrease},
     {id:'bottom',grab:[180,373],axis:[0,-1],distance:115,area:[145,324,70,78],
       hint:'两只袖口收好后，把下摆向领口折。',card:'下摆折向领口',crease:[[138,315],[222,315]]}
   ]
@@ -240,11 +249,20 @@ function startGame(canvas, options) {
       c.translate(146,0)
       c.scale(Math.cos(Math.PI*bodyFold),1)
       c.translate(-146,-5*Math.sin(Math.PI*bodyFold))
-      path([[146,235],[126,240],[98,251],[98,278],[123,271],[123,400],[146,400]],bodyFold>.5?reverse:front)
-      c.translate(98,265)
-      c.rotate(-Math.PI/2*cuffFold)
-      path([[0,-13],[-50,-10],[-50,13],[0,13]],bodyFold>.5?reverse:front)
-      path([[-50,-10],[-41,-11],[-41,13],[-50,13]],rib)
+      const bodyColor=bodyFold>.5?reverse:front
+      const foldAmount=(1-Math.cos(Math.PI*cuffFold))/2
+      const foldSleeve=([x,y])=>{
+        // Flip the sleeve across the diagonal. Points on the crease stay fixed.
+        const shift=(shoulderFold[0]+shoulderFold[1]-x-y)*foldAmount
+        return [x+shift,y+shift]
+      }
+      if(cuffFold){
+        path(sweaterSideEdge,bodyColor)
+        path(sweaterSleeveEdge.map(foldSleeve),cuffFold>.5?front:bodyColor)
+      } else {
+        path(sweaterSideEdge.concat(sweaterSleeveEdge.slice(1,-1)),bodyColor)
+      }
+      path(sweaterCuffEdge.map(foldSleeve),rib)
       c.restore()
     }
     c.restore()
@@ -671,7 +689,7 @@ function startGame(canvas, options) {
     if(notice) return notice
     if(folds.length===total()) return '叠好了，把它放进抽屉吧。'
     if(garment==='sweater'){
-      return solo?'两侧依次收，袖口回折，下摆找领口。':sweaterFolds[folds.length].hint
+      return solo?'两侧依次收，袖子斜向下折，下摆找领口。':sweaterFolds[folds.length].hint
     }
     if(garment==='towel'){
       return solo?'长边先合拢，两端各往中间折一段。':towelFolds[folds.length].hint
