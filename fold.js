@@ -17,10 +17,12 @@ function startGame(canvas, options) {
   let notice = '', buttons = [], press = null, originX, originY, scale, width, height, ratio
   let foldCorrection = null
   const clothes = [
-    {id:'shirt',name:'短袖 T 恤',key:'foldByFoldFinished',icon:'tee',basketX:94},
-    {id:'pants',name:'长裤',key:'foldByFoldPantsFinished',icon:'pants',basketX:180},
-    {id:'sweater',name:'长袖衫',key:'foldByFoldSweaterFinished',icon:'sweater',basketX:266}
+    {id:'shirt',name:'短袖 T 恤',key:'foldByFoldFinished',icon:'tee'},
+    {id:'pants',name:'长裤',key:'foldByFoldPantsFinished',icon:'pants'},
+    {id:'sweater',name:'长袖衫',key:'foldByFoldSweaterFinished',icon:'sweater'}
   ]
+  const basketCapacity = 3
+  const todayBasket = clothes.slice(0,basketCapacity)
   const finished = new Set()
   function readFinished(){
     try {
@@ -311,9 +313,9 @@ function startGame(canvas, options) {
       line([[263,49],[258,60],[249,62]])
     }
   }
-  function basketPreview(item){
+  function basketPreview(item,x){
     c.save()
-    c.translate(item.basketX,70)
+    c.translate(x,70)
     if(item.id==='sweater'){
       c.scale(.32,.38)
       c.translate(-180,-313)
@@ -330,10 +332,11 @@ function startGame(canvas, options) {
     c.save(); c.translate(0,y)
     // The back rim sits behind the garments; the shallow front hides their hems.
     box(48,67,264,69,22,'#ae8663',ink)
-    for(const item of clothes){
+    for(const [index,item] of todayBasket.entries()){
       if(item.id===pendingGarment || packed.some(stored=>stored.id===item.id))continue
-      basketPreview(item)
-      if(!pendingGarment)buttons.push({x:item.basketX-42,y:y+29,w:84,h:74,action:()=>takeFromBasket(item.id)})
+      const x=slotX(index)
+      basketPreview(item,x)
+      if(!pendingGarment)buttons.push({x:x-42,y:y+29,w:84,h:74,action:()=>takeFromBasket(item.id)})
     }
     path([[45,101],[315,101],[302,153],[59,153]],'#dcb989')
     for(let i=0;i<10;i++)line([[61+i*25,107],[68+i*25,148]],'#b18d63')
@@ -347,8 +350,9 @@ function startGame(canvas, options) {
   }
   function drawTaking(){
     const y=packed.length?170:230
-    const item=clothes.find(item=>item.id===garment)
-    const basketX=item.basketX, basketCenterY=70
+    const index=todayBasket.findIndex(item=>item.id===garment)
+    const item=todayBasket[index]
+    const basketX=slotX(index), basketCenterY=70
     const deckY=garment==='shirt'?310:315
     const lift=easeBetween(takeProgress,0,.35)*(packed.length?37:47)
     const travel=easeBetween(takeProgress,.24,1)
@@ -369,7 +373,7 @@ function startGame(canvas, options) {
       c.globalAlpha=1-blend
       c.beginPath();c.rect(24,164,312,y+97-164);c.clip()
       c.translate(x-basketX,centerY-basketCenterY)
-      basketPreview(item)
+      basketPreview(item,basketX)
       c.restore()
     }
     if(blend>0){
@@ -396,14 +400,14 @@ function startGame(canvas, options) {
     drawGarment(item.id,item.steps,null,item.warm,false)
     c.restore()
   }
-  const slotWidth = 258/clothes.length
+  const slotWidth = 258/Math.max(1,todayBasket.length)
   const slotX = index=>51+slotWidth*(index+.5)
   const slotY = 54
   const slotScale = .76
   function drawer(y, movingItem=null){
     box(42,y,276,112,12,'#d9b695',ink)
     box(51,y+8,258,78,8,'#ebd8b7',ink)
-    for(let index=1;index<clothes.length;index++){
+    for(let index=1;index<todayBasket.length;index++){
       const x=51+slotWidth*index
       line([[x,y+10],[x,y+83]],'#b69a76')
     }
@@ -511,7 +515,7 @@ function startGame(canvas, options) {
     }
     if(basket){
       packed.push(item)
-      screen=packed.length===clothes.length?'drawer':'basket'
+      screen=packed.length===todayBasket.length?'drawer':'basket'
       return
     }
     if(!solo && item.id==='pants'){screen='pantsStored';return}
@@ -552,7 +556,7 @@ function startGame(canvas, options) {
     requestFrame(advance)
   }
   function drawBasketCount(y){
-    label('已收好 '+packed.length+' / '+clothes.length+' 件',180,y,16,green,'center',true)
+    label('已收好 '+packed.length+' / '+todayBasket.length+' 件',180,y,16,green,'center',true)
   }
   function draw() {
     c.setTransform(ratio,0,0,ratio,0,0);c.fillStyle=paper;c.fillRect(0,0,width,height)
@@ -585,8 +589,8 @@ function startGame(canvas, options) {
         })
         box(20,334,320,83,16,'#fbf7ee','#ddd4c2')
         label('今日衣篮',36,356,15,ink,'left',true)
-        label(clothes.length+' 件待叠',324,356,12,green,'right')
-        label(clothes.map(item=>item.name).join('　·　'),36,390,14)
+        label(todayBasket.length+' 件待叠',324,356,12,green,'right')
+        label(todayBasket.map(item=>item.name).join('　·　'),36,390,14)
         label('叠前准备',24,456,13,green,'left',true)
         label(independentMode?'动手前想一想：第一折，要把哪两处对齐？':'把衣服铺平，找一找领口或裤腰的位置。',24,481,14)
         const motionOn=reduceMotion()
@@ -620,7 +624,7 @@ function startGame(canvas, options) {
     } else if(screen==='stowing'){
       heading(basket?'今日衣篮':'放进抽屉','')
       board()
-      const last=basket && packed.length===clothes.length-1
+      const last=basket && packed.length===todayBasket.length-1
       if(basket && !last){
         c.save()
         c.globalAlpha=Math.min(1,Math.max(0,(stowProgress-.35)/.55))
@@ -808,7 +812,7 @@ function startGame(canvas, options) {
   resize(options.width,options.height,options.ratio)
   return {down,move,up,cancel,resize,
     reduceMotion,setReduceMotion,
-    basketItems:clothes.map(({name,icon})=>({name,icon})),
+    basketItems:todayBasket.map(({name,icon})=>({name,icon})),
     enterBasket(mode){independentMode=mode==='solo';openBasket();draw()},
     openCards(){showCards();draw()}
   }
