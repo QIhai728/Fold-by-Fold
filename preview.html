@@ -277,9 +277,11 @@ function renderBasket(list){
 renderBasket(garments);
 // 模式选择与口诀卡接入同一个游戏实例，返回首页时保留选择。
 const canvas=$('table');
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const game=startGame(canvas,{
  width:innerWidth,height:innerHeight,ratio:devicePixelRatio,
  read:key=>localStorage.getItem(key),save:key=>localStorage.setItem(key,'1'),
+ reduceMotion:()=>reduceMotion.matches,
  homeVisibility(visible){
    canvas.hidden=visible;
    document.body.classList.toggle('playing',!visible);
@@ -298,7 +300,6 @@ new ResizeObserver(fitDock).observe(footer);fitDock();
 
 const welcome=$('welcome');
 const home=$('home');
-const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function finishOpening(){
  welcome.hidden=true;
  home.hidden=false;
