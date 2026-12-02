@@ -4,44 +4,143 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>我的叠衣桌 · 叠叠有方</title>
 <style>
-:root{--bg:#F3EEE3;--surface:#FBF7EE;--surface-2:#F1EADB;--ink:#22342A;--ink-2:#5C695E;--primary:#3E5C46;--primary-press:#314A38;--primary-soft:#E8EEE3;--line:#DDD4C2;--line-strong:#C9BFA9;--control-line:#7F8A7D;--accent:#8A4B33;--accent-soft:#F4E2D7;--focus:#2C6B4B;--dock-height:128px}
+:root{
+ --bg:#F3EEE3;
+ --ink:#22342A;
+ --primary:#3E5C46;
+ --primary-press:#314A38;
+ --focus:#2C6B4B;
+ --dock-height:108px
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",sans-serif;line-break:strict;word-break:normal;overflow-wrap:break-word}
+body{
+ margin:0;background:var(--bg);color:var(--ink);
+ font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+ line-break:strict;word-break:normal;overflow-wrap:break-word
+}
 .wrap{width:min(calc(100% - 40px),440px);margin-inline:auto}
 svg{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 .defs,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;margin:-1px}
-header{min-height:56px;padding-block:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line-strong)}
-.brand,.pill,.name,.basket-title,.cta,.garment,.basket-head{display:flex;align-items:center}
-.brand{gap:8px}.brand>svg{width:20px;height:20px;color:var(--primary)}
-.brand b,.brand small{display:block}.brand b{font-size:.875rem;font-weight:600}.brand small{font-size:.625rem;letter-spacing:.14em;color:var(--ink-2);margin-top:2px}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-#cardsButton{min-height:44px;padding:2px 0}.pill{min-height:40px;gap:6px;padding:6px 12px;border:1px solid var(--control-line);border-radius:999px;font-size:.8125rem}.pill svg{width:16px;height:16px}
-#cardsButton:hover .pill{background:var(--surface-2)}#cardsButton:active .pill{background:var(--line)}
-main{padding-bottom:calc(var(--dock-height) + 20px)}
-.intro{padding-top:28px}.group-title{font-weight:600;color:var(--ink-2)}
-.prep{margin:24px 4px 0;padding-left:12px;border-left:2px dashed var(--line-strong)}.prep h2{margin:0;color:var(--primary);font-size:.8125rem;font-weight:600}.prep p{margin:4px 0 0;font-size:.875rem;line-height:1.65;color:var(--ink-2)}
 h1{font-size:2rem;line-height:1.25;font-weight:700;margin:0 0 8px}
-.subtitle{font-size:.9375rem;line-height:1.65;margin:0;color:var(--ink-2)}
-fieldset{min-width:0;border:0;padding:0;margin:28px 0 0}.group-title{padding:0;margin:0 0 8px;font-size:.8125rem}
-.panel,.basket{border:1px solid var(--line);border-radius:20px;background:var(--surface)}
-.panel{overflow:hidden}.row{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr) 22px;gap:12px;align-items:center;min-height:100px;padding:16px;cursor:pointer;transition:background-color 160ms}
-.row+.row:after{content:"";position:absolute;top:0;left:68px;right:16px;border-top:1px solid var(--line)}
-.row:hover{background:var(--surface-2)}.row:active{background:var(--line)}
-.row.selected{background:var(--primary-soft)}.selected:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--primary)}
-.row:focus-within{outline:2px solid var(--focus);outline-offset:-4px}
-.icon,.check{display:grid;place-items:center}.icon{width:40px;height:40px;border-radius:12px;background:var(--surface-2);color:var(--primary)}.icon svg{width:24px;height:24px}.selected .icon{background:var(--primary);color:white}
-.name{gap:8px;flex-wrap:wrap;font-size:1.0625rem;font-weight:600;line-height:1.4}
-.badge{font-size:.6875rem;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:999px}
-.desc,.meta{display:block}.desc{margin-top:4px;font-size:.875rem;line-height:1.5}.meta{margin-top:4px;color:var(--ink-2);font-size:.75rem;line-height:1.5}
-.check{width:22px;height:22px;border:1.5px solid var(--control-line);border-radius:50%}.check svg{opacity:0;transform:scale(.75);transition:opacity 180ms,transform 180ms}
-.selected .check{background:var(--primary);border-color:var(--primary);color:white}.selected .check svg{opacity:1;transform:scale(1)}
-.basket{margin-top:24px;padding:16px}.basket-head{justify-content:space-between;gap:8px;flex-wrap:wrap}.basket-title{margin:0;font-size:.9375rem;font-weight:600;gap:8px}.count{font-size:.75rem;color:var(--ink-2)}
-.items{display:flex;margin-top:16px}.garment{flex:1;min-width:0;gap:8px;padding:4px 0;color:var(--primary);font-size:.6875rem}.garment+.garment{border-left:1px solid var(--line);padding-left:12px}.garment svg{width:30px;height:30px}.empty{border:1px dashed var(--control-line);padding:12px;color:var(--ink-2)}
-footer{position:fixed;z-index:2;inset:auto 0 0;padding:20px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,var(--bg) 20px)}
-.status{text-align:center;font-size:.75rem;color:var(--ink-2);margin:0 0 8px}.flash{animation:fade 120ms ease-out}.cta{width:100%;min-height:54px;padding:12px 36px;position:relative;justify-content:center;border-radius:16px;background:var(--primary);color:white;font-size:1.0625rem;font-weight:600}.cta svg{position:absolute;right:16px;width:16px;height:16px}.cta:hover,.cta:active{background:var(--primary-press)}.cta:active{transform:translateY(1px)}
-.toast{position:fixed;z-index:3;bottom:calc(var(--dock-height) + 4px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 40px);background:var(--surface);border:1px solid var(--control-line);padding:8px 12px;border-radius:12px;font-size:.875rem}.toast:empty{display:none}
-@keyframes fade{from{opacity:0}}
+.cta{
+ position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;
+ padding:12px 36px;border-radius:16px;background:var(--primary);color:#fff;font-size:1.0625rem;font-weight:600
+}
+.cta svg{position:absolute;right:16px;width:16px;height:16px}
+.cta:hover,.cta:active{background:var(--primary-press)}
+.cta:active{transform:translateY(1px)}
+
+#home{
+ --bg:#F3EDE1;
+ --surface:#FFFDF6;
+ --surface-2:#EFE7D7;
+ --ink:#1F2B22;
+ --ink-soft:#4E5A4E;
+ --primary:#35533E;
+ --primary-press:#2A4432;
+ --sage:#A9C3A1;
+ --sage-soft:#E4EDE0;
+ --apricot:#E8A25C;
+ --apricot-soft:#F7E3CC;
+ --blue:#8FAEBA;
+ --ochre:#D6A15B;
+ --ochre-soft:#F1E0C4;
+ --line-soft:#D9CDB8;
+ min-height:100svh;background:var(--bg);color:var(--ink)
+}
+#home header{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;
+ padding:6px 0;border-bottom:1px solid var(--line-soft)
+}
+.brand,.pill,.name,.basket-title,.basket-head,.prep h2{display:flex;align-items:center}
+.brand{gap:8px;min-width:0}
+.brand>svg{width:24px;height:24px;color:var(--ink);stroke-width:2}
+.brand b,.brand small{display:block}
+.brand b{font-size:.9375rem;font-weight:700}
+.brand small{margin-top:2px;font-size:.59375rem;letter-spacing:.16em;color:var(--ink-soft)}
+#cardsButton{flex:none;min-height:44px;padding:2px 0}
+.pill{
+ min-height:40px;gap:6px;padding:6px 11px;border:1.5px solid var(--ink);border-radius:999px;
+ background:var(--surface-2);font-size:.8125rem;font-weight:700;transition:background-color 160ms ease
+}
+.pill svg{width:16px;height:16px;stroke-width:1.5}
+#cardsButton:hover .pill,#cardsButton:active .pill{background:var(--ochre-soft)}
+
+#home main{padding-bottom:calc(var(--dock-height) + 18px)}
+.intro{padding-top:24px}
+#deskTitle{font-size:2.125rem;font-weight:800;line-height:1.15}
+fieldset{min-width:0;border:0;padding:0;margin:22px 0 0}
+.group-title{padding:0;margin:0 0 8px;font-size:.8125rem;font-weight:700;line-height:1.4}
+.panel,.basket{border:2px solid var(--ink);border-radius:24px;background:var(--surface)}
+.panel{overflow:hidden}
+.row{
+ position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) 22px;align-items:center;
+ gap:12px;min-height:100px;padding:18px 16px;cursor:pointer;
+ background:var(--surface);transition:background-color 180ms ease
+}
+.row+.row::after{
+ content:"";position:absolute;top:0;left:72px;right:16px;border-top:1px solid var(--line-soft)
+}
+.row:hover,.row:active{background:var(--surface-2)}
+.row.selected{background:var(--sage-soft)}
+.selected::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--primary)}
+.icon,.check{display:grid;place-items:center}
+.icon{
+ width:44px;height:44px;border:1.5px solid var(--ink);border-radius:14px;
+ color:var(--ink);background:var(--surface-2);transition:background-color 180ms ease
+}
+.icon svg{width:33px;height:33px;stroke-width:2}
+.selected .icon{background:var(--primary);--mode-cloth:var(--surface)}
+.name{gap:6px;flex-wrap:wrap;font-size:1.125rem;font-weight:700;line-height:1.3}
+.badge{
+ padding:1px 6px;border:1.5px solid var(--ink);border-radius:6px;background:var(--apricot-soft);
+ font-size:.6875rem;font-weight:700;line-height:1.4
+}
+.meta{display:block;margin-top:4px;color:var(--ink-soft);font-size:.75rem;font-weight:500;line-height:1.5}
+.check{width:22px;height:22px;border:2px solid var(--ink);border-radius:50%}
+.row input:focus-visible ~ .check{outline:2px solid var(--focus);outline-offset:3px}
+.check svg{
+ width:14px;height:14px;stroke-width:2.4;opacity:0;transform:scale(.82);
+ transition:opacity 180ms ease,transform 180ms ease
+}
+.selected .check{background:var(--primary);color:var(--surface)}
+.selected .check svg{opacity:1;transform:scale(1)}
+
+.basket{margin-top:20px;padding:13px 16px 11px}
+.basket-head{justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+.basket-title{margin:0;gap:7px;font-size:1rem;font-weight:700;line-height:1.4}
+.basket-title svg{width:17px;height:17px;stroke-width:2}
+.count{font-size:.75rem;font-weight:600;color:var(--ink-soft)}
+.basket-art{position:relative;width:min(100%,260px);margin:2px auto 0}
+.basket-rim{
+ position:absolute;top:48px;left:0;width:100%;height:34px;z-index:1;
+ color:var(--ink);pointer-events:none
+}
+.items{display:flex;justify-content:center}
+.garment{
+ display:grid;justify-items:center;align-content:start;row-gap:14px;
+ flex:1;min-width:0;padding:2px 3px;font-size:.75rem;font-weight:600;
+ line-height:1.5;text-align:center
+}
+.garment svg{width:68px;height:64px;max-width:100%;color:var(--ink);stroke-width:2.5}
+.garment:nth-child(2) svg{transform:translateY(3px)}
+.empty{border:1px dashed var(--line-soft);padding:12px;color:var(--ink-soft)}
+.basket-art:has(.empty) .basket-rim{display:none}
+
+.prep{margin:18px 3px 0;padding-left:11px;border-left:2px dashed var(--ochre)}
+.prep h2{gap:6px;margin:0;font-size:.75rem;font-weight:700;line-height:1.4}
+.prep h2 svg{width:16px;height:16px;color:var(--ink);stroke-width:1.8}
+.prep p{margin:4px 0 0;color:var(--ink-soft);font-size:.875rem;font-weight:500;line-height:1.6}
+
+/* CTA：固定底栏延续启动页的深绿实心按钮。 */
+#home footer{
+ position:fixed;z-index:2;inset:auto 0 0;background:var(--bg);
+ padding:11px 0 calc(12px + env(safe-area-inset-bottom))
+}
+#next{min-height:55px;font-weight:700}
+#next svg{stroke-width:2}
 .entry{display:grid}
 .entry>#home,.welcome{grid-area:1/1;min-width:0}
 .welcome{
@@ -68,14 +167,43 @@ footer{position:fixed;z-index:2;inset:auto 0 0;padding:20px 0 calc(12px + env(sa
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}body.playing{overflow:hidden}body.playing #home,[hidden]{display:none!important}</style>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-<symbol id="fold" viewBox="0 0 24 24"><path d="M3 5h18v14H3z M3 5l9 9 9-9 M12 14v5"/></symbol>
-<symbol id="card" viewBox="0 0 24 24"><path d="M3 6h15v13H3z M7 3h14v13 M6 10h8 M6 14h5"/></symbol>
-<symbol id="list" viewBox="0 0 24 24"><path d="M3 6h2m3 0h12M3 12h2m3 0h6M3 18h2m3 0h4 M16 13l5 4-5 4z"/></symbol>
-<symbol id="solo" viewBox="0 0 24 24"><path d="m5 4 5-1 3 3 3-3 4 2v8M5 4l-2 5 3 2 1-2v11h6M8 4l2 5 3-3 3 3 2-5 M15 17l2 2 5-5"/></symbol>
+<!-- 品牌图标：有领口和下摆折痕的叠衣标记。 -->
+<symbol id="fold" viewBox="0 0 24 24">
+ <path d="M3 6.5 8 4q4 3 8 0l5 2.5v12q0 1.5-1.5 1.5h-15Q3 20 3 18.5Z" fill="var(--sage)"/>
+ <path d="M8 4q1 5 4 5t4-5M3 15.5q9 1 18 0"/>
+</symbol>
+<symbol id="card" viewBox="0 0 24 24">
+ <path d="M5 3h10l4 4v14H5z" fill="var(--surface)"/>
+ <path d="M15 3v5h4M8 12h7m-7 4h5"/>
+</symbol>
+<!-- 模式插画：虚线折痕与播放键，以及叠好的衬衫与对勾。 -->
+<symbol id="list" viewBox="0 0 34 34">
+ <path d="M12 5q4 4 8 0l4 1 6 5-4.2 5-2.8-1.5V28H9V14.5L6.4 16 2 11l6-5Z" fill="var(--mode-cloth,var(--sage))"/>
+ <path d="M12 5q1 5 4 5t4-5"/>
+ <path d="M16 13v11" stroke-dasharray="2 2"/>
+ <circle cx="25.8" cy="24.8" r="6.2" fill="var(--sage-soft)"/>
+ <path d="m24.1 22.4 4 2.4-4 2.5z" fill="var(--primary)"/>
+</symbol>
+<symbol id="solo" viewBox="0 0 34 34">
+ <path d="m5 7 5-3q5 3 10 0l5 3v20q0 1.5-2 1.5H7q-2 0-2-1.5Z" fill="var(--mode-cloth,var(--sage))"/>
+ <path d="m10 4 2 7 3-3 3 3 2-7M15 8v19M6 23q6 .7 13 0"/>
+ <rect x="20" y="19" width="12" height="11" rx="3" fill="var(--sage-soft)"/>
+ <path d="m22.8 24.6 2 2 4.2-4.2"/>
+</symbol>
 <symbol id="tick" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
-<symbol id="basket" viewBox="0 0 24 24"><path d="m6 10 5-7m7 7-5-7M2 10h20l-3 10H5z M9 13v4m6-4v4"/></symbol>
-<symbol id="tee" viewBox="0 0 32 32"><path d="m10 5 3-1q3 5 6 0l3 1 7 6-4 5-3-2v14H10V14l-3 2-4-5z M11 25h10"/></symbol>
-<symbol id="pants" viewBox="0 0 32 32"><path d="M8 3h16l3 26h-8l-3-17-3 17H5z M8 7h16 M17 7v4"/></symbol>
+<symbol id="basket" viewBox="0 0 24 24"><path d="m6 10 5-7m7 7-5-7M2 10h20l-3 10H5zM9 13v4m6-4v4"/></symbol>
+<!-- 衣篮插画：暖橙 T 恤、灰蓝长裤和前景的赭黄编织篮沿。 -->
+<symbol id="tee" viewBox="0 0 68 64">
+ <path d="m23 8 6-2q4 6 10 0l7 2 14 12-8.5 10-6-4L47 58 20 57l1.5-31-6 4L7 20Z" fill="var(--apricot)"/>
+ <path d="M29 6q1 8 5 8t5-8M10.5 17.5l9 9m38-9-9 9M21 52q14 1.5 25 0"/>
+</symbol>
+<symbol id="pants" viewBox="0 0 68 64">
+ <path d="m19 4 30 1 4 53-13 1-6-32-5 32-14-1Z" fill="var(--blue)"/>
+ <path d="m19 12 30 1M33 13v8l-3 3M23 14q-1 6-5 7m27-7q1 6 5 7M16 53l13 .8m12 0 11.5-1"/>
+</symbol>
+<symbol id="prep-mark" viewBox="0 0 20 20">
+ <path d="m10 2 2.5 4.7 5.2.9-3.7 3.7.7 5.3-4.7-2.4-4.7 2.4.8-5.3L2.3 7.7l5.2-1Z" fill="var(--ochre)"/>
+</symbol>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
 </svg>
 <div class="entry">
@@ -97,18 +225,25 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}body.play
 </section>
 <div id="home" hidden inert><header class="wrap"><div class="brand"><svg aria-hidden="true"><use href="#fold"/></svg><div><b>叠叠有方</b><small>FOLD BY FOLD</small></div></div>
 <button id="cardsButton"><span class="pill"><svg aria-hidden="true"><use href="#card"/></svg>口诀卡</span></button></header>
-<main class="wrap"><section class="intro"><h1 id="deskTitle" tabindex="-1">我的叠衣桌</h1><p class="subtitle">先选怎么练，再从今日衣篮挑一件。</p></section>
+<main class="wrap"><section class="intro"><h1 id="deskTitle" tabindex="-1">我的叠衣桌</h1></section>
 <fieldset><legend class="group-title">今天想怎么练？</legend><div class="panel" id="modes"></div></fieldset>
-<section class="basket" aria-labelledby="basketTitle"><div class="basket-head"><h2 class="basket-title" id="basketTitle"><svg aria-hidden="true"><use href="#basket"/></svg>今日衣篮</h2><span class="count" id="count" aria-hidden="true"></span></div><div id="items" class="items" aria-hidden="true"></div><span id="summary" class="sr"></span></section><aside class="prep"><h2>叠前准备</h2><p id="prepText"></p></aside></main>
-<footer><div class="wrap"><p class="status" id="status" aria-live="polite"></p><button class="cta" id="next"><span></span><svg aria-hidden="true"><use href="#arrow"/></svg></button></div></footer>
+<section class="basket" aria-labelledby="basketTitle"><div class="basket-head"><h2 class="basket-title" id="basketTitle"><svg aria-hidden="true"><use href="#basket"/></svg>今日衣篮</h2><span class="count" id="count" aria-hidden="true"></span></div><div class="basket-art" aria-hidden="true">
+ <svg class="basket-rim" viewBox="0 0 260 34" aria-hidden="true">
+  <path d="M13 6Q130 9 247 6L234 29Q130 35 26 29Z" fill="var(--ochre)" stroke-width="2.5"/>
+  <path d="m27 12 15 16m15-16 16 17m15-17 16 18m15-18 16 19m15-19 16 18m15-18 16 17m15-17 14 16 M50 12 36 29m44-17L66 30m44-18L96 31m44-19-14 19m44-19-14 19m44-19-14 18m44-18-14 17" stroke="#805D37" stroke-width="1.2"/>
+  <path d="M13 5Q129 8.5 247 5l-3 7q-114 4-228 0Z" fill="var(--ochre)" stroke-width="2.5"/>
+ </svg>
+ <div id="items" class="items" aria-hidden="true"></div>
+</div><span id="summary" class="sr"></span></section><aside class="prep"><h2><svg aria-hidden="true"><use href="#prep-mark"/></svg>叠前准备</h2><p id="prepText"></p></aside></main>
+<footer><div class="wrap"><p class="sr" id="status" aria-live="polite"></p><button class="cta" id="next"><span></span><svg aria-hidden="true"><use href="#arrow"/></svg></button></div></footer>
 </div></div><canvas id="table" aria-label="叠衣练习桌" hidden></canvas><script src="fold.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
 // 模式选择：原生单选组负责 Tab 和方向键交互。时长为原型示例。
 const modes=[
- {id:'guided',title:'跟练',desc:'一步一步，跟着做',tips:'有提示',minutes:3,icon:'list'},
- {id:'solo',title:'独立训练',desc:'只看口诀，自己叠',tips:'无提示',minutes:2,icon:'solo'}
+ {id:'guided',title:'跟练',tips:'有提示',minutes:3,icon:'list'},
+ {id:'solo',title:'独立训练',tips:'无提示',minutes:2,icon:'solo'}
 ];
 let selected='guided';
 try{const stored=sessionStorage.getItem('foldMenuMode');if(modes.some(m=>m.id===stored))selected=stored}catch{}
@@ -118,12 +253,11 @@ function updateMode(id){
  prepText.textContent=id==='guided'?'把衣服铺平，找一找领口或裤腰的位置。':'动手前想一想：第一折，要把哪两处对齐？';
  document.querySelectorAll('.row').forEach(row=>row.classList.toggle('selected',row.querySelector('input').checked));
  $('status').textContent='已选「'+mode.title+'」· 约 '+mode.minutes+' 分钟';
- $('status').classList.remove('flash');void $('status').offsetWidth;$('status').classList.add('flash');
  try{sessionStorage.setItem('foldMenuMode',id)}catch{}
 }
 for(const mode of modes){
  const row=document.createElement('label');row.className='row';
- row.innerHTML='<input class="sr" type="radio" name="practice" value="'+mode.id+'"><span class="icon">'+icon(mode.icon)+'</span><span><span class="name">'+mode.title+(mode.id==='guided'?'<span class="badge">推荐</span>':'')+'</span><span class="desc">'+mode.desc+'</span><span class="meta">'+mode.tips+' · 约 '+mode.minutes+' 分钟</span></span><span class="check">'+icon('tick')+'</span>';
+ row.innerHTML='<input class="sr" type="radio" name="practice" value="'+mode.id+'"><span class="icon">'+icon(mode.icon)+'</span><span><span class="name">'+mode.title+(mode.id==='guided'?'<span class="badge">推荐</span>':'')+'</span><span class="meta">'+mode.tips+' · 约 '+mode.minutes+' 分钟</span></span><span class="check">'+icon('tick')+'</span>';
  const radio=row.querySelector('input');radio.checked=mode.id===selected;radio.onchange=()=>updateMode(mode.id);$('modes').append(row);
 }
 updateMode(selected);
