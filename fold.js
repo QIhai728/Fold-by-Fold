@@ -15,7 +15,7 @@ function startGame(canvas, options) {
   const ink = '#22342a', paper = '#f3eee3', green = '#3e5c46', peach = '#df987e'
   let screen = options.homeVisibility ? 'menu' : 'cover', solo = false, folds = [], hint = false, drag = null
   let notice = '', buttons = [], press = null, originX, originY, scale, width, height, ratio
-  let pantsCorrection = null
+  let foldCorrection = null
   const clothes = [
     {id:'shirt', name:'短袖 T 恤', key:'foldByFoldFinished'},
     {id:'pants', name:'长裤', key:'foldByFoldPantsFinished'}
@@ -177,12 +177,14 @@ function startGame(canvas, options) {
       line([[150,edge],[210,edge]],green)
     }
     if(steps.length<shirtGuide.length && showGuide && !gesture) {
-      const part=nextPart(steps)
+      const correction=screen==='play'?foldCorrection:null
+      const part=correction?correction.part:nextPart(steps)
       c.save(); c.setLineDash([5,5])
       if(part==='bottom') line([[135,316],[225,316]],green)
       else {const x=part==='left'?144:216;line([[x,241],[x,397]],green)}
       c.restore()
       const x=part==='left'?99:part==='right'?261:181, y=part==='bottom'?369:278
+      if(correction && correction.highlight)drawGrabMark(x,y)
       c.save();c.translate(x,y);c.rotate(part==='left'?0:part==='right'?Math.PI:-Math.PI/2)
       line([[0,0],[33,0],[26,-6]]);line([[33,0],[26,6]]);c.restore()
     }
@@ -221,14 +223,17 @@ function startGame(canvas, options) {
       const cuff=steps.length===1, x=mirror?149:211
       c.save();c.setLineDash([5,5])
       line(cuff?[[x-26,315],[x+26,315]]:[[180,226],[180,405]],green);c.restore()
-      if(cuff){line([[x,375],[x,344],[x-5,351]]);line([[x,344],[x+5,351]])}
+      const correction=screen==='play'?foldCorrection:null
+      if(cuff){
+        if(correction && correction.highlight)drawGrabMark(x,370)
+        line([[x,375],[x,344],[x-5,351]])
+        line([[x,344],[x+5,351]])
+      }
       else {
-        const right=pantsCorrection && pantsCorrection.side==='right'
+        const right=correction && correction.part==='right'
         const from=right?210:150, direction=right?-1:1
         const to=from+32*direction, wing=to-7*direction
-        if(pantsCorrection && pantsCorrection.highlight){
-          box(from-17,332,34,48,14,null,'#83531f')
-        }
+        if(correction && correction.highlight)drawGrabMark(from,356)
         line([[from,356],[to,356],[wing,351]])
         line([[to,356],[wing,361]])
       }
@@ -378,19 +383,39 @@ function startGame(canvas, options) {
   }
   function start(independent, item='shirt', inBasket=false) {
     garment=item; basket=inBasket
-    solo=independent; folds=[]; hint=false; notice='';pantsCorrection=null;screen='play'
+    solo=independent; folds=[]; hint=false; clearCorrection();screen='play'
   }
-  function correctFirstPantsFold(side,liftedEarly){
-    const correction={side,highlight:true}
-    pantsCorrection=correction
-    notice=liftedEarly?'先把两条裤腿对齐，再往上折。'
-      :side==='left'?'捏住左裤腿，向右拖到另一条裤腿上。'
-      :'捏住右裤腿，向左拖到另一条裤腿上。'
+  function clearCorrection(){
+    notice=''
+    foldCorrection=null
+  }
+  function drawGrabMark(x,y){
+    box(x-17,y-24,34,48,14,null,'#83531f')
+  }
+  function showFoldCorrection(part,message){
+    const correction={part,highlight:true}
+    foldCorrection=correction
+    notice=message
     setTimeout(()=>{
-      if(pantsCorrection!==correction)return
+      if(foldCorrection!==correction)return
       correction.highlight=false
       if(screen==='play')draw()
     },1400)
+  }
+  function correctFoldDrag(part,tooShort){
+    let message
+    if(part==='cuffs'){
+      message=tooShort?'再向上拖一点，让裤脚对齐裤腰。':'捏住叠好的裤脚，向上折到裤腰。'
+    } else if(part==='bottom'){
+      message=tooShort?'再向上拖一点，让下摆对齐领口。':'捏住下摆，向上折到领口。'
+    } else {
+      const side=part==='left'?'左':'右'
+      const direction=part==='left'?'右':'左'
+      message=garment==='pants'
+        ? '捏住'+side+'裤腿，向'+direction+'拖到另一条裤腿上。'
+        : tooShort?'把'+side+'侧衣身再往中间拖一点。':'捏住'+side+'侧衣身，向'+direction+'折进中间。'
+    }
+    showFoldCorrection(part,message)
   }
   function prompt() {
     if(notice) return notice
@@ -544,7 +569,7 @@ function startGame(canvas, options) {
       for(let i=0;i<total();i++) box(128+i*36,452,30,5,2,i<folds.length?green:'#bdc4b1')
       if(folds.length===total()) button('放进抽屉',505,startStowing)
 
-      if(folds.length) button('撤回上一折',562,()=>{folds.pop();notice=''},true)
+      if(folds.length) button('撤回上一折',562,()=>{folds.pop();clearCorrection()},true)
       label('主菜单',333,28,14,green,'right')
       buttons.push({x:258,y:5,w:80,h:40,action:()=>{screen='menu'}})
     } else {
@@ -597,16 +622,39 @@ function startGame(canvas, options) {
       if(!folds.length && y>=232 && y<=405 && x>=130 && x<=230)part=x<180?'left':'right'
       const targetX=folds[0]==='left'?209:151
       if(folds.length===1 && y>=339 && y<=405 && Math.abs(x-targetX)<=24)part='cuffs'
-      if(!part)return
-      pantsCorrection=null
-      notice='';drag={x,y,part,p:0,id};draw();return
+      if(!solo && folds.length===1 && y>=232 && y<339 && Math.abs(x-targetX)<=24){
+        showFoldCorrection('cuffs','从裤脚抓起，再往上折。')
+        draw()
+        return
+      }
+    } else {
+      if(y>=237 && y<=396 && x>=68 && x<145)part='left'
+      if(y>=237 && y<=396 && x>215 && x<=292)part='right'
+      if(y>=323 && y<=402 && x>=144 && x<=216)part='bottom'
+      if(part==='bottom' && folds.length<2){
+        const message='先把两侧衣身折进来。'
+        if(solo)notice=message
+        else showFoldCorrection(nextPart(),message)
+        draw()
+        return
+      }
+      if(!solo && folds.length===2 && y>=232 && y<323 && x>=144 && x<=216){
+        showFoldCorrection('bottom','从下摆抓起，再向上折。')
+        draw()
+        return
+      }
+      if(!solo && folds.includes(part)){
+        const target=nextPart()
+        const message=target==='bottom'?'两侧已折好，接着把下摆往上折。':'这一侧已折好，接着折另一侧。'
+        showFoldCorrection(target,message)
+        draw()
+        return
+      }
     }
-    if(y>=237 && y<=396 && x>=68 && x<145)part='left'
-    if(y>=237 && y<=396 && x>215 && x<=292)part='right'
-    if(y>=323 && y<=402 && x>=144 && x<=216)part='bottom'
-    if(!part || folds.includes(part)) return
-    if(part==='bottom' && folds.length<2){notice='先把两侧衣身折进来。';draw();return}
-    notice='';drag={x,y,part,p:0,id};draw()
+    if(!part || folds.includes(part))return
+    clearCorrection()
+    drag={x,y,part,p:0,id}
+    draw()
   }
   function move(px,py,id){
     if(!drag || drag.id!==id)return
@@ -627,12 +675,14 @@ function startGame(canvas, options) {
       const guidedPantsFirst=garment==='pants' && !solo && folds.length===0
       const dx=Math.abs(x-drag.x), rise=drag.y-y
       const liftedEarly=guidedPantsFirst && rise>=24 && rise>dx
-      if(liftedEarly)correctFirstPantsFold(drag.part,true)
+      if(liftedEarly)showFoldCorrection(drag.part,'先把两条裤腿对齐，再往上折。')
       else if(drag.p>=.65){folds.push(drag.part);hint=false}
-      else if(guidedPantsFirst){
-        if(Math.hypot(dx,rise)>=8)correctFirstPantsFold(drag.part,false)
+      else if(solo)notice=hint?'沿折线再拖远一点。':'还差一点，再试一次。'
+      else if(Math.hypot(dx,rise)>=8){
+        const vertical=drag.part==='bottom'||drag.part==='cuffs'
+        const alongFold=vertical?rise>=dx:dx>=Math.abs(rise)
+        correctFoldDrag(drag.part,drag.p>0 && alongFold)
       }
-      else notice=solo&&!hint?'还差一点，再试一次。':'沿折线再拖远一点。'
       drag=null
     }
     draw()
