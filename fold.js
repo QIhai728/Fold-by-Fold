@@ -1,7 +1,17 @@
 // All artwork and hit regions share the same 360 × 640 design coordinates.
 function startGame(canvas, options) {
   const c = canvas.getContext('2d')
-  const reduceMotion = options.reduceMotion || (()=>false)
+  const motionKey = 'foldByFoldReduceMotion'
+  let motionSetting = false
+  try {
+    const stored=options.read(motionKey)
+    motionSetting=stored===true || stored==='1'
+  } catch (e) {}
+  const reduceMotion = ()=>motionSetting || (options.reduceMotion ? options.reduceMotion() : false)
+  function setReduceMotion(enabled){
+    motionSetting=enabled
+    try{options.save(motionKey,enabled)}catch(e){}
+  }
   const ink = '#22342a', paper = '#f3eee3', green = '#3e5c46', peach = '#df987e'
   let screen = options.homeVisibility ? 'menu' : 'cover', solo = false, folds = [], hint = false, drag = null
   let notice = '', buttons = [], press = null, originX, originY, scale, width, height, ratio
@@ -118,10 +128,14 @@ function startGame(canvas, options) {
   }
   function openDesk(){
     if(coverStartedAt!==null)return
+    if(reduceMotion()){
+      screen='menu'
+      return
+    }
     coverStartedAt=Date.now()
     function advance(){
       coverProgress=Math.min(1,(Date.now()-coverStartedAt)/coverDuration)
-      if(coverProgress===1)screen='menu'
+      if(coverProgress===1 || reduceMotion())screen='menu'
       draw()
       if(screen==='cover')requestFrame(advance)
     }
@@ -445,6 +459,11 @@ function startGame(canvas, options) {
         label('短袖 T 恤　　　　长裤',36,390,14)
         label('叠前准备',24,456,13,green,'left',true)
         label(independentMode?'动手前想一想：第一折，要把哪两处对齐？':'把衣服铺平，找一找领口或裤腰的位置。',24,481,14)
+        const motionOn=reduceMotion()
+        label('减少动态效果',24,520,14,ink)
+        box(277,506,53,28,14,motionOn?green:'#fbf7ee',ink)
+        box(motionOn?305:282,511,18,18,9,motionOn?paper:green)
+        buttons.push({x:20,y:498,w:320,h:44,action:()=>setReduceMotion(!motionSetting)})
         label(independentMode?'已选「独立训练」· 约 2 分钟':'已选「跟练」· 约 3 分钟',180,554,12,green,'center')
         button('下一步 · 挑一件衣服',574,openBasket)
       }
@@ -587,6 +606,7 @@ function startGame(canvas, options) {
   function cancel(){drag=press=null;draw()}
   resize(options.width,options.height,options.ratio)
   return {down,move,up,cancel,resize,
+    reduceMotion,setReduceMotion,
     enterBasket(mode){independentMode=mode==='solo';openBasket();draw()},
     openCards(){showCards();draw()}
   }

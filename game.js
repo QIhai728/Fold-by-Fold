@@ -10,7 +10,7 @@ const game = startGame(canvas, {
   top: Math.max(safe ? safe.top : 0, menu.bottom + 4),
   bottom: safe ? Math.max(0, windowInfo.windowHeight - safe.bottom) : 0,
   read: key => wx.getStorageSync(key),
-  save: key => wx.setStorageSync(key, true)
+  save: (key,value=true) => wx.setStorageSync(key, value)
 })
 function touch(handler) {
   return event => {
