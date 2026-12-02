@@ -159,18 +159,11 @@ function startGame(canvas, options) {
     right:[[216,234],[248,242],[288,280],[263,308],[242,293],[243,391],[216,391]]
   }
   const shirtGuide = [
-    {fold:'left', title:'左侧衣身往中间折', instruction:'把 T 恤背面朝上铺平，领口朝上。'},
-    {fold:'right', title:'右侧也往中间折', instruction:'把右侧袖子随衣身一起折进去。'},
-    {fold:'bottom', title:'下摆向上折', instruction:'把下摆折向领口，叠成小长方形。'}
+    {id:'left',card:'左侧衣身往中间折',hint:'把 T 恤背面朝上铺平，领口朝上。'},
+    {id:'right',card:'右侧也往中间折',hint:'把右侧袖子随衣身一起折进去。'},
+    {id:'bottom',card:'下摆向上折',hint:'把下摆折向领口，叠成小长方形。'}
   ]
-  const shirtFoldOrder=shirtGuide.map(step=>step.fold)
-  const tabletopGuides = {
-    shirt:shirtGuide,
-    pants:[
-      {fold:'left',title:'两条裤腿对齐',instruction:'左裤腿盖到右裤腿上，两个裤脚对齐。'},
-      {fold:'cuffs',title:'裤脚折向裤腰',instruction:'把两只裤脚一起向上折，对齐裤腰。'}
-    ]
-  }
+  const shirtFoldOrder=shirtGuide.map(step=>step.id)
   const sweaterSleeveCrease = [[116,249],[88,277]]
   const [shoulderFold,armpitFold]=sweaterSleeveCrease
   const sweaterSideEdge = [armpitFold,[98,278],[123,271],[123,400],
@@ -196,11 +189,21 @@ function startGame(canvas, options) {
     {id:'bottom',grab:[180,366],axis:[0,-1],distance:92,area:[74,326,212,60],
       hint:'把下方长边向上折，与另一条长边对齐。',card:'对齐两条长边',crease:[[67,317],[293,317]]},
     {id:'left',grab:[103,283],axis:[1,0],distance:84,area:[70,248,75,74],
-      hint:'沿左侧虚线，把左端向中间折一段。',card:'左端向中间折一段',crease:[[145,248],[145,322]]},
+      hint:'沿左侧虚线，把左端向中间折一段。',tabletopHint:'把左边三分之一向中间折。',
+      card:'左端向中间折一段',crease:[[145,248],[145,322]]},
     {id:'right',grab:[257,283],axis:[-1,0],distance:84,area:[215,248,75,74],
-      hint:'沿右侧虚线，把右端盖到中间。',card:'右端盖到中间',crease:[[215,248],[215,322]]}
+      hint:'沿右侧虚线，把右端盖到中间。',tabletopHint:'把右边三分之一折过来，盖住左端。',
+      card:'右端盖到中间',crease:[[215,248],[215,322]]}
   ]
   const guidedFolds = {sweater:sweaterFolds,towel:towelFolds}
+  const tabletopGuides = {
+    shirt:shirtGuide,
+    pants:[
+      {id:'left',card:'两条裤腿对齐',hint:'左裤腿盖到右裤腿上，两个裤脚对齐。'},
+      {id:'cuffs',card:'裤脚折向裤腰',hint:'把两只裤脚一起向上折，对齐裤腰。'}
+    ],
+    ...guidedFolds
+  }
   let tabletopItem, tabletopStep, tabletopReturn
   function progress(part,steps,gesture) {
     return steps.includes(part)?1:gesture && gesture.part===part?gesture.p:0
@@ -604,24 +607,25 @@ function startGame(canvas, options) {
     heading('桌边跟叠','选一件你手边的衣服。')
     board()
     clothes.filter(item=>tabletopGuides[item.id]).forEach((item,index)=>{
-      const y=220+index*96
-      box(40,y,280,76,14,'#f1eadb',green)
+      const y=184+index*74
+      const centerY=y+31
+      box(40,y,280,62,14,'#f1eadb',green)
       c.save()
-      c.translate(96,y+38)
+      c.translate(96,centerY)
       c.scale(.61,.61)
       c.translate(-96,-70)
       basketPreview(item,96)
       c.restore()
-      label(item.name,145,y+38,19,ink,'left',true)
-      label('›',296,y+38,23,green,'center')
-      buttons.push({x:40,y,w:280,h:76,action:()=>openTabletopGuide(item)})
+      label(item.name,145,centerY,19,ink,'left',true)
+      label('›',296,centerY,23,green,'center')
+      buttons.push({x:40,y,w:280,h:62,action:()=>openTabletopGuide(item)})
     })
     button('回到主菜单',568,()=>{screen='menu'},true)
   }
   function drawTabletopGuide(){
     const lesson=tabletopGuides[tabletopItem.id]
     const step=lesson[tabletopStep]
-    const steps=lesson.slice(0,tabletopStep).map(({fold})=>fold)
+    const steps=lesson.slice(0,tabletopStep).map(step=>step.id)
     const fromCard=tabletopReturn==='done'
     if(!step){
       heading('叠好了',tabletopItem.name)
@@ -636,14 +640,14 @@ function startGame(canvas, options) {
     label(fromCard?'回到口诀卡':'返回选衣',332,28,14,green,'right',true)
     buttons.push({x:244,y:6,w:92,h:44,action:()=>{screen=tabletopReturn}})
     board()
-    label(step.title,44,192,21,ink,'left',true)
+    label(step.card,44,192,21,ink,'left',true)
     c.save()
     c.translate(180,310)
     c.scale(1.12,1.12)
     c.translate(-180,-310)
     drawGarment(tabletopItem.id,steps,null,true,true)
     c.restore()
-    label(step.instruction,44,451,15)
+    label(step.tabletopHint || step.hint,44,451,15)
     button(last?'叠好了':'下一步',510,()=>{
       if(last && fromCard)screen='done'
       else tabletopStep++
