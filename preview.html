@@ -183,7 +183,10 @@ fieldset{min-width:0;border:0;padding:0;margin:22px 0 0}
 @keyframes welcome-out{0%,72%{opacity:1}to{opacity:0}}
 @keyframes unfold-shirt{to{transform:scaleX(1)}}
 @keyframes turn-fabric{0%,49%{fill:#C5D2BC}50%,100%{fill:#A8BFA7}}
-.reduced-motion *,.reduced-motion *::before,.reduced-motion *::after{animation:none!important;transition:none!important}
+/* 游戏过渡关闭后，仍给开关保留简短的拨动反馈。 */
+.reduced-motion :not(.motion-track),
+.reduced-motion *::before,
+.reduced-motion :not(.motion-track)::after{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}body.playing{overflow:hidden}body.playing #home,[hidden]{display:none!important}</style>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
