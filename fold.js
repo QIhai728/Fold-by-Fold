@@ -19,7 +19,8 @@ function startGame(canvas, options) {
   const clothes = [
     {id:'shirt',name:'短袖 T 恤',key:'foldByFoldFinished',icon:'tee'},
     {id:'pants',name:'长裤',key:'foldByFoldPantsFinished',icon:'pants'},
-    {id:'sweater',name:'长袖衫',key:'foldByFoldSweaterFinished',icon:'sweater'}
+    {id:'sweater',name:'长袖衫',key:'foldByFoldSweaterFinished',icon:'sweater'},
+    {id:'towel',name:'毛巾',key:'foldByFoldTowelFinished',icon:'towel'}
   ]
   const basketCapacity = 3
   const todayBasket = clothes.slice(0,basketCapacity)
@@ -167,6 +168,15 @@ function startGame(canvas, options) {
     {id:'bottom',grab:[180,373],axis:[0,-1],distance:115,area:[145,324,70,78],
       hint:'两只袖口收好后，把下摆向领口折。',card:'下摆折向领口',crease:[[138,315],[222,315]]}
   ]
+  const towelFolds = [
+    {id:'bottom',grab:[180,366],axis:[0,-1],distance:92,area:[74,326,212,60],
+      hint:'把下方长边向上折，与另一条长边对齐。',card:'对齐两条长边',crease:[[67,317],[293,317]]},
+    {id:'left',grab:[103,283],axis:[1,0],distance:84,area:[70,248,75,74],
+      hint:'沿左侧虚线，把左端向中间折一段。',card:'左端向中间折一段',crease:[[145,248],[145,322]]},
+    {id:'right',grab:[257,283],axis:[-1,0],distance:84,area:[215,248,75,74],
+      hint:'沿右侧虚线，把右端盖到中间。',card:'右端盖到中间',crease:[[215,248],[215,322]]}
+  ]
+  const guidedFolds = {sweater:sweaterFolds,towel:towelFolds}
   let guideStep = 0
   function progress(part,steps,gesture) {
     return steps.includes(part)?1:gesture && gesture.part===part?gesture.p:0
@@ -234,8 +244,10 @@ function startGame(canvas, options) {
       path([[146,315],[214,315],[214,edge],[146,edge]],reverse)
       line([[150,edge],[210,edge]],rib)
     } else line([[147,393],[213,393]],rib)
-    const step=sweaterFolds[steps.length]
-    if(!step || gesture || !showGuide)return
+    if(!gesture && showGuide)drawFoldCue(sweaterFolds[steps.length])
+  }
+  function drawFoldCue(step){
+    if(!step)return
     const [x,y]=step.grab
     if(screen==='play' && foldCorrection && foldCorrection.highlight)drawGrabMark(x,y)
     c.save();c.setLineDash([5,5]);line(step.crease,green);c.restore()
@@ -246,6 +258,45 @@ function startGame(canvas, options) {
     line([[27,0],[20,5]],green)
     c.restore()
   }
+  function towel(steps,gesture,warm,showGuide){
+    const front=warm?'#88b5a7':'#91ada1', back=warm?'#b8d5c9':'#c0cfc6'
+    const seam='#547c70'
+    const half=progress('bottom',steps,gesture)
+    const edge=381-128*half
+    const height=127-64*half
+    const sideMoving=gesture && (gesture.part==='left'||gesture.part==='right')
+    const panels=steps.length<2 && !sideMoving ? [{x:74,w:212}] : [
+      {x:145,w:70},
+      {x:74,w:71,hinge:145,fold:'left'},
+      {x:215,w:71,hinge:215,fold:'right'}
+    ]
+    // Paint the middle first, then lift either end over the cloth.
+    for(const panel of panels){
+      const flip=panel.fold?progress(panel.fold,steps,gesture):0
+      c.save()
+      if(flip){
+        c.translate(panel.hinge,0)
+        c.scale(Math.cos(Math.PI*flip),1)
+        c.translate(-panel.hinge,0)
+      }
+      box(panel.x,254,panel.w,height,3,front,ink)
+      if(half){
+        path([[panel.x,317],[panel.x+panel.w,317],[panel.x+panel.w,edge],[panel.x,edge]],back,ink)
+        line([[panel.x+2,edge+4*(half>.5?1:-1)],[panel.x+panel.w-2,edge+4*(half>.5?1:-1)]],seam)
+      } else {
+        line([[panel.x+2,260],[panel.x+panel.w-2,260]],seam)
+        line([[panel.x+2,375],[panel.x+panel.w-2,375]],seam)
+      }
+      c.restore()
+    }
+    if(!gesture && showGuide){
+      drawFoldCue(towelFolds[steps.length])
+      if(steps.length===1 || steps.length===2){
+        const next=steps.length===1?215:145
+        c.save();c.setLineDash([3,5]);line([[next,253],[next,317]],'#638579');c.restore()
+      }
+    }
+  }
   let independentMode=false
   let garment = 'shirt', basket = false, packed = []
   const takeDuration = 320
@@ -253,9 +304,10 @@ function startGame(canvas, options) {
   const stowDuration = 450
   let stowProgress = 0
   let stowingItem = null
-  const total = () => garment==='sweater'?sweaterFolds.length:garment==='pants'?2:shirtFoldOrder.length
+  const total = () => garment==='pants'?2:guidedFolds[garment]?guidedFolds[garment].length:shirtFoldOrder.length
   function drawGarment(id,steps,gesture,warm,showGuide){
     if(id==='sweater')sweater(steps,gesture,showGuide)
+    else if(id==='towel')towel(steps,gesture,warm,showGuide)
     else if(id==='pants')pants(steps,gesture,showGuide)
     else shirt(steps,gesture,warm,showGuide)
   }
@@ -320,6 +372,10 @@ function startGame(canvas, options) {
       c.scale(.32,.38)
       c.translate(-180,-313)
       sweater([],null,false)
+    } else if(item.id==='towel'){
+      c.scale(.36,.47)
+      c.translate(-180,-318)
+      towel([],null,true,false)
     } else {
       const scale=item.id==='shirt' ? .71 : .82
       c.scale(scale,scale)
@@ -388,6 +444,7 @@ function startGame(canvas, options) {
     }
   }
   function foldedCenter(item){
+    if(item.id==='towel')return {x:180,y:284}
     if(item.id!=='pants')return {x:180,y:272}
     return {x:item.steps[0]==='right'?157:203,y:274}
   }
@@ -411,13 +468,14 @@ function startGame(canvas, options) {
       const x=51+slotWidth*index
       line([[x,y+10],[x,y+83]],'#b69a76')
     }
-    packed.forEach((item,index)=>drawFoldedItem(item,slotX(index),y+slotY,slotScale))
+    const storedItems=basket?packed:[]
+    storedItems.forEach((item,index)=>drawFoldedItem(item,slotX(index),y+slotY,slotScale))
     if(movingItem){
       const center=foldedCenter(movingItem)
       const t=stowProgress*stowProgress*(3-2*stowProgress)
       const lift=Math.sin(Math.PI*t)
       drawFoldedItem(movingItem,
-        center.x+(slotX(packed.length)-center.x)*t,
+        center.x+(slotX(storedItems.length)-center.x)*t,
         center.y+(y+slotY-center.y)*t-64*lift,
         1+(slotScale-1)*t+.06*lift)
     }
@@ -479,8 +537,8 @@ function startGame(canvas, options) {
     },1400)
   }
   function correctFoldDrag(part,tooShort){
-    if(garment==='sweater'){
-      const step=sweaterFolds[folds.length]
+    if(guidedFolds[garment]){
+      const step=guidedFolds[garment][folds.length]
       showFoldCorrection(part,tooShort?'沿箭头再拖远一点。':step.hint)
       return
     }
@@ -503,6 +561,9 @@ function startGame(canvas, options) {
     if(folds.length===total()) return '叠好了，把它放进抽屉吧。'
     if(garment==='sweater'){
       return solo?'两侧依次收，袖口回折，下摆找领口。':sweaterFolds[folds.length].hint
+    }
+    if(garment==='towel'){
+      return solo?'长边先合拢，两端各往中间折一段。':towelFolds[folds.length].hint
     }
     if(solo) return garment==='pants'?'裤腿先对齐，裤脚找裤腰。':'两边往里收，下摆找领口。'
     if(garment==='pants') return folds.length?'提起叠好的裤脚，向上对齐裤腰。':'把一条裤腿向另一条对折。'
@@ -606,13 +667,14 @@ function startGame(canvas, options) {
       board()
       clothes.forEach((item,index)=>{
         const unlocked=finished.has(item.id)
-        const y=218+index*84
-        box(40,y,280,68,12,'#f1eadb','#c9bfa9')
-        label(item.name,56,y+22,17,ink,'left',true)
-        label(unlocked?'已解锁':'独立训练完成后解锁',56,y+47,12,green)
-        label(unlocked?'查看口诀 ›':'去练习 ›',304,y+34,14,green,'right',true)
-        buttons.push({x:40,y,w:280,h:68,action:()=>{
-          start(true,item.id)
+        const towelLesson=item.id==='towel' && !unlocked
+        const y=192+index*69
+        box(40,y,280,60,12,'#f1eadb','#c9bfa9')
+        label(item.name,56,y+20,17,ink,'left',true)
+        label(unlocked?'已解锁':'独立训练完成后解锁',56,y+43,12,green)
+        label(unlocked?'查看口诀 ›':towelLesson?'先跟练 ›':'去练习 ›',304,y+30,14,green,'right',true)
+        buttons.push({x:40,y,w:280,h:60,action:()=>{
+          start(!towelLesson,item.id)
           if(unlocked)screen='done'
         }})
       })
@@ -663,18 +725,19 @@ function startGame(canvas, options) {
       buttons.push({x:258,y:5,w:80,h:40,action:()=>{screen='menu'}})
     } else {
       const done=screen==='done'
-      const subtitles={shirt:'短袖 T 恤 · 抽屉折法',pants:'长裤 · 对折收纳',sweater:'长袖衫 · 袖口回折'}
+      const subtitles={shirt:'短袖 T 恤 · 抽屉折法',pants:'长裤 · 对折收纳',sweater:'长袖衫 · 袖口回折',towel:'毛巾 · 三折收纳'}
       heading(done?'叠衣口诀卡':'第一件，收好了',done?subtitles[garment]:'换一件颜色，试着自己叠一次。')
       board()
-      if(done && garment==='sweater'){
-        sweaterFolds.forEach((step,index)=>{
-          const y=200+index*61
+      if(done && guidedFolds[garment]){
+        const plan=guidedFolds[garment]
+        plan.forEach((step,index)=>{
+          const y=plan.length>3?200+index*61:222+index*83
           c.save()
           c.translate(82,y)
           c.scale(.23,.23)
           c.translate(-180,-310)
-          const steps=sweaterFolds.slice(0,index+1).map(step=>step.id)
-          sweater(steps,null,false)
+          const steps=plan.slice(0,index+1).map(step=>step.id)
+          drawGarment(garment,steps,null,true,false)
           c.restore()
           label(step.card,130,y,15)
         })
@@ -710,7 +773,7 @@ function startGame(canvas, options) {
   }
   function position(x,y){return [(x-originX)/scale,(y-originY)/scale]}
   function inside(b,x,y){return x>=b.x && x<=b.x+b.w && y>=b.y && y<=b.y+b.h}
-  function inSweaterFold(step,x,y){
+  function inGuidedFold(step,x,y){
     const [left,top,w,h]=step.area
     return inside({x:left,y:top,w,h},x,y)
   }
@@ -724,10 +787,11 @@ function startGame(canvas, options) {
     }
     if(screen!=='play'||folds.length===total())return
     let part
-    if(garment==='sweater'){
-      const step=sweaterFolds[folds.length]
-      if(inSweaterFold(step,x,y))part=step.id
-      else if(!solo && sweaterFolds.some(other=>inSweaterFold(other,x,y))){
+    const plan=guidedFolds[garment]
+    if(plan){
+      const step=plan[folds.length]
+      if(inGuidedFold(step,x,y))part=step.id
+      else if(!solo && plan.some(other=>inGuidedFold(other,x,y))){
         showFoldCorrection(step.id,step.hint)
         draw()
         return
@@ -776,8 +840,8 @@ function startGame(canvas, options) {
     draw()
   }
   function updateDrag(x,y){
-    if(garment==='sweater'){
-      const {axis,distance}=sweaterFolds[folds.length]
+    if(guidedFolds[garment]){
+      const {axis,distance}=guidedFolds[garment][folds.length]
       const travel=(x-drag.x)*axis[0]+(y-drag.y)*axis[1]
       drag.p=Math.max(0,Math.min(1,travel/distance))
       return
@@ -799,7 +863,7 @@ function startGame(canvas, options) {
       else if(drag.p>=.65){folds.push(drag.part);hint=false}
       else if(solo)notice=hint?'沿折线再拖远一点。':'还差一点，再试一次。'
       else if(Math.hypot(dx,rise)>=8){
-        const vertical=garment==='sweater'?sweaterFolds[folds.length].axis[1]!==0
+        const vertical=guidedFolds[garment]?guidedFolds[garment][folds.length].axis[1]!==0
           :drag.part==='bottom'||drag.part==='cuffs'
         const alongFold=vertical?Math.abs(rise)>=dx:dx>=Math.abs(rise)
         correctFoldDrag(drag.part,drag.p>0 && alongFold)
