@@ -158,6 +158,13 @@ function startGame(canvas, options) {
     {fold:'bottom', title:'下摆向上折', instruction:'把下摆折向领口，叠成小长方形。'}
   ]
   const shirtFoldOrder=shirtGuide.map(step=>step.fold)
+  const tabletopGuides = {
+    shirt:shirtGuide,
+    pants:[
+      {fold:'left',title:'两条裤腿对齐',instruction:'左裤腿盖到右裤腿上，两个裤脚对齐。'},
+      {fold:'cuffs',title:'裤脚折向裤腰',instruction:'把两只裤脚一起向上折，对齐裤腰。'}
+    ]
+  }
   const sweaterFolds = [
     {id:'left',grab:[102,266],axis:[1,0],distance:82,area:[44,232,102,150],
       hint:'把左侧衣身和袖子一起向内折。',card:'左侧衣身向内折',crease:[[146,235],[146,398]]},
@@ -179,7 +186,7 @@ function startGame(canvas, options) {
       hint:'沿右侧虚线，把右端盖到中间。',card:'右端盖到中间',crease:[[215,248],[215,322]]}
   ]
   const guidedFolds = {sweater:sweaterFolds,towel:towelFolds}
-  let guideStep = 0
+  let tabletopItem, tabletopStep, tabletopReturn
   function progress(part,steps,gesture) {
     return steps.includes(part)?1:gesture && gesture.part===part?gesture.p:0
   }
@@ -560,30 +567,64 @@ function startGame(canvas, options) {
     c.restore()
   }
   function nextPart(steps=folds){return shirtFoldOrder.find(fold=>!steps.includes(fold))}
-  function openShirtGuide(){
-    guideStep=0
-    screen='shirtGuide'
+  function chooseTabletopClothes(){
+    screen='tabletopChoose'
   }
-  function drawShirtGuide(){
-    const step=shirtGuide[guideStep]
-    const last=guideStep===shirtGuide.length-1
-    heading('桌边跟叠','短袖 T 恤 · 第 '+(guideStep+1)+' / '+shirtGuide.length+' 步')
-    label('回到口诀卡',332,28,14,green,'right',true)
-    buttons.push({x:244,y:6,w:92,h:44,action:()=>{screen='done'}})
+  function openTabletopGuide(item, from='tabletopChoose'){
+    tabletopItem=item
+    tabletopStep=0
+    tabletopReturn=from
+    screen='tabletopGuide'
+  }
+  function drawTabletopChoices(){
+    heading('桌边跟叠','选一件你手边的衣服。')
+    board()
+    clothes.filter(item=>tabletopGuides[item.id]).forEach((item,index)=>{
+      const y=220+index*96
+      box(40,y,280,76,14,'#f1eadb',green)
+      c.save()
+      c.translate(96,y+38)
+      c.scale(.61,.61)
+      c.translate(-96,-70)
+      basketPreview(item,96)
+      c.restore()
+      label(item.name,145,y+38,19,ink,'left',true)
+      label('›',296,y+38,23,green,'center')
+      buttons.push({x:40,y,w:280,h:76,action:()=>openTabletopGuide(item)})
+    })
+    button('回到主菜单',568,()=>{screen='menu'},true)
+  }
+  function drawTabletopGuide(){
+    const lesson=tabletopGuides[tabletopItem.id]
+    const step=lesson[tabletopStep]
+    const steps=lesson.slice(0,tabletopStep).map(({fold})=>fold)
+    const fromCard=tabletopReturn==='done'
+    if(!step){
+      heading('叠好了',tabletopItem.name)
+      board()
+      drawGarment(tabletopItem.id,steps,null,true,false)
+      button('再选一件',510,chooseTabletopClothes)
+      button('回到主菜单',568,()=>{screen='menu'},true)
+      return
+    }
+    const last=tabletopStep===lesson.length-1
+    heading('桌边跟叠',tabletopItem.name+' · 第 '+(tabletopStep+1)+' / '+lesson.length+' 步')
+    label(fromCard?'回到口诀卡':'返回选衣',332,28,14,green,'right',true)
+    buttons.push({x:244,y:6,w:92,h:44,action:()=>{screen=tabletopReturn}})
     board()
     label(step.title,44,192,21,ink,'left',true)
     c.save()
     c.translate(180,310)
     c.scale(1.12,1.12)
     c.translate(-180,-310)
-    shirt(shirtFoldOrder.slice(0,guideStep),null,true,true)
+    drawGarment(tabletopItem.id,steps,null,true,true)
     c.restore()
     label(step.instruction,44,451,15)
     button(last?'叠好了':'下一步',510,()=>{
-      if(last)screen='done'
-      else guideStep++
+      if(last && fromCard)screen='done'
+      else tabletopStep++
     })
-    if(guideStep)button('上一步',568,()=>{guideStep--},true)
+    if(tabletopStep)button('上一步',568,()=>{tabletopStep--},true)
   }
   function start(independent, item='shirt', inBasket=false) {
     garment=item; basket=inBasket
@@ -717,10 +758,15 @@ function startGame(canvas, options) {
           if(selected)line([[308,y+35],[312,y+39],[318,y+31]],'#fff')
           buttons.push({x:20,y,w:320,h:71,action:()=>{independentMode=Boolean(index)}})
         })
-        box(20,334,320,48,16,'#fbf7ee','#ddd4c2')
-        label('今日衣篮',36,358,15,ink,'left',true)
-        label('叠前准备',24,456,13,green,'left',true)
-        label(independentMode?'动手前想一想：第一折，要把哪两处对齐？':'把衣服铺平，找一找领口或裤腰的位置。',24,481,14)
+        box(20,324,320,58,14,'#fbf7ee',ink)
+        label('桌边跟叠',36,343,15,ink,'left',true)
+        label('拿起一件真衣服，照着步骤叠。',36,364,12,green)
+        label('›',315,353,20,green,'center')
+        buttons.push({x:20,y:324,w:320,h:58,action:chooseTabletopClothes})
+        box(20,396,320,48,16,'#fbf7ee','#ddd4c2')
+        label('今日衣篮',36,420,15,ink,'left',true)
+        label('叠前准备',24,461,13,green,'left',true)
+        label(independentMode?'动手前想一想：第一折，要把哪两处对齐？':'把衣服铺平，找一找领口或裤腰的位置。',24,483,14)
         const motionOn=reduceMotion()
         label('减少动态效果',24,520,14,ink)
         box(277,506,53,28,14,motionOn?green:'#fbf7ee',ink)
@@ -746,8 +792,10 @@ function startGame(canvas, options) {
         }})
       })
       button('回到主菜单',550,()=>{screen='menu'},true)
-    } else if(screen==='shirtGuide'){
-      drawShirtGuide()
+    } else if(screen==='tabletopChoose'){
+      drawTabletopChoices()
+    } else if(screen==='tabletopGuide'){
+      drawTabletopGuide()
     } else if(screen==='basketSetup'){
       drawBasketSetup()
     } else if(screen==='basketChoose'){
@@ -829,7 +877,7 @@ function startGame(canvas, options) {
         else {
           box(62,426,236,48,14,'#f1eadb',green)
           label('桌边跟叠',180,450,16,green,'center',true)
-          buttons.push({x:62,y:426,w:236,h:48,action:openShirtGuide})
+          buttons.push({x:62,y:426,w:236,h:48,action:()=>openTabletopGuide(clothes.find(item=>item.id===garment),'done')})
         }
       } else stack()
       button(done?'再练一次':'开始独立训练',510,()=>start(true,garment))
@@ -951,6 +999,7 @@ function startGame(canvas, options) {
     reduceMotion,setReduceMotion,
     basketItems:clothes.map(({name,icon})=>({name,icon})),
     enterBasket(mode){independentMode=mode==='solo';openBasket();draw()},
+    openTabletop(){chooseTabletopClothes();draw()},
     openCards(){showCards();draw()}
   }
 }

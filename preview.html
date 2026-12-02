@@ -107,6 +107,17 @@ fieldset{min-width:0;border:0;padding:0;margin:22px 0 0}
 .selected .check{background:var(--primary);color:var(--surface)}
 .selected .check svg{opacity:1;transform:scale(1)}
 
+.tabletop-button{
+ display:grid;grid-template-columns:minmax(0,1fr) 16px;align-items:center;gap:10px;
+ width:100%;min-height:56px;margin-top:14px;padding:8px 14px;
+ border:1.5px solid var(--ink);border-radius:14px;background:var(--surface);text-align:left
+}
+.tabletop-button:hover,.tabletop-button:active{background:var(--surface-2)}
+.tabletop-button strong,.tabletop-button small{display:block;line-height:1.5}
+.tabletop-button strong{font-size:.9375rem}
+.tabletop-button small{color:var(--ink-soft);font-size:.75rem}
+.tabletop-button svg{width:16px;height:16px}
+
 .basket{margin-top:20px;padding:13px 16px 11px}
 .basket-title{margin:0;gap:7px;font-size:1rem;font-weight:700;line-height:1.4}
 .basket-title svg{width:17px;height:17px;stroke-width:2}
@@ -255,6 +266,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}body.play
 <button id="cardsButton"><span class="pill"><svg aria-hidden="true"><use href="#card"/></svg>口诀卡</span></button></header>
 <main class="wrap"><section class="intro"><h1 id="deskTitle" tabindex="-1">我的叠衣桌</h1></section>
 <fieldset><legend class="group-title">今天想怎么练？</legend><div class="panel" id="modes"></div></fieldset>
+<button class="tabletop-button" id="tabletopButton" type="button" aria-labelledby="tabletopLabel" aria-describedby="tabletopDescription">
+ <span><strong id="tabletopLabel">桌边跟叠</strong><small id="tabletopDescription">拿起一件真衣服，照着步骤叠。</small></span>
+ <svg aria-hidden="true"><use href="#arrow"/></svg>
+</button>
 <section class="basket" aria-labelledby="basketTitle"><h2 class="basket-title" id="basketTitle"><svg aria-hidden="true"><use href="#basket"/></svg>今日衣篮</h2><div class="basket-art" aria-hidden="true">
  <svg class="basket-rim" viewBox="0 0 260 34" aria-hidden="true">
   <path d="M13 6Q130 9 247 6L234 29Q130 35 26 29Z" fill="var(--ochre)" stroke-width="2.5"/>
@@ -270,7 +285,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}body.play
 </label>
 </main>
 <footer><div class="wrap"><p class="sr" id="status" aria-live="polite"></p><button class="cta" id="next"><span></span><svg aria-hidden="true"><use href="#arrow"/></svg></button></div></footer>
-</div></div><canvas id="table" aria-label="叠衣练习桌" hidden></canvas><script src="fold.js?v=770998b448d2"></script>
+</div></div><canvas id="table" aria-label="叠衣练习桌" hidden></canvas><script src="fold.js?v=45e7d6169ba4"></script>
 <script>
 const $=id=>document.getElementById(id);
 const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
@@ -306,7 +321,7 @@ function renderBasket(list){
  $('summary').textContent=list.length?'可练衣物有'+list.map(g=>g.name).join('、')+'。':'衣篮空着';
  $('next').firstElementChild.textContent=list.length?'下一步 · 挑一件衣服':'去装一件衣服';
 }
-// 模式选择与口诀卡接入同一个游戏实例，返回首页时保留选择。
+// 首页入口接入同一个游戏实例，返回首页时保留练习方式。
 const canvas=$('table');
 const systemMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const game=startGame(canvas,{
@@ -321,6 +336,7 @@ const game=startGame(canvas,{
 renderBasket(game.basketItems);
 $('next').onclick=()=>game.enterBasket(selected);
 $('cardsButton').onclick=()=>game.openCards();
+$('tabletopButton').onclick=()=>game.openTabletop();
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);game.down(e.clientX,e.clientY,e.pointerId)};
 canvas.onpointermove=e=>game.move(e.clientX,e.clientY,e.pointerId);
 canvas.onpointerup=e=>game.up(e.clientX,e.clientY,e.pointerId);
