@@ -711,7 +711,6 @@ function startGame(canvas, options) {
         ;['跟练','独立训练'].forEach((title,index)=>{
           const y=170+index*71, selected=independentMode===Boolean(index)
           box(20,y,320,71,10,selected?'#e8eee3':'#fbf7ee','#ddd4c2')
-          if(selected)box(20,y+8,3,55,1,green)
           label(title,36,y+21,17,ink,'left',true)
           label(index?'只看口诀，自己叠 · 约 2 分钟':'一步一步，跟着做 · 约 3 分钟',36,y+48,13)
           box(304,y+26,18,18,9,selected?green:paper,'#7f8a7d')
