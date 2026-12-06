@@ -498,11 +498,14 @@ function startGame(canvas, options) {
       basketPreview(item,x)
       if(screen==='basket')buttons.push({x:x-42,y:y+29,w:84,h:74,action:()=>takeFromBasket(item.id)})
     }
+    drawBasketFront()
+    c.restore()
+  }
+  function drawBasketFront(){
     path([[45,101],[315,101],[302,153],[59,153]],'#dcb989')
     for(let i=0;i<10;i++)line([[61+i*25,107],[68+i*25,148]],'#b18d63')
     line([[53,122],[308,122]],'#b18d63');line([[57,138],[305,138]],'#b18d63')
     box(43,97,274,11,5,'#ecd0a4',ink)
-    c.restore()
   }
   function easeBetween(value,start,end){
     const t=Math.max(0,Math.min(1,(value-start)/(end-start)))
@@ -658,6 +661,12 @@ function startGame(canvas, options) {
     garment=item; basket=inBasket
     solo=independent; folds=[]; hint=false; clearCorrection();screen='play'
   }
+  function startLastPractice(independent){
+    if(!lastPractice)return
+    packed=[]
+    todayBasket=[lastPractice]
+    start(independent,lastPractice.id,true)
+  }
   function clearCorrection(){
     notice=''
     foldCorrection=null
@@ -760,6 +769,94 @@ function startGame(canvas, options) {
   function drawBasketCount(y){
     label('已收好 '+packed.length+' / '+todayBasket.length+' 件',180,y,16,green,'center',true)
   }
+  function drawDeskModeIcon(y,independent,selected){
+    c.save();c.translate(34,y)
+    box(0,0,36,36,11,selected?'#35533e':'#efe7d7',ink)
+    path([[7,12],[13,8],[17,11],[21,8],[27,12],[24,17],[22,16],[22,27],
+      [12,27],[12,16],[10,17]],selected?'#fffdf6':'#a9c3a1')
+    box(21,20,11,11,4,'#fffdf6',ink)
+    if(independent)line([[23,25],[25,27],[29,23]])
+    else path([[25,23],[29,25.5],[25,28]],green,null)
+    c.restore()
+  }
+  function drawDeskArrow(x,y,color=green){
+    line([[x-7,y],[x+7,y],[x+2,y-5]],color)
+    line([[x+7,y],[x+2,y+5]],color)
+  }
+  function drawDeskBasket(){
+    box(20,336,320,134,20,'#fffdf6',ink)
+    label('今日衣篮',34,355,16,ink,'left',true)
+    const items=clothes.slice(0,basketCapacity)
+    const spacing=258/items.length
+    c.save()
+    c.translate(180,357);c.scale(.86,.57);c.translate(-180,0)
+    items.forEach((item,index)=>basketPreview(item,51+spacing*(index+.5)))
+    drawBasketFront()
+    c.restore()
+    items.forEach((item,index)=>{
+      const x=180+(51+spacing*(index+.5)-180)*.86
+      label(item.name,x,457,12,ink,'center',true)
+    })
+  }
+  function drawDesk(){
+    const surface='#fffdf6', primary='#35533e', textSoft='#4e5a4e', divider='#d9cdb8'
+    path([[22,19],[28,16],[33,18],[38,16],[44,19],[44,35],[22,35]],'#a9c3a1')
+    line([[28,17],[30,22],[35,22],[38,17]])
+    line([[22,30],[44,30]])
+    label('叠叠有方',52,19,15,ink,'left',true)
+    label('FOLD BY FOLD',52,36,10,textSoft)
+    box(254,6,86,36,18,'#efe7d7',ink)
+    label('口诀卡',297,24,14,ink,'center',true)
+    buttons.push({x:254,y:2,w:86,h:44,action:showCards})
+    line([[20,52],[340,52]],divider)
+
+    label('我的叠衣桌',20,86,34,ink,'left',true)
+    label('今天想怎么练？',20,122,13,ink,'left',true)
+    c.save()
+    box(20,136,320,136,20)
+    c.clip()
+    for(const [index,title] of ['跟练','独立训练'].entries()){
+      const selected=independentMode===Boolean(index), y=136+index*68, center=y+34
+      box(20,y,320,68,0,selected?'#e4ede0':surface)
+      drawDeskModeIcon(center-18,Boolean(index),selected)
+      label(title,82,center-9,16,ink,'left',true)
+      label(index?'只看口诀':'有步骤提示',82,center+13,13,textSoft)
+      box(306,center-10,20,20,10,selected?primary:surface,ink)
+      if(selected)line([[311,center],[315,center+4],[321,center-4]],surface)
+      buttons.push({x:20,y,w:320,h:68,action:()=>{independentMode=Boolean(index)}})
+    }
+    line([[82,204],[325,204]],divider)
+    c.restore()
+    box(20,136,320,136,20,null,ink)
+
+    label('桌边跟叠',28,300,15,primary,'left',true)
+    label('用手边的衣服练',99,300,12,textSoft)
+    drawDeskArrow(325,300)
+    line([[20,322],[340,322]],divider)
+    buttons.push({x:20,y:278,w:320,h:44,action:chooseTabletopClothes})
+    drawDeskBasket()
+
+    let motionY=478
+    if(lastPractice){
+      label('上次练过',28,500,13,textSoft)
+      label(lastPractice.name,92,500,15,primary,'left',true)
+      label('再练一次',310,500,13,primary,'right',true)
+      drawDeskArrow(325,500)
+      line([[20,522],[340,522]],divider)
+      buttons.push({x:20,y:478,w:320,h:44,action:()=>startLastPractice(independentMode)})
+      motionY=528
+    }
+    const motionOn=reduceMotion()
+    label('减少动态效果',22,motionY+22,14,textSoft,'left',true)
+    box(291,motionY+9,47,26,13,motionOn?primary:'#efe7d7',ink)
+    box(motionOn?317:295,motionY+13,18,18,9,motionOn?surface:primary)
+    buttons.push({x:20,y:motionY,w:320,h:44,action:()=>setReduceMotion(!motionSetting)})
+
+    box(20,580,320,48,16,primary)
+    label('下一步 · 挑一件衣服',180,604,17,'#fff','center',true)
+    drawDeskArrow(319,604,'#fff')
+    buttons.push({x:20,y:580,w:320,h:48,action:openBasket})
+  }
   function draw() {
     c.setTransform(ratio,0,0,ratio,0,0);c.fillStyle=paper;c.fillRect(0,0,width,height)
     c.translate(originX,originY);c.scale(scale,scale);c.lineWidth=1.7;c.lineJoin='round';c.lineCap='round'
@@ -770,41 +867,8 @@ function startGame(canvas, options) {
       if(coverStartedAt===null)buttons.push({...coverButton,action:openDesk})
       return
     }
-    const showDesk = screen==='menu' || screen==='cover'
-    if(showDesk){
-      if(!options.homeVisibility){
-        label('叠叠有方',22,21,15,ink,'left',true)
-        label('FOLD BY FOLD',22,39,10,green)
-        line([[20,52],[340,52]],'#c9bfa9')
-        label('我的叠衣桌',20,84,30,ink,'left',true)
-        label('先选怎么练，再从今日衣篮挑一件。',20,119,14)
-        label('今天想怎么练？',20,153,13,green)
-        ;['跟练','独立训练'].forEach((title,index)=>{
-          const y=170+index*71, selected=independentMode===Boolean(index)
-          box(20,y,320,71,10,selected?'#e8eee3':'#fbf7ee','#ddd4c2')
-          label(title,36,y+21,17,ink,'left',true)
-          label(index?'只看口诀，自己叠 · 约 2 分钟':'一步一步，跟着做 · 约 3 分钟',36,y+48,13)
-          box(304,y+26,18,18,9,selected?green:paper,'#7f8a7d')
-          if(selected)line([[308,y+35],[312,y+39],[318,y+31]],'#fff')
-          buttons.push({x:20,y,w:320,h:71,action:()=>{independentMode=Boolean(index)}})
-        })
-        box(20,324,320,58,14,'#fbf7ee',ink)
-        label('桌边跟叠',36,343,15,ink,'left',true)
-        label('拿起一件真衣服，照着步骤叠。',36,364,12,green)
-        label('›',315,353,20,green,'center')
-        buttons.push({x:20,y:324,w:320,h:58,action:chooseTabletopClothes})
-        box(20,396,320,48,16,'#fbf7ee','#ddd4c2')
-        label('今日衣篮',36,420,15,ink,'left',true)
-        label('叠前准备',24,461,13,green,'left',true)
-        label(independentMode?'动手前想一想：第一折，要把哪两处对齐？':'把衣服铺平，找一找领口或裤腰的位置。',24,483,14)
-        const motionOn=reduceMotion()
-        label('减少动态效果',24,520,14,ink)
-        box(277,506,53,28,14,motionOn?green:'#fbf7ee',ink)
-        box(motionOn?305:282,511,18,18,9,motionOn?paper:green)
-        buttons.push({x:20,y:498,w:320,h:44,action:()=>setReduceMotion(!motionSetting)})
-        label(independentMode?'已选「独立训练」· 约 2 分钟':'已选「跟练」· 约 3 分钟',180,554,12,green,'center')
-        button('下一步 · 挑一件衣服',574,openBasket)
-      }
+    if(screen==='menu' || screen==='cover'){
+      if(!options.homeVisibility)drawDesk()
     } else if(screen==='cards'){
       heading('叠衣口诀卡','选择衣物，查看口诀或去练习。')
       board()
@@ -914,10 +978,6 @@ function startGame(canvas, options) {
       } else stack()
       button(done?'再练一次':'开始独立训练',510,()=>start(true,garment))
       button('回到主菜单',568,()=>{screen='menu'},true)
-    }
-    if(showDesk && !options.homeVisibility){
-      label('口诀卡',332,28,14,green,'right')
-      buttons.push({x:261,y:5,w:77,h:40,action:showCards})
     }
     if(screen==='cover'){
       buttons=[]
@@ -1032,10 +1092,7 @@ function startGame(canvas, options) {
     basketItems:clothes.map(({name,icon})=>({name,icon})),
     enterBasket(mode){independentMode=mode==='solo';openBasket();draw()},
     replayLastPractice(mode){
-      if(!lastPractice)return
-      packed=[]
-      todayBasket=[lastPractice]
-      start(mode==='solo',lastPractice.id,true)
+      startLastPractice(mode==='solo')
       draw()
     },
     openTabletop(){chooseTabletopClothes();draw()},
