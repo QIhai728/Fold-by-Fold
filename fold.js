@@ -106,6 +106,33 @@ function startGame(canvas, options) {
   const coverDuration = 400
   const requestFrame = typeof requestAnimationFrame==='function'
     ? requestAnimationFrame : callback=>setTimeout(callback,16)
+  let basketNavigation = null
+  function navigateBasket(destination,offset,duration){
+    screen=destination
+    if(reduceMotion()){
+      basketNavigation=null
+      return
+    }
+    const transition={destination,offset,duration,started:Date.now()}
+    basketNavigation=transition
+    function advance(){
+      if(basketNavigation!==transition)return
+      draw()
+      if(basketNavigation===transition)requestFrame(advance)
+    }
+    requestFrame(advance)
+  }
+  function basketNavigationFrame(){
+    if(!basketNavigation)return null
+    const {destination,offset,duration,started}=basketNavigation
+    const progress=(Date.now()-started)/duration
+    if(screen!==destination || progress>=1 || reduceMotion()){
+      basketNavigation=null
+      return null
+    }
+    const remaining=(1-Math.max(0,progress))**3
+    return {offset:offset*remaining,opacity:1-.28*remaining}
+  }
   let coverStartedAt = null
   let coverProgress = 0
   function drawCover(){
@@ -384,14 +411,17 @@ function startGame(canvas, options) {
     else shirt(steps,gesture,warm,showGuide)
   }
   function openBasket() {
+    const fromDesk=screen==='menu'
     packed=[]
     todayBasket=[]
     chosenClothes=new Set()
     basketMessage=''
     practiceReview=''
     basket=true
-    screen='basketSetup'
+    if(fromDesk)navigateBasket('basketSetup',12,200)
+    else screen='basketSetup'
   }
+  function returnFromBasket(){navigateBasket('menu',-12,180)}
   function previewRandomBasket(){
     const pool=clothes.slice()
     for(let last=pool.length-1;last>0;last--){
@@ -427,7 +457,7 @@ function startGame(canvas, options) {
     label('随机抽取三件不同的衣物',180,296,15,ink,'center')
     button('自己选择',351,()=>{screen='basketChoose'},true)
     label('自己挑选一到三件衣物',180,421,15,ink,'center')
-    button('回到主菜单',550,()=>{screen='menu'},true)
+    button('回到主菜单',550,returnFromBasket,true)
   }
   function drawBasketChoices(){
     heading('自己选择','点选一到三件，装进这一轮的衣篮。')
@@ -1026,9 +1056,11 @@ function startGame(canvas, options) {
     buttons.push({x:20,y:580,w:320,h:48,action:openBasket})
   }
   function draw() {
-    c.setTransform(ratio,0,0,ratio,0,0);c.fillStyle=paper;c.fillRect(0,0,width,height)
-    c.translate(originX,originY);c.scale(scale,scale);c.lineWidth=1.7;c.lineJoin='round';c.lineCap='round'
-    if(options.homeVisibility)options.homeVisibility(screen==='menu',lastPractice)
+    const navigation=basketNavigationFrame()
+    c.setTransform(ratio,0,0,ratio,0,0);c.globalAlpha=1;c.fillStyle=paper;c.fillRect(0,0,width,height)
+    c.translate(originX+(navigation?.offset || 0),originY);c.scale(scale,scale)
+    c.globalAlpha=navigation?.opacity ?? 1;c.lineWidth=1.7;c.lineJoin='round';c.lineCap='round'
+    if(options.homeVisibility)options.homeVisibility(screen==='menu',lastPractice,navigation)
     buttons=[]
     if(screen==='cover' && coverProgress===0){
       drawCover()
@@ -1085,7 +1117,7 @@ function startGame(canvas, options) {
       if(packed.length)drawer(352)
       drawBasketCount(514)
       drawPracticeReview(535)
-      button('回到主菜单',550,()=>{screen='menu'},true)
+      button('回到主菜单',550,returnFromBasket,true)
     } else if(screen==='drawer' || screen==='pantsStored'){
       const both=screen==='drawer'
       heading(both?'衣篮收好了':'长裤收好了',both?'今天的衣服都收进抽屉了。':'裤腿先对齐，裤脚找裤腰。')
@@ -1205,7 +1237,7 @@ function startGame(canvas, options) {
     } else drawerNotice='把衣物拖进格子里再松手。'
   }
   function down(px,py,id){
-    if(drag || press || drawerDrag) return
+    if(basketNavigation || drag || press || drawerDrag) return
     const [x,y]=position(px,py), target=buttons.find(b=>inside(b,x,y))
     if(target){
       press={target,id}

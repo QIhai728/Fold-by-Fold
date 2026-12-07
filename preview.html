@@ -166,6 +166,9 @@ fieldset{min-width:0;border:0;padding:0;margin:18px 0 0}
  position:fixed;z-index:2;inset:auto 0 0;background:var(--bg);
  padding:8px 0 calc(12px + env(safe-area-inset-bottom))
 }
+#home[data-basket-return]>header,#home[data-basket-return]>main,#home[data-basket-return]>footer{
+ opacity:var(--basket-opacity);transform:translateX(var(--basket-offset))
+}
 #next{min-height:55px;font-weight:700}
 #next>span{word-break:keep-all}
 #nextLead{white-space:nowrap}
@@ -297,7 +300,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}body.play
 <footer><div class="wrap"><p class="sr" id="status" aria-live="polite"></p>
  <button class="cta" id="next"><span><span id="nextLead">下一步 · </span><wbr><span id="nextVerb"></span></span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
 </div></footer>
-</div></div><canvas id="table" aria-label="叠衣练习桌" hidden></canvas><script src="fold.js?v=067a8a847cff"></script>
+</div></div><canvas id="table" aria-label="叠衣练习桌" hidden></canvas><script src="fold.js?v=f7f3341323cc"></script>
 <script>
 const $=id=>document.getElementById(id);
 const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
@@ -340,9 +343,19 @@ const game=startGame(canvas,{
  width:innerWidth,height:innerHeight,ratio:devicePixelRatio,
  read:key=>localStorage.getItem(key),save:(key,value=true)=>localStorage.setItem(key,typeof value==='boolean'?(value?'1':'0'):value),
  reduceMotion:()=>systemMotion.matches,
- homeVisibility(visible,lastPractice){
+ homeVisibility(visible,lastPractice,navigation){
    canvas.hidden=visible;
    document.body.classList.toggle('playing',!visible);
+   const desk=$('home');
+   if(visible && navigation){
+     desk.style.setProperty('--basket-offset',navigation.offset+'px');
+     desk.style.setProperty('--basket-opacity',navigation.opacity);
+     desk.dataset.basketReturn='';
+     desk.inert=true;
+   } else if(desk.hasAttribute('data-basket-return')){
+     delete desk.dataset.basketReturn;
+     desk.inert=false;
+   }
    if(visible){
      $('recentPractice').hidden=!lastPractice;
      $('recentGarment').textContent=lastPractice?.name??'';
