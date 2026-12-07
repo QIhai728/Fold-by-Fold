@@ -242,6 +242,11 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}body.play
  <rect x="7" y="13" width="54" height="42" rx="4" fill="#88b5a7"/>
  <path d="M8 19h52M8 49h52M8 45h52" stroke="#547c70"/>
 </symbol>
+<symbol id="socks" viewBox="0 0 68 64">
+ <path d="M33 6h15v23l12 13q5 6 1 12-4 6-11 2L34 45q-5-4-5-11Z" fill="#cc8c9e"/>
+ <path d="M12 10h15v23l12 13q5 6 1 12-4 6-11 2L13 49q-5-4-5-11Z" fill="#dfa5b4"/>
+ <path d="M33 12h15m-37 4h16m11 32q-5 4-8 11" stroke="#9f6173"/>
+</symbol>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
 </svg>
 <div class="entry">
@@ -292,7 +297,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}body.play
 <footer><div class="wrap"><p class="sr" id="status" aria-live="polite"></p>
  <button class="cta" id="next"><span><span id="nextLead">下一步 · </span><wbr><span id="nextVerb"></span></span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
 </div></footer>
-</div></div><canvas id="table" aria-label="叠衣练习桌" hidden></canvas><script src="fold.js?v=3d64633142fc"></script>
+</div></div><canvas id="table" aria-label="叠衣练习桌" hidden></canvas><script src="fold.js?v=070cba02e8f4"></script>
 <script>
 const $=id=>document.getElementById(id);
 const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
@@ -317,9 +322,9 @@ for(const mode of modes){
 }
 updateMode(selected);
 // 衣篮预览与游戏共用同一份衣物清单。
-function renderBasket(list){
+function renderBasket(list,previewItems){
  $('items').replaceChildren();
- for(const garment of list.slice(0,3)){
+ for(const garment of previewItems){
   const item=document.createElement('span');item.className='garment';
   item.innerHTML=icon(garment.icon);item.append(document.createTextNode(garment.name));$('items').append(item);
  }
@@ -344,7 +349,7 @@ const game=startGame(canvas,{
    }
  }
 });
-renderBasket(game.basketItems);
+renderBasket(game.basketItems,game.deskBasketItems);
 $('next').onclick=()=>game.enterBasket(selected);
 $('cardsButton').onclick=()=>game.openCards();
 $('tabletopButton').onclick=()=>game.openTabletop();

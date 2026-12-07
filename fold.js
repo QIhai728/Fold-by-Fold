@@ -23,8 +23,10 @@ function startGame(canvas, options) {
     {id:'shirt',name:'短袖 T 恤',key:'foldByFoldFinished',icon:'tee',prep:'把 T 恤背面朝上铺平，理顺下摆。'},
     {id:'pants',name:'长裤',key:'foldByFoldPantsFinished',icon:'pants',prep:'把裤子铺平，理顺两条裤腿。'},
     {id:'sweater',name:'长袖衫',key:'foldByFoldSweaterFinished',icon:'sweater',prep:'把长袖衫铺平，理顺两只袖子。'},
-    {id:'towel',name:'毛巾',key:'foldByFoldTowelFinished',icon:'towel',prep:'把毛巾摊开，抹平四个角。'}
+    {id:'towel',name:'毛巾',key:'foldByFoldTowelFinished',icon:'towel',prep:'把毛巾摊开，抹平四个角。'},
+    {id:'socks',name:'短袜',key:'foldByFoldSocksFinished',icon:'socks',prep:'把一双袜子摊平，袜尖朝同一方向。'}
   ]
+  const deskBasketItems = clothes.filter(item=>['shirt','pants','socks'].includes(item.id))
   let lastPractice
   try {
     const stored=options.read(lastPracticeKey)
@@ -197,7 +199,13 @@ function startGame(canvas, options) {
       hint:'沿右侧虚线，把右端盖到中间。',tabletopHint:'把右边三分之一折过来，盖住左端。',
       card:'右端盖到中间',crease:[[215,248],[215,322]]}
   ]
-  const guidedFolds = {sweater:sweaterFolds,towel:towelFolds}
+  const sockFolds = [
+    {id:'align',grab:[119,282],axis:[1,0],distance:97,area:[86,244,79,125],
+      hint:'把左袜叠到右袜上，对齐袜口和袜尖。',card:'两只袜子对齐叠放',crease:[[216,245],[216,369]]},
+    {id:'toes',grab:[241,348],axis:[0,-1],distance:86,area:[181,311,85,63],
+      hint:'捏住两只袜尖，一起折向袜口。',card:'两只袜尖一起折向袜口',crease:[[181,306],[259,306]]}
+  ]
+  const guidedFolds = {sweater:sweaterFolds,towel:towelFolds,socks:sockFolds}
   const tabletopGuides = {
     shirt:shirtGuide,
     pants:[
@@ -335,6 +343,30 @@ function startGame(canvas, options) {
       }
     }
   }
+  function socks(steps,gesture,showGuide){
+    const align=progress('align',steps,gesture), toes=progress('toes',steps,gesture)
+    const cuff=[[-29,306],[-24,294],[-24,248],[15,248],[15,306]]
+    const foot=[[15,306],[37,327],[43,338],[43,349],[37,358],[28,363],
+      [17,362],[-21,341],[-29,331],[-31,318],[-29,306]]
+    function drawSock(x,y,color){
+      c.save();c.translate(x,y)
+      if(toes){
+        path(cuff,color)
+        c.save();c.translate(0,306);c.scale(1,Math.cos(Math.PI*toes));c.translate(0,-306)
+        path(foot,toes>.5?'#ebbfcb':color)
+        line([[34,331],[31,343],[24,352],[14,359]],'#9f6173')
+        c.restore()
+      } else {
+        path(cuff.concat(foot.slice(1,-1)),color)
+        line([[34,331],[31,343],[24,352],[14,359]],'#9f6173')
+      }
+      line([[-23,258],[14,258]],'#9f6173')
+      c.restore()
+    }
+    drawSock(216,0,'#cc8c9e')
+    drawSock(119+95*align,-3*align,'#dfa5b4')
+    if(!gesture && showGuide)drawFoldCue(sockFolds[steps.length])
+  }
   let independentMode=false
   let garment = 'shirt', basket = false, packed = []
   const takeDuration = 320
@@ -346,6 +378,7 @@ function startGame(canvas, options) {
   function drawGarment(id,steps,gesture,warm,showGuide){
     if(id==='sweater')sweater(steps,gesture,showGuide)
     else if(id==='towel')towel(steps,gesture,warm,showGuide)
+    else if(id==='socks')socks(steps,gesture,showGuide)
     else if(id==='pants')pants(steps,gesture,showGuide)
     else shirt(steps,gesture,warm,showGuide)
   }
@@ -400,12 +433,12 @@ function startGame(canvas, options) {
     board()
     clothes.forEach((item,index)=>{
       const selected=chosenClothes.has(item.id)
-      const y=188+index*61
-      box(40,y,280,51,12,selected?'#e4ede0':'#f1eadb','#c9bfa9')
-      label(item.name,56,y+25,16,ink,'left',true)
-      box(283,y+15,22,22,5,selected?green:'#fffdf6',green)
-      if(selected)line([[288,y+26],[292,y+30],[300,y+21]],'#fffdf6')
-      buttons.push({x:40,y,w:280,h:51,action:()=>chooseForBasket(item)})
+      const y=180+index*54, center=y+24
+      box(40,y,280,48,12,selected?'#e4ede0':'#f1eadb','#c9bfa9')
+      label(item.name,56,center,16,ink,'left',true)
+      box(283,center-11,22,22,5,selected?green:'#fffdf6',green)
+      if(selected)line([[288,center],[292,center+4],[300,center-5]],'#fffdf6')
+      buttons.push({x:40,y,w:280,h:48,action:()=>chooseForBasket(item)})
     })
     label(basketMessage || '已选 '+chosenClothes.size+' / '+basketCapacity+' 件',180,465,14,green,'center',true)
     button('开始练习',505,chosenClothes.size?startChosenBasket:null)
@@ -483,6 +516,10 @@ function startGame(canvas, options) {
       c.scale(.36,.47)
       c.translate(-180,-318)
       towel([],null,true,false)
+    } else if(item.id==='socks'){
+      c.scale(.38,.51)
+      c.translate(-173,-307)
+      socks([],null,false)
     } else {
       const scale=item.id==='shirt' ? .71 : .82
       c.scale(scale,scale)
@@ -555,6 +592,7 @@ function startGame(canvas, options) {
   }
   function foldedCenter(item){
     if(item.id==='towel')return {x:180,y:284}
+    if(item.id==='socks')return {x:220,y:276}
     if(item.id!=='pants')return {x:180,y:272}
     return {x:item.steps[0]==='right'?157:203,y:274}
   }
@@ -613,9 +651,9 @@ function startGame(canvas, options) {
     heading('桌边跟叠','选一件你手边的衣服。')
     board()
     clothes.filter(item=>tabletopGuides[item.id]).forEach((item,index)=>{
-      const y=184+index*74
-      const centerY=y+31
-      box(40,y,280,62,14,'#f1eadb',green)
+      const y=180+index*60
+      const centerY=y+26
+      box(40,y,280,52,14,'#f1eadb',green)
       c.save()
       c.translate(96,centerY)
       c.scale(.61,.61)
@@ -624,7 +662,7 @@ function startGame(canvas, options) {
       c.restore()
       label(item.name,145,centerY,19,ink,'left',true)
       label('›',296,centerY,23,green,'center')
-      buttons.push({x:40,y,w:280,h:62,action:()=>openTabletopGuide(item)})
+      buttons.push({x:40,y,w:280,h:52,action:()=>openTabletopGuide(item)})
     })
     button('回到主菜单',568,()=>{screen='menu'},true)
   }
@@ -717,6 +755,9 @@ function startGame(canvas, options) {
     if(garment==='towel'){
       return solo?'长边先合拢，两端各往中间折一段。':towelFolds[folds.length].hint
     }
+    if(garment==='socks'){
+      return solo?'袜口袜尖先对齐，两只一起对折。':sockFolds[folds.length].hint
+    }
     if(solo) return garment==='pants'?'裤腿先对齐，裤脚找裤腰。':'两边往里收，下摆找领口。'
     if(garment==='pants') return folds.length?'提起叠好的裤脚，向上对齐裤腰。':'把一条裤腿向另一条对折。'
     return {left:'捏住左侧衣身，向中间折。',right:'捏住右侧衣身，向中间折。',bottom:'把下摆向上折，对齐领口。'}[nextPart()]
@@ -801,7 +842,7 @@ function startGame(canvas, options) {
   function drawDeskBasket(){
     box(20,336,320,134,20,'#fffdf6',ink)
     label('今日衣篮',34,355,16,ink,'left',true)
-    const items=clothes.slice(0,basketCapacity)
+    const items=deskBasketItems
     const spacing=258/items.length
     c.save()
     c.translate(180,357);c.scale(.86,.57);c.translate(-180,0)
@@ -890,12 +931,12 @@ function startGame(canvas, options) {
       clothes.forEach((item,index)=>{
         const unlocked=finished.has(item.id)
         const towelLesson=item.id==='towel' && !unlocked
-        const y=192+index*69
-        box(40,y,280,60,12,'#f1eadb','#c9bfa9')
-        label(item.name,56,y+20,17,ink,'left',true)
-        label(unlocked?'已解锁':'独立训练完成后解锁',56,y+43,12,green)
-        label(unlocked?'查看口诀 ›':towelLesson?'先跟练 ›':'去练习 ›',304,y+30,14,green,'right',true)
-        buttons.push({x:40,y,w:280,h:60,action:()=>{
+        const y=180+index*60
+        box(40,y,280,52,12,'#f1eadb','#c9bfa9')
+        label(item.name,56,y+16,17,ink,'left',true)
+        label(unlocked?'已解锁':'独立训练完成后解锁',56,y+37,12,green)
+        label(unlocked?'查看口诀 ›':towelLesson?'先跟练 ›':'去练习 ›',304,y+26,14,green,'right',true)
+        buttons.push({x:40,y,w:280,h:52,action:()=>{
           start(!towelLesson,item.id)
           if(unlocked)screen='done'
         }})
@@ -959,7 +1000,7 @@ function startGame(canvas, options) {
       buttons.push({x:258,y:5,w:80,h:40,action:()=>{screen='menu'}})
     } else {
       const done=screen==='done'
-      const subtitles={shirt:'短袖 T 恤 · 抽屉折法',pants:'长裤 · 对折收纳',sweater:'长袖衫 · 袖口回折',towel:'毛巾 · 三折收纳'}
+      const subtitles={shirt:'短袖 T 恤 · 抽屉折法',pants:'长裤 · 对折收纳',sweater:'长袖衫 · 袖口回折',towel:'毛巾 · 三折收纳',socks:'短袜 · 成对收纳'}
       heading(done?'叠衣口诀卡':'第一件，收好了',done?subtitles[garment]:'换一件颜色，试着自己叠一次。')
       board()
       if(done && guidedFolds[garment]){
@@ -1114,6 +1155,7 @@ function startGame(canvas, options) {
   return {down,move,up,cancel,resize,
     reduceMotion,setReduceMotion,
     basketItems:clothes.map(({name,icon})=>({name,icon})),
+    deskBasketItems:deskBasketItems.map(({name,icon})=>({name,icon})),
     enterBasket(mode){independentMode=mode==='solo';openBasket();draw()},
     replayLastPractice(mode){
       startLastPractice(mode==='solo')
