@@ -17,6 +17,8 @@ function startGame(canvas, options) {
   let screen = options.homeVisibility ? 'menu' : 'cover', solo = false, folds = [], hint = false, drag = null
   let notice = '', buttons = [], press = null, originX, originY, scale, width, height, ratio
   let foldCorrection = null
+  const foldRetries = new Map()
+  let practiceReview = ''
   const clothes = [
     {id:'shirt',name:'短袖 T 恤',key:'foldByFoldFinished',icon:'tee',prep:'把 T 恤背面朝上铺平，理顺下摆。'},
     {id:'pants',name:'长裤',key:'foldByFoldPantsFinished',icon:'pants',prep:'把裤子铺平，理顺两条裤腿。'},
@@ -352,6 +354,7 @@ function startGame(canvas, options) {
     todayBasket=[]
     chosenClothes=new Set()
     basketMessage=''
+    practiceReview=''
     basket=true
     screen='basketSetup'
   }
@@ -659,6 +662,7 @@ function startGame(canvas, options) {
   }
   function start(independent, item='shirt', inBasket=false) {
     garment=item; basket=inBasket
+    foldRetries.clear();practiceReview=''
     solo=independent; folds=[]; hint=false; clearCorrection();screen='play'
   }
   function startLastPractice(independent){
@@ -721,6 +725,14 @@ function startGame(canvas, options) {
     lastPractice=clothes.find(clothing=>clothing.id===item.id)
     try{options.save(lastPracticeKey,item.id)}catch(e){}
     if(solo){
+      let mostRetries=0
+      for(const step of tabletopGuides[item.id]){
+        const retries=foldRetries.get(step.id) || 0
+        if(retries>mostRetries){
+          mostRetries=retries
+          practiceReview='下次留意 · '+lastPractice.name+' · '+step.card
+        }
+      }
       finished.add(item.id)
       try{options.save(lastPractice.key)}catch(e){}
     }
@@ -768,6 +780,9 @@ function startGame(canvas, options) {
   }
   function drawBasketCount(y){
     label('已收好 '+packed.length+' / '+todayBasket.length+' 件',180,y,16,green,'center',true)
+  }
+  function drawPracticeReview(y){
+    if(practiceReview)label(practiceReview,180,y,13,green,'center')
   }
   function drawDeskModeIcon(y,independent,selected){
     c.save();c.translate(34,y)
@@ -916,6 +931,7 @@ function startGame(canvas, options) {
       clothesBasket(packed.length?170:230)
       if(packed.length)drawer(352)
       drawBasketCount(514)
+      drawPracticeReview(535)
       button('回到主菜单',550,()=>{screen='menu'},true)
     } else if(screen==='drawer' || screen==='pantsStored'){
       const both=screen==='drawer'
@@ -924,6 +940,7 @@ function startGame(canvas, options) {
       if(both){
         drawer(267)
         drawBasketCount(452)
+        drawPracticeReview(477)
       } else pants()
       button(both?'再收一篮':'开始长裤独立训练',510,both?openBasket:()=>start(true,'pants'))
       button('回到主菜单',568,()=>{screen='menu'},true)
@@ -976,6 +993,7 @@ function startGame(canvas, options) {
           buttons.push({x:62,y:426,w:236,h:48,action:()=>openTabletopGuide(clothes.find(item=>item.id===garment),'done')})
         }
       } else stack()
+      if(done)drawPracticeReview(491)
       button(done?'再练一次':'开始独立训练',510,()=>start(true,garment))
       button('回到主菜单',568,()=>{screen='menu'},true)
     }
@@ -1074,7 +1092,13 @@ function startGame(canvas, options) {
       const liftedEarly=guidedPantsFirst && rise>=24 && rise>dx
       if(liftedEarly)showFoldCorrection(drag.part,'先把两条裤腿对齐，再往上折。')
       else if(drag.p>=.65){folds.push(drag.part);hint=false}
-      else if(solo)notice=hint?'沿折线再拖远一点。':'还差一点，再试一次。'
+      else if(solo){
+        if(Math.hypot(dx,rise)>=8){
+          const part=garment==='pants' && !folds.length?'left':drag.part
+          foldRetries.set(part,(foldRetries.get(part) || 0)+1)
+        }
+        notice=hint?'沿折线再拖远一点。':'还差一点，再试一次。'
+      }
       else if(Math.hypot(dx,rise)>=8){
         const vertical=guidedFolds[garment]?guidedFolds[garment][folds.length].axis[1]!==0
           :drag.part==='bottom'||drag.part==='cuffs'
