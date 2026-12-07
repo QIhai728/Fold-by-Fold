@@ -19,6 +19,7 @@ function startGame(canvas, options) {
   let foldCorrection = null
   const foldRetries = new Map()
   let practiceReview = ''
+  let arrangement = [], selectedPiece = null, drawerDrag = null, drawerNotice = ''
   const clothes = [
     {id:'shirt',name:'短袖 T 恤',key:'foldByFoldFinished',icon:'tee',prep:'把 T 恤背面朝上铺平，理顺下摆。'},
     {id:'pants',name:'长裤',key:'foldByFoldPantsFinished',icon:'pants',prep:'把裤子铺平，理顺两条裤腿。'},
@@ -54,7 +55,7 @@ function startGame(canvas, options) {
     originX = (w - 360 * scale) / 2
     originY = top + (available - 640 * scale) / 2
     canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio)
-    drag = press = null
+    drag = press = drawerDrag = null
     draw()
   }
   function path(points, fill, stroke = ink, close = true) {
@@ -77,10 +78,10 @@ function startGame(canvas, options) {
     c.font=(bold?'bold ':'')+size+'px "PingFang SC","Microsoft YaHei",sans-serif'
     c.fillText(value,x,y)
   }
-  function button(text,y,action,secondary=false) {
-    box(26,y,308,48,12,secondary || !action?'#e9e6d9':green)
-    label(text,180,y+24,17,action?(secondary?ink:'#fffaf0'):'#5c695e','center',true)
-    if(action)buttons.push({x:26,y,w:308,h:48,action})
+  function button(text,y,action,secondary=false,x=26,w=308) {
+    box(x,y,w,48,12,secondary || !action?'#e9e6d9':green)
+    label(text,x+w/2,y+24,17,action?(secondary?ink:'#fffaf0'):'#5c695e','center',true)
+    if(action)buttons.push({x,y,w,h:48,action})
   }
   function heading(title,sub) {
     label('FOLD BY FOLD',26,28,12,green,'left',true)
@@ -596,10 +597,11 @@ function startGame(canvas, options) {
     if(item.id!=='pants')return {x:180,y:272}
     return {x:item.steps[0]==='right'?157:203,y:274}
   }
-  function drawFoldedItem(item,x,y,size){
+  function drawFoldedItem(item,x,y,size,rotated=false){
     const center=foldedCenter(item)
     c.save()
     c.translate(x,y)
+    if(rotated)c.rotate(Math.PI/2)
     c.scale(size,size)
     c.translate(-center.x,-center.y)
     drawGarment(item.id,item.steps,null,item.warm,false)
@@ -636,6 +638,116 @@ function startGame(canvas, options) {
     line([[43,y+85],[317,y+85]],ink)
     box(161,y+94,38,5,2,ink)
     c.restore()
+  }
+  const drawerCellSize=70, drawerSide=3
+  const drawerGrid={x:75,y:158,w:drawerSide*drawerCellSize,h:drawerSide*drawerCellSize}
+  const drawerFootprints={shirt:[2,2],pants:[1,2],sweater:[1,2],towel:[1,1],socks:[1,1]}
+  function openDrawerArrangement(){
+    arrangement=packed.map(item=>({item,name:clothes.find(clothing=>clothing.id===item.id).name,
+      cell:null,rotated:false}))
+    selectedPiece=drawerDrag=null
+    drawerNotice=''
+    screen='arrangeDrawer'
+  }
+  function drawerFootprint(piece,rotated=piece.rotated){
+    const [columns,rows]=drawerFootprints[piece.item.id]
+    return rotated?[rows,columns]:[columns,rows]
+  }
+  function drawerPieceRect(piece,cell=piece.cell,rotated=piece.rotated){
+    const [columns,rows]=drawerFootprint(piece,rotated)
+    return {x:drawerGrid.x+cell.col*drawerCellSize,y:drawerGrid.y+cell.row*drawerCellSize,
+      w:columns*drawerCellSize,h:rows*drawerCellSize}
+  }
+  function fitsDrawer(piece,cell,rotated=piece.rotated){
+    const rect=drawerPieceRect(piece,cell,rotated)
+    if(rect.x<drawerGrid.x || rect.y<drawerGrid.y || rect.x+rect.w>drawerGrid.x+drawerGrid.w ||
+       rect.y+rect.h>drawerGrid.y+drawerGrid.h)return false
+    return arrangement.every(other=>{
+      if(other===piece || !other.cell)return true
+      const occupied=drawerPieceRect(other)
+      return rect.x>=occupied.x+occupied.w || occupied.x>=rect.x+rect.w ||
+        rect.y>=occupied.y+occupied.h || occupied.y>=rect.y+rect.h
+    })
+  }
+  function placeDrawerPiece(piece,cell){
+    if(!fitsDrawer(piece,cell)){
+      drawerNotice='这里放不下，换一格或转个方向。'
+      return
+    }
+    piece.cell=cell
+    selectedPiece=null
+    drawerNotice=''
+  }
+  function rotateDrawerPiece(){
+    const piece=selectedPiece
+    if(piece.cell && !fitsDrawer(piece,piece.cell,!piece.rotated)){
+      drawerNotice='旁边空间不够，先换个位置。'
+      return
+    }
+    piece.rotated=!piece.rotated
+    drawerNotice=''
+  }
+  function drawerTrayRect(index){
+    return {x:180-(arrangement.length*102-8)/2+index*102,y:433,w:94,h:77}
+  }
+  function drawerCellAt(x,y){
+    if(x<drawerGrid.x || x>=drawerGrid.x+drawerGrid.w || y<drawerGrid.y || y>=drawerGrid.y+drawerGrid.h)return null
+    return {col:Math.floor((x-drawerGrid.x)/drawerCellSize),row:Math.floor((y-drawerGrid.y)/drawerCellSize)}
+  }
+  function drawerDragRect(gesture){
+    const [columns,rows]=drawerFootprint(gesture.piece)
+    const w=columns*drawerCellSize, h=rows*drawerCellSize
+    return {x:gesture.x-w*gesture.gripX,y:gesture.y-h*gesture.gripY,w,h}
+  }
+  function drawerDropCell(gesture){
+    if(!drawerCellAt(gesture.x,gesture.y))return null
+    const rect=drawerDragRect(gesture)
+    return {col:Math.round((rect.x-drawerGrid.x)/drawerCellSize),
+      row:Math.round((rect.y-drawerGrid.y)/drawerCellSize)}
+  }
+  function drawDrawerPiece(piece,rect){
+    const {x,y,w,h}=rect
+    box(x+3,y+3,w-6,h-6,10,piece===selectedPiece?'#e4ede0':'#fbf7ee',green)
+    drawFoldedItem(piece.item,x+w/2,y+h/2,Math.min(w,h)*.008,piece.rotated)
+  }
+  function drawDrawerArrangement(){
+    const complete=arrangement.every(piece=>piece.cell)
+    heading(complete?'抽屉整理好了':'整理小抽屉',complete?'这篮衣物都有自己的位置了。':'点选或拖动衣物，把它们放进抽屉。')
+    box(65,148,230,247,16,'#d9b695',ink)
+    box(drawerGrid.x,drawerGrid.y,drawerGrid.w,drawerGrid.h,3,'#ebd8b7',ink)
+    for(let index=1;index<drawerSide;index++){
+      const edge=index*drawerCellSize
+      line([[drawerGrid.x+edge,drawerGrid.y],[drawerGrid.x+edge,drawerGrid.y+drawerGrid.h]],'#b69a76')
+      line([[drawerGrid.x,drawerGrid.y+edge],[drawerGrid.x+drawerGrid.w,drawerGrid.y+edge]],'#b69a76')
+    }
+    box(161,379,38,5,2,ink)
+    arrangement.forEach((piece,index)=>{
+      if(drawerDrag?.moved && drawerDrag.piece===piece)return
+      if(piece.cell){drawDrawerPiece(piece,drawerPieceRect(piece));return}
+      const {x,y,w,h}=drawerTrayRect(index), center=x+w/2
+      box(x,y,w,h,12,piece===selectedPiece?'#e4ede0':'#fbf7ee',piece===selectedPiece?green:'#c9bfa9')
+      drawFoldedItem(piece.item,center,y+23,.36,piece.rotated)
+      label(piece.name,center,y+52,13,ink,'center',true)
+      const [columns,rows]=drawerFootprint(piece)
+      label(columns+' × '+rows+' 格',center,y+68,10,green,'center')
+    })
+    const remaining=arrangement.filter(piece=>!piece.cell).length
+    if(complete){
+      button('再摆一次',510,openDrawerArrangement)
+    } else {
+      label(drawerNotice || (selectedPiece?'点一格作为衣物左上角。':'还有 '+remaining+' 件待摆放'),180,414,14,green,'center')
+      const canRotate=selectedPiece && drawerFootprints[selectedPiece.item.id][0]!==drawerFootprints[selectedPiece.item.id][1]
+      button('旋转',522,canRotate?rotateDrawerPiece:null,true,26,148)
+      button('重新摆放',522,openDrawerArrangement,true,186,148)
+    }
+    button('返回练习结果',580,()=>{screen='drawer'},true)
+    if(drawerDrag?.moved){
+      const {piece}=drawerDrag, cell=drawerDropCell(drawerDrag)
+      const rect=cell && fitsDrawer(piece,cell)?drawerPieceRect(piece,cell):drawerDragRect(drawerDrag)
+      c.save();c.globalAlpha=.78
+      drawDrawerPiece(piece,rect)
+      c.restore()
+    }
   }
   function nextPart(steps=folds){return shirtFoldOrder.find(fold=>!steps.includes(fold))}
   function chooseTabletopClothes(){
@@ -982,9 +1094,16 @@ function startGame(canvas, options) {
         drawer(267)
         drawBasketCount(452)
         drawPracticeReview(477)
-      } else pants()
-      button(both?'再收一篮':'开始长裤独立训练',510,both?openBasket:()=>start(true,'pants'))
-      button('回到主菜单',568,()=>{screen='menu'},true)
+        button('整理小抽屉',502,openDrawerArrangement)
+        button('再收一篮',562,openBasket,true,26,148)
+        button('回到主菜单',562,()=>{screen='menu'},true,186,148)
+      } else {
+        pants()
+        button('开始长裤独立训练',510,()=>start(true,'pants'))
+        button('回到主菜单',568,()=>{screen='menu'},true)
+      }
+    } else if(screen==='arrangeDrawer'){
+      drawDrawerArrangement()
     } else if(screen==='play') {
       heading(solo?'独立训练':'跟着叠',prompt());board()
       drawGarment(garment,folds,drag,solo || basket,!solo || hint)
@@ -1049,14 +1168,51 @@ function startGame(canvas, options) {
     const [left,top,w,h]=step.area
     return inside({x:left,y:top,w,h},x,y)
   }
+  function drawerDown(x,y,id){
+    if(arrangement.every(piece=>piece.cell))return
+    for(const [index,piece] of arrangement.entries()){
+      const rect=piece.cell?drawerPieceRect(piece):drawerTrayRect(index)
+      if(!inside(rect,x,y))continue
+      selectedPiece=piece
+      drawerDrag={piece,id,x,y,startX:x,startY:y,moved:false,
+        gripX:(x-rect.x)/rect.w,gripY:(y-rect.y)/rect.h}
+      drawerNotice=''
+      draw()
+      return
+    }
+    const cell=drawerCellAt(x,y), piece=selectedPiece
+    if(cell && piece){
+      const target={x:drawerGrid.x+cell.col*drawerCellSize,y:drawerGrid.y+cell.row*drawerCellSize,
+        w:drawerCellSize,h:drawerCellSize,action:()=>placeDrawerPiece(piece,cell)}
+      press={target,id}
+    }
+  }
+  function updateDrawerDrag(x,y){
+    drawerDrag.x=x
+    drawerDrag.y=y
+    drawerDrag.moved=drawerDrag.moved || Math.hypot(x-drawerDrag.startX,y-drawerDrag.startY)>=8
+  }
+  function releaseDrawerDrag(x,y){
+    updateDrawerDrag(x,y)
+    const gesture=drawerDrag
+    drawerDrag=null
+    if(!gesture.moved)return
+    const cell=drawerDropCell(gesture)
+    if(cell)placeDrawerPiece(gesture.piece,cell)
+    else if(y>=433 && y<=510 && x>=26 && x<=334){
+      gesture.piece.cell=null
+      drawerNotice=''
+    } else drawerNotice='把衣物拖进格子里再松手。'
+  }
   function down(px,py,id){
-    if(drag || press) return
+    if(drag || press || drawerDrag) return
     const [x,y]=position(px,py), target=buttons.find(b=>inside(b,x,y))
     if(target){
       press={target,id}
       if(screen==='cover')draw()
       return
     }
+    if(screen==='arrangeDrawer'){drawerDown(x,y,id);return}
     if(screen!=='play'||folds.length===total())return
     let part
     const plan=guidedFolds[garment]
@@ -1107,8 +1263,9 @@ function startGame(canvas, options) {
     draw()
   }
   function move(px,py,id){
-    if(!drag || drag.id!==id)return
-    updateDrag(...position(px,py))
+    if(drawerDrag && drawerDrag.id===id)updateDrawerDrag(...position(px,py))
+    else if(drag && drag.id===id)updateDrag(...position(px,py))
+    else return
     draw()
   }
   function updateDrag(x,y){
@@ -1125,6 +1282,8 @@ function startGame(canvas, options) {
     if(press && id===press.id){
       const target=press.target;press=null
       if(inside(target,...position(px,py)))target.action()
+    } else if(drawerDrag && drawerDrag.id===id){
+      releaseDrawerDrag(...position(px,py))
     } else if(drag && drag.id===id){
       const [x,y]=position(px,py)
       updateDrag(x,y)
@@ -1150,7 +1309,7 @@ function startGame(canvas, options) {
     }
     draw()
   }
-  function cancel(){drag=press=null;draw()}
+  function cancel(){drag=press=drawerDrag=null;draw()}
   resize(options.width,options.height,options.ratio)
   return {down,move,up,cancel,resize,
     reduceMotion,setReduceMotion,
