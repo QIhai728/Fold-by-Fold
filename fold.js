@@ -46,7 +46,7 @@ function startGame(canvas, options) {
   readFinished()
   function showCards(){
     readFinished()
-    screen='cards'
+    navigatePage('cards')
   }
   function resize(w, h, dpr) {
     width = w; height = h; ratio = Math.min(dpr || 1, 3)
@@ -106,32 +106,36 @@ function startGame(canvas, options) {
   const coverDuration = 400
   const requestFrame = typeof requestAnimationFrame==='function'
     ? requestAnimationFrame : callback=>setTimeout(callback,16)
-  let basketNavigation = null
-  function navigateBasket(destination,offset,duration){
+  let pageMotion = null
+  function navigatePage(destination,back=false){
     screen=destination
+    startPageMotion('page',back?-12:12,back?180:200)
+  }
+  function returnToDesk(){navigatePage('menu',true)}
+  function startPageMotion(kind,offset,duration){
     if(reduceMotion()){
-      basketNavigation=null
+      pageMotion=null
       return
     }
-    const transition={destination,offset,duration,started:Date.now()}
-    basketNavigation=transition
+    const transition={destination:screen,kind,offset,duration,started:Date.now()}
+    pageMotion=transition
     function advance(){
-      if(basketNavigation!==transition)return
+      if(pageMotion!==transition)return
       draw()
-      if(basketNavigation===transition)requestFrame(advance)
+      if(pageMotion===transition)requestFrame(advance)
     }
     requestFrame(advance)
   }
-  function basketNavigationFrame(){
-    if(!basketNavigation)return null
-    const {destination,offset,duration,started}=basketNavigation
+  function pageMotionFrame(){
+    if(!pageMotion)return null
+    const {destination,kind,offset,duration,started}=pageMotion
     const progress=(Date.now()-started)/duration
     if(screen!==destination || progress>=1 || reduceMotion()){
-      basketNavigation=null
+      pageMotion=null
       return null
     }
     const remaining=(1-Math.max(0,progress))**3
-    return {offset:offset*remaining,opacity:1-.28*remaining}
+    return {kind,offset:offset*remaining,opacity:1-.28*remaining}
   }
   let coverStartedAt = null
   let coverProgress = 0
@@ -411,17 +415,15 @@ function startGame(canvas, options) {
     else shirt(steps,gesture,warm,showGuide)
   }
   function openBasket() {
-    const fromDesk=screen==='menu'
+    const back=screen==='basketChoose' || screen==='basketPreview'
     packed=[]
     todayBasket=[]
     chosenClothes=new Set()
     basketMessage=''
     practiceReview=''
     basket=true
-    if(fromDesk)navigateBasket('basketSetup',12,200)
-    else screen='basketSetup'
+    navigatePage('basketSetup',back)
   }
-  function returnFromBasket(){navigateBasket('menu',-12,180)}
   function previewRandomBasket(){
     const pool=clothes.slice()
     for(let last=pool.length-1;last>0;last--){
@@ -435,7 +437,7 @@ function startGame(canvas, options) {
       next[next.length-1]=pool[basketCapacity]
     }
     todayBasket=next
-    screen='basketPreview'
+    if(screen!=='basketPreview')navigatePage('basketPreview')
   }
   function chooseForBasket(item){
     basketMessage=''
@@ -448,16 +450,16 @@ function startGame(canvas, options) {
   }
   function startChosenBasket(){
     todayBasket=clothes.filter(item=>chosenClothes.has(item.id))
-    screen='basket'
+    navigatePage('basket')
   }
   function drawBasketSetup(){
     heading('今日衣篮','这一轮想怎么装篮？每篮最多 '+basketCapacity+' 件。')
     board()
     button('随机装篮',226,previewRandomBasket)
     label('随机抽取三件不同的衣物',180,296,15,ink,'center')
-    button('自己选择',351,()=>{screen='basketChoose'},true)
+    button('自己选择',351,()=>navigatePage('basketChoose'),true)
     label('自己挑选一到三件衣物',180,421,15,ink,'center')
-    button('回到主菜单',550,returnFromBasket,true)
+    button('回到主菜单',550,returnToDesk,true)
   }
   function drawBasketChoices(){
     heading('自己选择','点选一到三件，装进这一轮的衣篮。')
@@ -480,7 +482,7 @@ function startGame(canvas, options) {
     board()
     clothesBasket(235)
     todayBasket.forEach((item,index)=>label(item.name,slotX(index),418,14,ink,'center',true))
-    button('开始练习',505,()=>{screen='basket'})
+    button('开始练习',505,()=>navigatePage('basket'))
     button('换一篮',562,previewRandomBasket,true)
     label('装篮方式',332,28,14,green,'right')
     buttons.push({x:245,y:5,w:92,h:44,action:openBasket})
@@ -673,11 +675,13 @@ function startGame(canvas, options) {
   const drawerGrid={x:75,y:158,w:drawerSide*drawerCellSize,h:drawerSide*drawerCellSize}
   const drawerFootprints={shirt:[2,2],pants:[1,2],sweater:[1,2],towel:[1,1],socks:[1,1]}
   function openDrawerArrangement(){
+    const entering=screen==='drawer'
     arrangement=packed.map(item=>({item,name:clothes.find(clothing=>clothing.id===item.id).name,
       cell:null,rotated:false}))
     selectedPiece=drawerDrag=null
     drawerNotice=''
     screen='arrangeDrawer'
+    if(entering)startPageMotion('drawer',18,220)
   }
   function drawerFootprint(piece,rotated=piece.rotated){
     const [columns,rows]=drawerFootprints[piece.item.id]
@@ -740,9 +744,14 @@ function startGame(canvas, options) {
     box(x+3,y+3,w-6,h-6,10,piece===selectedPiece?'#e4ede0':'#fbf7ee',green)
     drawFoldedItem(piece.item,x+w/2,y+h/2,Math.min(w,h)*.008,piece.rotated)
   }
-  function drawDrawerArrangement(){
+  function drawDrawerArrangement(motion){
     const complete=arrangement.every(piece=>piece.cell)
     heading(complete?'抽屉整理好了':'整理小抽屉',complete?'这篮衣物都有自己的位置了。':'点选或拖动衣物，把它们放进抽屉。')
+    c.save()
+    if(motion){
+      c.translate(0,motion.offset/scale)
+      c.globalAlpha=motion.opacity
+    }
     box(65,148,230,247,16,'#d9b695',ink)
     box(drawerGrid.x,drawerGrid.y,drawerGrid.w,drawerGrid.h,3,'#ebd8b7',ink)
     for(let index=1;index<drawerSide;index++){
@@ -751,6 +760,7 @@ function startGame(canvas, options) {
       line([[drawerGrid.x,drawerGrid.y+edge],[drawerGrid.x+drawerGrid.w,drawerGrid.y+edge]],'#b69a76')
     }
     box(161,379,38,5,2,ink)
+    c.restore()
     arrangement.forEach((piece,index)=>{
       if(drawerDrag?.moved && drawerDrag.piece===piece)return
       if(piece.cell){drawDrawerPiece(piece,drawerPieceRect(piece));return}
@@ -770,7 +780,7 @@ function startGame(canvas, options) {
       button('旋转',522,canRotate?rotateDrawerPiece:null,true,26,148)
       button('重新摆放',522,openDrawerArrangement,true,186,148)
     }
-    button('返回练习结果',580,()=>{screen='drawer'},true)
+    button('返回练习结果',580,()=>navigatePage('drawer',true),true)
     if(drawerDrag?.moved){
       const {piece}=drawerDrag, cell=drawerDropCell(drawerDrag)
       const rect=cell && fitsDrawer(piece,cell)?drawerPieceRect(piece,cell):drawerDragRect(drawerDrag)
@@ -781,13 +791,13 @@ function startGame(canvas, options) {
   }
   function nextPart(steps=folds){return shirtFoldOrder.find(fold=>!steps.includes(fold))}
   function chooseTabletopClothes(){
-    screen='tabletopChoose'
+    navigatePage('tabletopChoose',screen==='tabletopGuide')
   }
   function openTabletopGuide(item, from='tabletopChoose'){
     tabletopItem=item
     tabletopStep=0
     tabletopReturn=from
-    screen='tabletopGuide'
+    navigatePage('tabletopGuide')
   }
   function drawTabletopChoices(){
     heading('桌边跟叠','选一件你手边的衣服。')
@@ -806,9 +816,13 @@ function startGame(canvas, options) {
       label('›',296,centerY,23,green,'center')
       buttons.push({x:40,y,w:280,h:52,action:()=>openTabletopGuide(item)})
     })
-    button('回到主菜单',568,()=>{screen='menu'},true)
+    button('回到主菜单',568,returnToDesk,true)
   }
-  function drawTabletopGuide(){
+  function changeTabletopStep(direction){
+    tabletopStep+=direction
+    startPageMotion('step',0,150)
+  }
+  function drawTabletopGuide(stepOpacity){
     const lesson=tabletopGuides[tabletopItem.id]
     const step=lesson[tabletopStep]
     const steps=lesson.slice(0,tabletopStep).map(step=>step.id)
@@ -816,16 +830,21 @@ function startGame(canvas, options) {
     if(!step){
       heading('叠好了',tabletopItem.name)
       board()
+      c.save()
+      c.globalAlpha*=stepOpacity
       drawGarment(tabletopItem.id,steps,null,true,false)
+      c.restore()
       button('再选一件',510,chooseTabletopClothes)
-      button('回到主菜单',568,()=>{screen='menu'},true)
+      button('回到主菜单',568,returnToDesk,true)
       return
     }
     const last=tabletopStep===lesson.length-1
     heading('桌边跟叠',tabletopItem.name+' · 第 '+(tabletopStep+1)+' / '+lesson.length+' 步')
     label(fromCard?'回到口诀卡':'返回选衣',332,28,14,green,'right',true)
-    buttons.push({x:244,y:6,w:92,h:44,action:()=>{screen=tabletopReturn}})
+    buttons.push({x:244,y:6,w:92,h:44,action:()=>navigatePage(tabletopReturn,true)})
     board()
+    c.save()
+    c.globalAlpha*=stepOpacity
     label(step.card,44,192,21,ink,'left',true)
     c.save()
     c.translate(180,310)
@@ -834,11 +853,12 @@ function startGame(canvas, options) {
     drawGarment(tabletopItem.id,steps,null,true,true)
     c.restore()
     label(step.tabletopHint || step.hint,44,451,15)
+    c.restore()
     button(last?'叠好了':'下一步',510,()=>{
-      if(last && fromCard)screen='done'
-      else tabletopStep++
+      if(last && fromCard)navigatePage('done',true)
+      else changeTabletopStep(1)
     })
-    if(tabletopStep)button('上一步',568,()=>{tabletopStep--},true)
+    if(tabletopStep)button('上一步',568,()=>changeTabletopStep(-1),true)
   }
   function start(independent, item='shirt', inBasket=false) {
     garment=item; basket=inBasket
@@ -850,6 +870,7 @@ function startGame(canvas, options) {
     packed=[]
     todayBasket=[lastPractice]
     start(independent,lastPractice.id,true)
+    navigatePage('play')
   }
   function clearCorrection(){
     notice=''
@@ -1056,7 +1077,8 @@ function startGame(canvas, options) {
     buttons.push({x:20,y:580,w:320,h:48,action:openBasket})
   }
   function draw() {
-    const navigation=basketNavigationFrame()
+    const motion=pageMotionFrame()
+    const navigation=motion?.kind==='page'?motion:null
     c.setTransform(ratio,0,0,ratio,0,0);c.globalAlpha=1;c.fillStyle=paper;c.fillRect(0,0,width,height)
     c.translate(originX+(navigation?.offset || 0),originY);c.scale(scale,scale)
     c.globalAlpha=navigation?.opacity ?? 1;c.lineWidth=1.7;c.lineJoin='round';c.lineCap='round'
@@ -1082,14 +1104,14 @@ function startGame(canvas, options) {
         label(unlocked?'查看口诀 ›':towelLesson?'先跟练 ›':'去练习 ›',304,y+26,14,green,'right',true)
         buttons.push({x:40,y,w:280,h:52,action:()=>{
           start(!towelLesson,item.id)
-          if(unlocked)screen='done'
+          navigatePage(unlocked?'done':'play')
         }})
       })
-      button('回到主菜单',550,()=>{screen='menu'},true)
+      button('回到主菜单',550,returnToDesk,true)
     } else if(screen==='tabletopChoose'){
       drawTabletopChoices()
     } else if(screen==='tabletopGuide'){
-      drawTabletopGuide()
+      drawTabletopGuide(motion?.kind==='step'?motion.opacity:1)
     } else if(screen==='basketSetup'){
       drawBasketSetup()
     } else if(screen==='basketChoose'){
@@ -1117,7 +1139,7 @@ function startGame(canvas, options) {
       if(packed.length)drawer(352)
       drawBasketCount(514)
       drawPracticeReview(535)
-      button('回到主菜单',550,returnFromBasket,true)
+      button('回到主菜单',550,returnToDesk,true)
     } else if(screen==='drawer' || screen==='pantsStored'){
       const both=screen==='drawer'
       heading(both?'衣篮收好了':'长裤收好了',both?'今天的衣服都收进抽屉了。':'裤腿先对齐，裤脚找裤腰。')
@@ -1128,14 +1150,17 @@ function startGame(canvas, options) {
         drawPracticeReview(477)
         button('整理小抽屉',502,openDrawerArrangement)
         button('再收一篮',562,openBasket,true,26,148)
-        button('回到主菜单',562,()=>{screen='menu'},true,186,148)
+        button('回到主菜单',562,returnToDesk,true,186,148)
       } else {
         pants()
-        button('开始长裤独立训练',510,()=>start(true,'pants'))
-        button('回到主菜单',568,()=>{screen='menu'},true)
+        button('开始长裤独立训练',510,()=>{
+          start(true,'pants')
+          navigatePage('play')
+        })
+        button('回到主菜单',568,returnToDesk,true)
       }
     } else if(screen==='arrangeDrawer'){
-      drawDrawerArrangement()
+      drawDrawerArrangement(motion?.kind==='drawer'?motion:null)
     } else if(screen==='play') {
       heading(solo?'独立训练':'跟着叠',prompt());board()
       drawGarment(garment,folds,drag,solo || basket,!solo || hint)
@@ -1148,7 +1173,7 @@ function startGame(canvas, options) {
 
       if(folds.length) button('撤回上一折',562,()=>{folds.pop();clearCorrection()},true)
       label('主菜单',333,28,14,green,'right')
-      buttons.push({x:258,y:5,w:80,h:40,action:()=>{screen='menu'}})
+      buttons.push({x:258,y:5,w:80,h:40,action:returnToDesk})
     } else {
       const done=screen==='done'
       const subtitles={shirt:'短袖 T 恤 · 抽屉折法',pants:'长裤 · 对折收纳',sweater:'长袖衫 · 袖口回折',towel:'毛巾 · 三折收纳',socks:'短袜 · 成对收纳'}
@@ -1186,8 +1211,11 @@ function startGame(canvas, options) {
         }
       } else stack()
       if(done)drawPracticeReview(491)
-      button(done?'再练一次':'开始独立训练',510,()=>start(true,garment))
-      button('回到主菜单',568,()=>{screen='menu'},true)
+      button(done?'再练一次':'开始独立训练',510,()=>{
+        start(true,garment)
+        navigatePage('play')
+      })
+      button('回到主菜单',568,returnToDesk,true)
     }
     if(screen==='cover'){
       buttons=[]
@@ -1237,7 +1265,7 @@ function startGame(canvas, options) {
     } else drawerNotice='把衣物拖进格子里再松手。'
   }
   function down(px,py,id){
-    if(basketNavigation || drag || press || drawerDrag) return
+    if(pageMotion || drag || press || drawerDrag) return
     const [x,y]=position(px,py), target=buttons.find(b=>inside(b,x,y))
     if(target){
       press={target,id}
