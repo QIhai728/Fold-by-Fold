@@ -17,6 +17,8 @@ function startGame(canvas, options) {
   let screen = options.homeVisibility ? 'menu' : 'cover', solo = false, folds = [], hint = false, drag = null
   let notice = '', buttons = [], press = null, originX, originY, scale, width, height, ratio
   let foldCorrection = null
+  let foldMotion = null
+  const practiceZoom = 1.12
   const foldRetries = new Map()
   let practiceReview = ''
   let arrangement = [], selectedPiece = null, drawerDrag = null, drawerNotice = ''
@@ -248,100 +250,115 @@ function startGame(canvas, options) {
   }
   let tabletopItem, tabletopStep, tabletopReturn
   function progress(part,steps,gesture) {
-    return steps.includes(part)?1:gesture && gesture.part===part?gesture.p:0
+    return gesture?.part===part?gesture.p:Number(steps.includes(part))
+  }
+  function foldPoint([x,y],[creaseX,creaseY],[nx,ny],progress){
+    const distance=(x-creaseX)*nx+(y-creaseY)*ny
+    const angle=Math.PI*progress
+    const travel=distance*(Math.cos(angle)-1)
+    return [x+travel*nx,y+travel*ny-Math.abs(distance)*Math.sin(angle)*.13]
   }
   function shirt(steps=folds, gesture=drag, warm=solo || basket, showGuide=!solo || hint) {
     const front=warm?'#e7b579':'#9bb69e', reverse=warm?'#f1ca93':'#bdd0b3'
     const bottom=progress('bottom',steps,gesture)
     c.save()
-    if(bottom) { c.beginPath(); c.rect(30,170,300,221-75*bottom); c.clip() }
+    if(bottom) { c.beginPath(); c.rect(30,170,300,146); c.clip() }
     path([[144,234],[162,228],[171,235],[189,235],[198,228],[216,234],[216,391],[144,391]],front)
     line([[162,228],[167,241],[180,245],[193,241],[198,228]],green)
     for(const part of ['left','right']) {
       const hinge=part==='left'?144:216, p=progress(part,steps,gesture)
-      const flip=Math.cos(Math.PI*p)
-      const transform=([x,y])=>[hinge+(x-hinge)*flip,y-6*Math.sin(Math.PI*p)]
+      const transform=point=>foldPoint(point,[hinge,234],[1,0],p)
       path(wings[part].map(transform),p>.5?reverse:front)
       line((part==='left'?[[78,276],[102,303]]:[[282,276],[258,303]]).map(transform),green)
     }
     c.restore()
     if(bottom) {
-      const edge=391-150*bottom
-      path([[144,316],[216,316],[216,edge],[144,edge]],bottom>.5?reverse:front)
-      line([[150,edge],[210,edge]],green)
+      const turn=point=>foldPoint(point,[180,316],[0,1],bottom)
+      path([[144,316],[216,316],[216,391],[144,391]].map(turn),bottom>.5?reverse:front)
+      line([[150,385],[210,385]].map(turn),green)
     }
     if(steps.length<shirtGuide.length && showGuide && !gesture) {
       const correction=screen==='play'?foldCorrection:null
       const part=correction?correction.part:nextPart(steps)
-      c.save(); c.setLineDash([5,5])
-      if(part==='bottom') line([[135,316],[225,316]],green)
-      else {const x=part==='left'?144:216;line([[x,241],[x,397]],green)}
-      c.restore()
       const x=part==='left'?99:part==='right'?261:181, y=part==='bottom'?369:278
-      if(correction && correction.highlight)drawGrabMark(x,y)
-      c.save();c.translate(x,y);c.rotate(part==='left'?0:part==='right'?Math.PI:-Math.PI/2)
-      line([[0,0],[33,0],[26,-6]]);line([[33,0],[26,6]]);c.restore()
+      const hinge=part==='left'?144:216
+      drawFoldCue({grab:[x,y],axis:part==='bottom'?[0,-1]:[part==='left'?1:-1,0],
+        crease:part==='bottom'?[[135,316],[225,316]]:[[hinge,241],[hinge,397]]})
     }
   }
   function sweater(steps,gesture,showGuide){
-    const front='#b69caf', reverse='#d8bbc7', rib='#896d85'
+    const front='#9d7197', reverse='#e2bad0', rib='#754b70'
     const bottom=progress('bottom',steps,gesture)
     c.save()
-    if(bottom){c.beginPath();c.rect(30,170,300,230-85*bottom);c.clip()}
+    if(bottom){c.beginPath();c.rect(30,170,300,145);c.clip()}
     path([[146,235],[162,229],[174,235],[186,235],[198,229],
       [214,235],[214,400],[146,400]],front)
-    line([[162,230],[169,243],[180,246],[191,243],[198,230]],rib)
+    c.save();c.lineWidth=3.3
+    line([[162,230],[169,242],[180,246],[191,242],[198,230]],rib)
+    c.restore()
+    line([[166,232],[172,239],[180,242],[188,239],[194,232]],'#dbb3cb')
     const rightOverLeft=steps.includes('right') || (gesture && gesture.part==='right')
     for(const side of rightOverLeft?['left','right']:['right','left']){
       const bodyFold=progress(side,steps,gesture)
       const cuffFold=progress(side+'Cuff',steps,gesture)
       c.save()
       if(side==='right'){c.translate(360,0);c.scale(-1,1)}
-      c.translate(146,0)
-      c.scale(Math.cos(Math.PI*bodyFold),1)
-      c.translate(-146,-5*Math.sin(Math.PI*bodyFold))
+      const turnBody=point=>foldPoint(point,[146,235],[1,0],bodyFold)
       const bodyColor=bodyFold>.5?reverse:front
-      const foldAmount=(1-Math.cos(Math.PI*cuffFold))/2
-      const foldSleeve=([x,y])=>{
-        // Flip the sleeve across the diagonal. Points on the crease stay fixed.
-        const shift=(shoulderFold[0]+shoulderFold[1]-x-y)*foldAmount
-        return [x+shift,y+shift]
-      }
+      const foldSleeve=point=>turnBody(foldPoint(point,shoulderFold,[diagonal,diagonal],cuffFold))
       if(cuffFold){
-        path(sweaterSideEdge,bodyColor)
-        path(sweaterSleeveEdge.map(foldSleeve),cuffFold>.5?front:bodyColor)
+        path(sweaterSideEdge.map(turnBody),bodyColor)
+        const flap=sweaterSleeveEdge.map(foldSleeve)
+        if(cuffFold>.5 && cuffFold<1){
+          c.save();c.globalAlpha*=.24*Math.sin(Math.PI*cuffFold)
+          path(flap.map(([x,y])=>[x,y+4]),ink,null)
+          c.restore()
+        }
+        const reverseSide=(bodyFold>.5)!==(cuffFold>.5)
+        path(flap,reverseSide?reverse:front)
       } else {
-        path(sweaterSideEdge.concat(sweaterSleeveEdge.slice(1,-1)),bodyColor)
+        path(sweaterSideEdge.concat(sweaterSleeveEdge.slice(1,-1)).map(turnBody),bodyColor)
       }
       path(sweaterCuffEdge.map(foldSleeve),rib)
+      line([[55,257],[55,274]].map(foldSleeve),'#d0a5bd')
       c.restore()
     }
     c.restore()
     if(bottom){
-      const edge=400-170*bottom
-      path([[146,315],[214,315],[214,edge],[146,edge]],reverse)
-      line([[150,edge],[210,edge]],rib)
-    } else line([[147,393],[213,393]],rib)
+      const turn=point=>foldPoint(point,[180,315],[0,1],bottom)
+      path([[146,315],[214,315],[214,400],[146,400]].map(turn),bottom>.5?reverse:front)
+      line([[150,392],[210,392]].map(turn),rib)
+    } else {
+      c.save();c.setLineDash([3,3]);line([[147,393],[213,393]],rib);c.restore()
+    }
     if(!gesture && showGuide)drawFoldCue(sweaterFolds[steps.length])
   }
   function drawFoldCue(step){
     if(!step)return
     const [x,y]=step.grab
     if(screen==='play' && foldCorrection && foldCorrection.highlight)drawGrabMark(x,y)
-    c.save();c.setLineDash([5,5]);line(step.crease,green);c.restore()
+    const onTable=screen==='play'
+    c.save();c.setLineDash([5,5])
+    if(onTable){c.lineWidth=4;line(step.crease,'#fff8e9');c.lineWidth=1.8}
+    line(step.crease,green);c.restore()
     c.save()
     c.translate(x,y)
     c.rotate(Math.atan2(step.axis[1],step.axis[0]))
-    line([[0,0],[27,0],[20,-5]],green)
-    line([[27,0],[20,5]],green)
+    const arrow=[[20,-5],[27,0],[20,5]]
+    if(onTable){c.lineWidth=4.5;line([[0,0],[27,0]],'#fff8e9');line(arrow,'#fff8e9');c.lineWidth=1.8}
+    line([[0,0],[27,0]],green)
+    line(arrow,green)
+    if(onTable){
+      c.beginPath();c.arc(0,0,6.4,0,Math.PI*2);c.fillStyle='#eac48a';c.fill()
+      c.strokeStyle=ink;c.stroke()
+      c.beginPath();c.arc(0,0,1.9,0,Math.PI*2);c.fillStyle=ink;c.fill()
+    }
     c.restore()
   }
   function towel(steps,gesture,warm,showGuide){
     const front=warm?'#88b5a7':'#91ada1', back=warm?'#b8d5c9':'#c0cfc6'
     const seam='#547c70'
     const half=progress('bottom',steps,gesture)
-    const edge=381-128*half
-    const height=127-64*half
     const sideMoving=gesture && (gesture.part==='left'||gesture.part==='right')
     const panels=steps.length<2 && !sideMoving ? [{x:74,w:212}] : [
       {x:145,w:70},
@@ -351,21 +368,20 @@ function startGame(canvas, options) {
     // Paint the middle first, then lift either end over the cloth.
     for(const panel of panels){
       const flip=panel.fold?progress(panel.fold,steps,gesture):0
-      c.save()
-      if(flip){
-        c.translate(panel.hinge,0)
-        c.scale(Math.cos(Math.PI*flip),1)
-        c.translate(-panel.hinge,0)
-      }
-      box(panel.x,254,panel.w,height,3,front,ink)
+      const left=panel.x, right=panel.x+panel.w
+      const top=254, middle=317, bottom=381
+      const turnEnd=point=>flip?foldPoint(point,[panel.hinge,top],[1,0],flip):point
       if(half){
-        path([[panel.x,317],[panel.x+panel.w,317],[panel.x+panel.w,edge],[panel.x,edge]],back,ink)
-        line([[panel.x+2,edge+4*(half>.5?1:-1)],[panel.x+panel.w-2,edge+4*(half>.5?1:-1)]],seam)
+        const turnHalf=point=>turnEnd(foldPoint(point,[180,middle],[0,1],half))
+        const halfColor=(half>.5)!==(flip>.5)?back:front
+        path([[left,top],[right,top],[right,middle],[left,middle]].map(turnEnd),front)
+        path([[left,middle],[right,middle],[right,bottom],[left,bottom]].map(turnHalf),halfColor)
+        line([[left+2,375],[right-2,375]].map(turnHalf),seam)
       } else {
-        line([[panel.x+2,260],[panel.x+panel.w-2,260]],seam)
-        line([[panel.x+2,375],[panel.x+panel.w-2,375]],seam)
+        box(left,top,panel.w,bottom-top,3,front,ink)
+        line([[left+2,260],[right-2,260]],seam)
+        line([[left+2,375],[right-2,375]],seam)
       }
-      c.restore()
     }
     if(!gesture && showGuide){
       drawFoldCue(towelFolds[steps.length])
@@ -384,10 +400,9 @@ function startGame(canvas, options) {
       c.save();c.translate(x,y)
       if(toes){
         path(cuff,color)
-        c.save();c.translate(0,306);c.scale(1,Math.cos(Math.PI*toes));c.translate(0,-306)
-        path(foot,toes>.5?'#ebbfcb':color)
-        line([[34,331],[31,343],[24,352],[14,359]],'#9f6173')
-        c.restore()
+        const turn=point=>foldPoint(point,[0,306],[0,1],toes)
+        path(foot.map(turn),toes>.5?'#ebbfcb':color)
+        line([[34,331],[31,343],[24,352],[14,359]].map(turn),'#9f6173')
       } else {
         path(cuff.concat(foot.slice(1,-1)),color)
         line([[34,331],[31,343],[24,352],[14,359]],'#9f6173')
@@ -396,7 +411,7 @@ function startGame(canvas, options) {
       c.restore()
     }
     drawSock(216,0,'#cc8c9e')
-    drawSock(119+95*align,-3*align,'#dfa5b4')
+    drawSock(119+95*align,-3*align-8*Math.sin(Math.PI*align),'#dfa5b4')
     if(!gesture && showGuide)drawFoldCue(sockFolds[steps.length])
   }
   let independentMode=false
@@ -494,35 +509,32 @@ function startGame(canvas, options) {
     const flip=progress(moving,steps,gesture), lift=progress('cuffs',steps,gesture)
     c.save()
     if(mirror){c.translate(360,0);c.scale(-1,1)}
-    c.save();c.beginPath();c.rect(114,220,132,181-84*lift);c.clip()
-    const half=(factor,tint)=>{
-      const map=([x,y])=>[180+(x-180)*factor,y]
+    c.save()
+    if(lift){c.beginPath();c.rect(114,220,132,95);c.clip()}
+    const half=(map,tint)=>{
       path(leftLeg.map(map),tint)
       line([[140,242],[180,242]].map(map))
       line([[137,390],[165,392]].map(map))
       line([[142,248],[153,246],[151,258],[141,263]].map(map),'#576c72')
     }
-    half(-1,'#8da8b4');half(Math.cos(Math.PI*flip),flip>.5?'#aec3cb':'#8da8b4')
+    half(([x,y])=>[360-x,y],'#7197a6')
+    half(point=>foldPoint(point,[180,231],[1,0],flip),flip>.5?'#c3dae0':'#7197a6')
     c.restore()
-    if(lift){const edge=399-168*lift;path([[187,315],[224,315],[227,edge],[194,edge]],'#acc2cb');line([[196,edge],[225,edge]])}
+    if(lift){
+      const turn=point=>foldPoint(point,[180,315],[0,1],lift)
+      path([[184,315],[224,315],[227,397],[194,399]].map(turn),lift>.5?'#c3dae0':'#7197a6')
+      line([[196,391],[224,390]].map(turn),'#576c72')
+    }
     c.restore()
     if(!gesture && steps.length<2 && showGuide){
-      const cuff=steps.length===1, x=mirror?149:211
-      c.save();c.setLineDash([5,5])
-      line(cuff?[[x-26,315],[x+26,315]]:[[180,226],[180,405]],green);c.restore()
       const correction=screen==='play'?foldCorrection:null
-      if(cuff){
-        if(correction && correction.highlight)drawGrabMark(x,370)
-        line([[x,375],[x,344],[x-5,351]])
-        line([[x,344],[x+5,351]])
+      if(steps.length){
+        const x=mirror?149:211
+        drawFoldCue({grab:[x,373],axis:[0,-1],crease:[[x-26,315],[x+26,315]]})
       }
       else {
         const right=correction && correction.part==='right'
-        const from=right?210:150, direction=right?-1:1
-        const to=from+32*direction, wing=to-7*direction
-        if(correction && correction.highlight)drawGrabMark(from,356)
-        line([[from,356],[to,356],[wing,351]])
-        line([[to,356],[wing,361]])
+        drawFoldCue({grab:[right?210:150,356],axis:[right?-1:1,0],crease:[[180,226],[180,405]]})
       }
     }
   }
@@ -589,7 +601,7 @@ function startGame(canvas, options) {
     const index=todayBasket.findIndex(item=>item.id===garment)
     const item=todayBasket[index]
     const basketX=slotX(index), basketCenterY=70
-    const deckY=garment==='shirt'?310:315
+    const deckY=315
     const lift=easeBetween(takeProgress,0,.35)*(packed.length?37:47)
     const travel=easeBetween(takeProgress,.24,1)
     const blend=easeBetween(takeProgress,.35,.64)
@@ -597,8 +609,12 @@ function startGame(canvas, options) {
     const raisedY=y+basketCenterY-lift
     const centerY=raisedY+(deckY-raisedY)*travel
     if(takeProgress<.55)heading('今日衣篮','')
-    else heading(solo?'独立训练':'跟着叠',prompt())
+    else drawPracticeHeading(item)
     board()
+    c.save()
+    c.globalAlpha*=easeBetween(takeProgress,.46,.9)
+    drawPracticeBoard()
+    c.restore()
     c.save()
     c.globalAlpha=1-easeBetween(takeProgress,.26,.76)
     clothesBasket(y,garment)
@@ -617,7 +633,7 @@ function startGame(canvas, options) {
       c.globalAlpha=blend
       c.translate(x,centerY)
       const startingWidth=garment==='pants' ? .77 : .36
-      c.scale(startingWidth+(1-startingWidth)*travel,.5+.5*travel)
+      c.scale(startingWidth+(practiceZoom-startingWidth)*travel,.5+(practiceZoom-.5)*travel)
       c.translate(-180,-deckY)
       drawGarment(garment,[],null,true,false)
       c.restore()
@@ -863,7 +879,40 @@ function startGame(canvas, options) {
   function start(independent, item='shirt', inBasket=false) {
     garment=item; basket=inBasket
     foldRetries.clear();practiceReview=''
-    solo=independent; folds=[]; hint=false; clearCorrection();screen='play'
+    solo=independent; folds=[]; foldMotion=null; hint=false; clearCorrection();screen='play'
+  }
+  function animateFold(part,from,to,duration,finish,easeInOut=false){
+    if(reduceMotion()){finish();return}
+    const movement={part,p:from}
+    foldMotion=movement
+    const started=Date.now()
+    function advance(){
+      if(foldMotion!==movement)return
+      const time=Math.min(1,(Date.now()-started)/duration)
+      if(time===1 || reduceMotion()){
+        foldMotion=null
+        finish()
+        draw()
+        return
+      }
+      const eased=easeInOut?time*time*(3-2*time):1-(1-time)**3
+      movement.p=from+(to-from)*eased
+      draw()
+      requestFrame(advance)
+    }
+    requestFrame(advance)
+  }
+  function finishFold(part){folds.push(part);hint=false}
+  function demonstrateFold(){
+    const part=guidedFolds[garment]?.[folds.length]?.id ??
+      (garment==='pants'?(folds.length?'cuffs':'left'):nextPart())
+    clearCorrection()
+    animateFold(part,0,1,720,()=>finishFold(part),true)
+  }
+  function undoFold(){
+    clearCorrection()
+    // 完成展开后再更新步骤，折线和抓取提示随新步骤出现。
+    animateFold(folds[folds.length-1],1,0,360,()=>folds.pop(),true)
   }
   function startLastPractice(independent){
     if(!lastPractice)return
@@ -1076,6 +1125,44 @@ function startGame(canvas, options) {
     drawDeskArrow(319,604,'#fff')
     buttons.push({x:20,y:580,w:320,h:48,action:openBasket})
   }
+  function drawPracticeHeading(item){
+    heading(item.name,'')
+    label(solo?'独立训练':'跟练',27,65,12,green,'left',true)
+  }
+  function drawPracticeBoard(){
+    c.save();c.lineWidth=2
+    box(24,159,312,270,22,'#e7cba6',ink)
+    c.lineWidth=1
+    box(34,169,292,250,15,'#f4e6cc','#b69a72')
+    for(const [x,y,dx,dy] of [[46,187,1,1],[314,187,-1,1],[46,401,1,-1],[314,401,-1,-1]]){
+      line([[x+7*dx,y],[x,y],[x,y+7*dy]],'#b3946f')
+    }
+    c.restore()
+  }
+  function drawPractice(){
+    const item=clothes.find(item=>item.id===garment)
+    drawPracticeHeading(item)
+    for(let i=0;i<total();i++)box(26+i*25,126,20,5,2,i<folds.length?green:'#d4c9b6')
+    label('已完成 '+folds.length+' / '+total()+' 折',26+total()*25+7,129,13,green,'left',true)
+    drawPracticeBoard()
+    const gesture=drag || foldMotion
+    c.save();c.translate(180,315);c.scale(practiceZoom,practiceZoom);c.translate(-180,-315)
+    drawGarment(garment,folds,gesture,solo || basket,!solo || hint)
+    c.restore()
+    const showPrep=!folds.length && !gesture && !notice
+    box(24,442,312,showPrep?51:43,10,'#fffbf3','#caba9d')
+    box(30,450,3,showPrep?35:27,1,'#aa793e')
+    const instruction=prompt()
+    c.font='bold 14px "PingFang SC","Microsoft YaHei",sans-serif'
+    const textSize=Math.min(14,Math.floor(280*14/Math.max(1,c.measureText(instruction).width)))
+    label(instruction,43,showPrep?456:464,textSize,ink,'left',true)
+    if(showPrep)label(item.prep,43,475,12,green)
+    if(folds.length===total())button('放进抽屉',505,startStowing)
+    else if(!solo)button('演示这一折',505,demonstrateFold)
+    if(folds.length)button('撤回上一折',562,undoFold,true)
+    label('主菜单',333,28,14,green,'right')
+    buttons.push({x:258,y:5,w:80,h:40,action:returnToDesk})
+  }
   function draw() {
     const motion=pageMotionFrame()
     const navigation=motion?.kind==='page'?motion:null
@@ -1162,18 +1249,7 @@ function startGame(canvas, options) {
     } else if(screen==='arrangeDrawer'){
       drawDrawerArrangement(motion?.kind==='drawer'?motion:null)
     } else if(screen==='play') {
-      heading(solo?'独立训练':'跟着叠',prompt());board()
-      drawGarment(garment,folds,drag,solo || basket,!solo || hint)
-      const item=clothes.find(item=>item.id===garment)
-      label(item.name,45,189,13,green,'left',true)
-      if(!folds.length && !drag)label(item.prep,180,427,13,green,'center')
-      label(folds.length+' / '+total(),314,189,13,green,'right',true)
-      for(let i=0;i<total();i++) box(165+(i-(total()-1)/2)*36,452,30,5,2,i<folds.length?green:'#bdc4b1')
-      if(folds.length===total()) button('放进抽屉',505,startStowing)
-
-      if(folds.length) button('撤回上一折',562,()=>{folds.pop();clearCorrection()},true)
-      label('主菜单',333,28,14,green,'right')
-      buttons.push({x:258,y:5,w:80,h:40,action:returnToDesk})
+      drawPractice()
     } else {
       const done=screen==='done'
       const subtitles={shirt:'短袖 T 恤 · 抽屉折法',pants:'长裤 · 对折收纳',sweater:'长袖衫 · 袖口回折',towel:'毛巾 · 三折收纳',socks:'短袜 · 成对收纳'}
@@ -1223,6 +1299,10 @@ function startGame(canvas, options) {
     }
   }
   function position(x,y){return [(x-originX)/scale,(y-originY)/scale]}
+  function practicePosition(x,y){
+    const [tableX,tableY]=position(x,y)
+    return [180+(tableX-180)/practiceZoom,315+(tableY-315)/practiceZoom]
+  }
   function inside(b,x,y){return x>=b.x && x<=b.x+b.w && y>=b.y && y<=b.y+b.h}
   function inGuidedFold(step,x,y){
     const [left,top,w,h]=step.area
@@ -1265,15 +1345,16 @@ function startGame(canvas, options) {
     } else drawerNotice='把衣物拖进格子里再松手。'
   }
   function down(px,py,id){
-    if(pageMotion || drag || press || drawerDrag) return
-    const [x,y]=position(px,py), target=buttons.find(b=>inside(b,x,y))
+    if(pageMotion || foldMotion || drag || press || drawerDrag) return
+    const [tableX,tableY]=position(px,py), target=buttons.find(b=>inside(b,tableX,tableY))
     if(target){
       press={target,id}
       if(screen==='cover')draw()
       return
     }
-    if(screen==='arrangeDrawer'){drawerDown(x,y,id);return}
+    if(screen==='arrangeDrawer'){drawerDown(tableX,tableY,id);return}
     if(screen!=='play'||folds.length===total())return
+    const [x,y]=practicePosition(px,py)
     let part
     const plan=guidedFolds[garment]
     if(plan){
@@ -1324,7 +1405,7 @@ function startGame(canvas, options) {
   }
   function move(px,py,id){
     if(drawerDrag && drawerDrag.id===id)updateDrawerDrag(...position(px,py))
-    else if(drag && drag.id===id)updateDrag(...position(px,py))
+    else if(drag && drag.id===id)updateDrag(...practicePosition(px,py))
     else return
     draw()
   }
@@ -1332,11 +1413,11 @@ function startGame(canvas, options) {
     if(guidedFolds[garment]){
       const {axis,distance}=guidedFolds[garment][folds.length]
       const travel=(x-drag.x)*axis[0]+(y-drag.y)*axis[1]
-      drag.p=Math.max(0,Math.min(1,travel/distance))
+      drag.p=Math.max(0,Math.min(.96,travel/distance))
       return
     }
     const distance=(drag.part==='bottom'||drag.part==='cuffs')?(drag.y-y)/115:(x-drag.x)*(drag.part==='left'?1:-1)/82
-    drag.p=Math.max(0,Math.min(1,distance))
+    drag.p=Math.max(0,Math.min(.96,distance))
   }
   function up(px,py,id){
     if(press && id===press.id){
@@ -1345,13 +1426,19 @@ function startGame(canvas, options) {
     } else if(drawerDrag && drawerDrag.id===id){
       releaseDrawerDrag(...position(px,py))
     } else if(drag && drag.id===id){
-      const [x,y]=position(px,py)
+      const [x,y]=practicePosition(px,py)
       updateDrag(x,y)
       const guidedPantsFirst=garment==='pants' && !solo && folds.length===0
       const dx=Math.abs(x-drag.x), rise=drag.y-y
       const liftedEarly=guidedPantsFirst && rise>=24 && rise>dx
       if(liftedEarly)showFoldCorrection(drag.part,'先把两条裤腿对齐，再往上折。')
-      else if(drag.p>=.65){folds.push(drag.part);hint=false}
+      else if(drag.p>=.65){
+        const {part,p}=drag
+        drag=null
+        animateFold(part,p,1,190,()=>finishFold(part))
+        draw()
+        return
+      }
       else if(solo){
         if(Math.hypot(dx,rise)>=8){
           const part=garment==='pants' && !folds.length?'left':drag.part
@@ -1365,7 +1452,9 @@ function startGame(canvas, options) {
         const alongFold=vertical?Math.abs(rise)>=dx:dx>=Math.abs(rise)
         correctFoldDrag(drag.part,drag.p>0 && alongFold)
       }
+      const {part,p}=drag
       drag=null
+      if(p>0)animateFold(part,p,0,160,()=>{})
     }
     draw()
   }
