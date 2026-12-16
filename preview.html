@@ -4,414 +4,3086 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>我的叠衣桌 · 叠叠有方</title>
 <style>
-:root{
- --bg:#F3EEE3;
- --ink:#22342A;
- --primary:#3E5C46;
- --primary-press:#314A38;
- --focus:#2C6B4B;
- --dock-height:108px
+:root {
+  --ink: #253e32;
+  --deep: #336149;
+  --sub: #546556;
+  --cream: #fffaef;
+  --dock: 88px;
+  --gutter: clamp(16px, 5.35vw, 24px);
+  --width: 450px;
+  --wall: #ffefcd;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+  background: #e9e6d6;
+  line-break: strict;
+  word-break: normal;
+  overflow-wrap: break-word;
 }
-*{box-sizing:border-box}
-body{
- margin:0;background:var(--bg);color:var(--ink);
- font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",sans-serif;
- line-break:strict;word-break:normal;overflow-wrap:break-word
+* { box-sizing: border-box; }
+body, h1, h2, figure, fieldset, legend { margin: 0; padding: 0; }
+fieldset { min-width: 0; border: 0; }
+button { padding: 0; border: 0; font: inherit; color: inherit; background: none; }
+button, label { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button:focus-visible, input:focus-visible + span { outline: 3px solid #197255; outline-offset: 3px; }
+svg { display: block; flex-shrink: 0; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.sr { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+[hidden], .playing #home { display: none !important; }
+body.playing { overflow: hidden; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
+#home {
+  width: min(100%, var(--width)); margin-inline: auto; min-height: 100svh;
+  background: var(--cream); padding-bottom: calc(var(--dock) + 10px);
 }
-.wrap{width:min(calc(100% - 40px),440px);margin-inline:auto}
-svg{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
-.defs,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;margin:-1px}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-h1{font-size:2rem;line-height:1.25;font-weight:700;margin:0 0 8px}
-.cta{
- position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;
- padding:12px 36px;border-radius:16px;background:var(--primary);color:#fff;font-size:1.0625rem;font-weight:600
+#home[data-page-return] > * { transform: translateX(var(--page-offset)); opacity: var(--page-opacity); }
+.room { background: var(--wall); position: relative; isolation: isolate; padding-top: env(safe-area-inset-top); container-type: inline-size; }
+.window { position: absolute; z-index: -1; top: 0; right: 0; width: 100%; height: 81%; }
+header { min-height: 66px; padding: 12px var(--gutter) 7px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+.brand { display: flex; align-items: center; gap: 8px; }
+.brand svg { width: 32px; height: 32px; }
+.brand b { display: block; font-weight: 780; font-size: .98rem; letter-spacing: .06em; line-height: 1.3; }
+.brand small { display: block; font-size: .58rem; letter-spacing: .16em; font-weight: 650; margin-top: 2px; }
+#cardsButton { min-height: 44px; border-radius: 24px; }
+.pill {
+  display: flex; align-items: center; gap: 6px; border-radius: 25px;
+  padding: 8px 13px; background: var(--cream); border: 1.6px solid #45503a;
+  font-size: .875rem; font-weight: 700; line-height: 1.45; box-shadow: 0 2px #45503a;
 }
-.cta svg{position:absolute;right:16px;width:16px;height:16px}
-.cta:hover,.cta:active{background:var(--primary-press)}
-.cta:active{transform:translateY(1px)}
-
-#home{
- --bg:#F3EDE1;
- --surface:#FFFDF6;
- --surface-2:#EFE7D7;
- --ink:#1F2B22;
- --ink-soft:#4E5A4E;
- --primary:#35533E;
- --primary-press:#2A4432;
- --sage:#A9C3A1;
- --sage-soft:#E4EDE0;
- --apricot:#E8A25C;
- --blue:#8FAEBA;
- --ochre:#D6A15B;
- --ochre-soft:#F1E0C4;
- --line-soft:#D9CDB8;
- display:flex;flex-direction:column;min-height:100svh;background:var(--bg);color:var(--ink)
+.pill svg { width: 19px; height: 19px; }
+.intro { position: relative; padding: 8px var(--gutter) 0; }
+h1 { position: relative; width: fit-content; max-width: 100%; padding-right: 26px; font-size: 2.16rem; font-weight: 800; line-height: 1.24; letter-spacing: .015em; word-break: keep-all; }
+.swash { position: absolute; width: calc(63% - 16px); bottom: -6px; right: 26px; height: 9px; color: #eea441; }
+.rays { position: absolute; width: 25px; height: 27px; right: 0; top: -5px; stroke: #d77a24; }
+.scene { display: block; width: 100%; margin-top: 0; height: auto; }
+.basket-label { position: absolute; top: 70.4%; left: 50%; transform: translate(-50%,-50%) rotate(1deg); font-size: clamp(13px,3.95vw,18px); line-height: 1.2; color: #57442b; font-weight: 750; letter-spacing: .045em; white-space: nowrap; }
+figure { position: relative; }
+.caption { background: #edc48d; padding: 2px 15px 22px; font-size: .8125rem; font-weight: 650; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 0; color: #59442c; }
+.caption span { display: inline-flex; align-items: center; white-space: nowrap; }
+.caption span + span::before { content: ""; width: 4px; height: 4px; background: #956230; border-radius: 50%; margin-inline: 12px; }
+main {
+  container-type: inline-size;
+  position: relative; margin-top: -10px; padding: 18px var(--gutter) 0;
+  background: var(--cream); border-radius: 22px 22px 0 0; border-top: 1.5px solid #b18b5e;
 }
-#home header{
- display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;min-height:56px;
- padding:6px 0;border-bottom:1px solid var(--line-soft)
+legend { font-size: 1.16rem; line-height: 1.4; font-weight: 750; margin: 0 0 12px; }
+.modes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.mode { position: relative; display: block; }
+.choice {
+  display: flex; flex-direction: column; align-items: flex-start; padding: 13px 14px;
+  height: 100%; position: relative; border: 1.8px solid #a89272; border-radius: 20px;
+  background: #fffcf5; box-shadow: 0 3px #e7d7bd;
+  transition: border-color 170ms, background-color 170ms, box-shadow 170ms, transform 160ms;
 }
-.brand,.pill,.basket-title{display:flex;align-items:center}
-.brand{gap:8px;min-width:0}
-.brand>svg{width:24px;height:24px;color:var(--ink);stroke-width:2}
-.brand b,.brand small{display:block}
-.brand b{font-size:.9375rem;font-weight:700;word-break:keep-all}
-.brand small{margin-top:2px;font-size:.59375rem;letter-spacing:.16em;color:var(--ink-soft)}
-#cardsButton{flex:none;min-height:44px;padding:2px 0}
-.pill{
- min-height:40px;gap:6px;padding:6px 11px;border:1.5px solid var(--ink);border-radius:999px;
- background:var(--surface-2);font-size:.8125rem;font-weight:700;transition:background-color 160ms ease
+.mode input:checked + .choice { background: #e1efd7; border-color: #376046; box-shadow: 0 3px #698863; }
+.mode-ill { width: 66px; height: 54px; max-width: 68%; transform-origin: 45% 80%; margin: 0 0 5px -3px; }
+.name { font-size: 1.125rem; font-weight: 750; line-height: 1.4; }
+.meta { font-size: .875rem; color: var(--sub); line-height: 1.5; margin-top: 2px; }
+.check { position: absolute; right: 13px; top: 14px; border: 1.6px solid #938471; border-radius: 50%; width: 22px; height: 22px; display: grid; place-items: center; background: #fffdf7; }
+.check svg { width: 16px; height: 16px; stroke-width: 2.4; opacity: 0; transform: scale(.65); transition: transform 180ms, opacity 180ms; }
+.mode input:checked + .choice .check { background: var(--deep); border-color: var(--deep); color: white; }
+.mode input:checked + .choice .check svg { opacity: 1; transform: scale(1); }
+.tool, .motion { display: flex; width: 100%; align-items: center; gap: 10px; text-align: left; }
+.tool { padding: 12px 2px; min-height: 62px; border-bottom: 1px dashed #cfbfa4; }
+#tabletopButton { margin-top: 12px; }
+.tool-art { width: 37px; height: 37px; }
+.tool-copy { display: flex; flex: 1; align-items: baseline; flex-wrap: wrap; gap: 1px 10px; line-height: 1.45; }
+.tool strong { font-size: 1rem; }
+.tool small, .motion small, .retry { font-size: .8125rem; font-weight: 500; color: var(--sub); }
+.retry { display: flex; align-items: center; gap: 4px; font-weight: 650; }
+.arrow { width: 20px; height: 20px; stroke-width: 2; transition: transform 180ms; }
+.motion { min-height: 55px; padding: 6px 2px; font-size: .89rem; color: var(--sub); font-weight: 550; }
+.motion small { display: block; }
+.motion input:disabled ~ span { cursor: default; }
+.motion > svg { width: 26px; height: 26px; margin: 0 5px; }
+.track { margin-left: auto; padding: 3px; flex: none; width: 45px; height: 26px; background: #e8e0cb; border: 1.5px solid #6a7059; border-radius: 20px; transition: background 160ms; }
+.track::after { content: ""; display: block; width: 17px; height: 17px; border-radius: 50%; background: var(--deep); transition: transform 170ms; }
+.motion input:checked + .track { background: var(--deep); }
+.motion input:checked + .track::after { transform: translateX(19px); background: var(--cream); }
+footer {
+  position: fixed; z-index: 3; bottom: 0; left: 0; right: 0; margin: auto; width: min(100%,var(--width));
+  background: var(--cream); padding: 9px var(--gutter) calc(19px + env(safe-area-inset-bottom));
 }
-.pill svg{width:16px;height:16px;stroke-width:1.5}
-#cardsButton:hover .pill,#cardsButton:active .pill{background:var(--ochre-soft)}
-
-#home main{
- flex:1;display:flex;flex-direction:column;padding-bottom:calc(var(--dock-height) + 8px)
+#next {
+  display: flex; width: 100%; min-height: 56px; justify-content: center; align-items: center; padding: 13px 42px;
+  position: relative; background: var(--deep); color: white; font-weight: 700; font-size: 1.1rem;
+  line-height: 1.5; border-radius: 18px; box-shadow: 0 4px #1d4032; word-break: keep-all;
 }
-.intro{padding-top:23px}
-#deskTitle{font-size:2.125rem;font-weight:800;line-height:1.15;word-break:keep-all}
-fieldset{min-width:0;border:0;padding:0;margin:18px 0 0}
-.group-title{padding:0;margin:0 0 8px;font-size:.8125rem;font-weight:700;line-height:1.4}
-.panel,.basket{border:1.5px solid var(--ink);border-radius:20px;background:var(--surface)}
-.panel{overflow:hidden}
-.row{
- position:relative;display:grid;grid-template-columns:36px minmax(0,1fr) 20px;align-items:center;
- gap:12px;min-height:72px;padding:12px 14px;cursor:pointer;
- background:var(--surface);transition:background-color 180ms ease
+#next::before { content: ""; position: absolute; inset: 5px; border-radius: 14px; border: 1px dashed #d5e5c591; pointer-events: none; }
+#next .arrow { position: absolute; right: 18px; }
+#next, .pill, .tool { transition: transform 150ms, background-color 150ms, box-shadow 150ms; }
+#next:active { transform: translateY(3px); box-shadow: 0 1px #1d4032; }
+#cardsButton:active .pill, .mode:active .choice { transform: translateY(2px); box-shadow: none; }
+.tool:active { transform: scale(.98); }
+@media (hover:hover) {
+  #next:hover { background: #294f3e; }
+  .tool:hover .arrow, #next:hover .arrow { transform: translateX(3px); }
+  #cardsButton:hover .pill { background: #ffefcc; }
+  .mode:hover .choice { border-color: var(--deep); }
 }
-.row+.row::after{
- content:"";position:absolute;top:0;left:62px;right:14px;border-top:1px solid var(--line-soft)
+@media (max-width:350px) {
+  h1 { font-size: 1.95rem; }
+  .choice { padding: 10px; }
+  .mode-ill { width: 56px; height: 48px; }
+  .modes { gap: 10px; }
+  .check { right: 9px; top: 10px; }
 }
-.row:hover,.row:active{background:var(--surface-2)}
-.row.selected{background:var(--sage-soft)}
-.icon,.check{display:grid;place-items:center}
-.icon{
- width:36px;height:36px;border:1.5px solid var(--ink);border-radius:11px;
- color:var(--ink);background:var(--surface-2);transition:background-color 180ms ease
+@container (width < 19em) {
+  .window { height: 215px; top: auto; bottom: 65px; opacity: .45; }
+  .intro { padding-bottom: 10px; }
+  .rays { display: none; }
+  h1 { padding-right: 0; font-size: 1.85rem; }
+  .swash { width: 63%; right: 0; }
+  .brand small { font-size: .53rem; }
 }
-.icon svg{width:27px;height:27px;stroke-width:2}
-.selected .icon{background:var(--primary);--mode-cloth:var(--surface)}
-.name{display:block;font-size:1rem;font-weight:700;line-height:1.35}
-.meta{display:block;margin-top:3px;color:var(--ink-soft);font-size:.8125rem;font-weight:500;line-height:1.5}
-.check{width:20px;height:20px;border:1.5px solid var(--ink);border-radius:50%}
-.row input:focus-visible ~ .check{outline:2px solid var(--focus);outline-offset:3px}
-.check svg{
- width:14px;height:14px;stroke-width:2.4;opacity:0;transform:scale(.82);
- transition:opacity 180ms ease,transform 180ms ease
+@container (width < 16em) {
+  .modes { grid-template-columns: 1fr; }
+  .tool { flex-wrap: wrap; }
+  .tool-copy { display: grid; gap: 2px; }
+  .tool strong { word-break: keep-all; }
+  .motion > svg { display: none; }
 }
-.selected .check{background:var(--primary);color:var(--surface)}
-.selected .check svg{opacity:1;transform:scale(1)}
-
-.desk-link{
- display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;
- width:100%;min-height:48px;padding:8px 4px 8px 10px;
- border-bottom:1px solid var(--line-soft);color:var(--primary);text-align:left
+@media (min-height:790px) and (max-width:410px) {
+  .intro { padding-top: 14px; }
+  main { padding-top: 23px; }
+  .choice { padding-block: 15px; }
+  .tool { min-height: 68px; }
+  .motion { min-height: 62px; }
 }
-.desk-link:hover,.desk-link:active{background:var(--surface-2)}
-.desk-link-copy{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;line-height:1.5}
-.desk-link-copy strong{font-size:.9375rem}
-.desk-link-copy small{color:var(--ink-soft);font-size:.75rem}
-.desk-link svg{width:16px;height:16px}
-#tabletopButton{margin-top:6px}
-#recentPractice{margin-top:10px}
-#recentPractice .desk-link-copy small{font-size:.8125rem}
-.desk-link-action{
- display:flex;align-items:center;gap:6px;font-size:.8125rem;font-weight:600;word-break:keep-all
+@media (min-height:850px) {
+  main { padding-top: 23px; }
+  .choice { padding-block: 16px; }
+  .tool { min-height: 68px; }
 }
-
-.basket{margin-top:20px;padding:13px 14px 12px}
-.basket-title{margin:0;gap:7px;font-size:1rem;font-weight:700;line-height:1.4}
-.basket-title svg{width:17px;height:17px;stroke-width:2}
-.basket-art{position:relative;width:min(100%,260px);margin:2px auto 0}
-.basket-rim{
- position:absolute;top:48px;left:0;width:100%;height:34px;z-index:1;
- color:var(--ink);pointer-events:none
+@keyframes settle {
+  0% { transform: translateY(-19px) rotate(-5deg); opacity: 0; }
+  62% { transform: translateY(3px) rotate(2deg); opacity: 1; }
+  83% { transform: translateY(-2px) rotate(-1deg); }
+  100% { transform: none; opacity: 1; }
 }
-.items{display:flex;justify-content:center}
-.garment{
- display:grid;justify-items:center;align-content:start;row-gap:14px;
- flex:1;min-width:0;padding:2px 3px;font-size:.75rem;font-weight:600;
- line-height:1.5;text-align:center
+@keyframes wiggle {
+  0%,100% { transform: none; }
+  35% { transform: translateY(-3px) rotate(-9deg); }
+  68% { transform: translateY(-1px) rotate(6deg); }
 }
-.garment svg{width:68px;height:64px;max-width:100%;color:var(--ink);stroke-width:2.5}
-.garment:nth-child(2) svg{transform:translateY(3px)}
-.empty{border:1px dashed var(--line-soft);padding:12px;color:var(--ink-soft)}
-.basket-art:has(.empty) .basket-rim{display:none}
-
-.motion-tools{padding-top:12px}
-.motion-switch{
- display:flex;align-items:center;justify-content:space-between;gap:12px;
- min-height:44px;padding:4px 2px;
- color:var(--ink-soft);font-size:.875rem;font-weight:600;line-height:1.5;cursor:pointer
+.laundry { transform-box: fill-box; transform-origin: bottom center; }
+.arriving .laundry { animation: settle 440ms ease-out both; animation-delay: var(--delay); }
+.picking .mode-ill { animation: wiggle 310ms ease-in-out; }
+.reduced-motion *, .reduced-motion *::after { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion:reduce) { *, *::after { animation: none !important; transition: none !important; } }
+/* 衣篮页复用首页的窗景、布标和木桌。 */
+#laundryRoom {
+  position:fixed; inset:0; overflow:auto; overscroll-behavior:contain; background:#e9e6d6;
 }
-.motion-switch:has(input:disabled){cursor:default}
-.motion-switch small{display:block;color:var(--ink-soft);font-size:.75rem;font-weight:500}
-.motion-track{
- display:flex;align-items:center;flex:none;width:47px;height:26px;padding:3px;
- border:1.5px solid var(--ink);border-radius:999px;background:var(--surface-2);
- transition:background-color 160ms ease
+.laundry-view {
+  max-width:var(--width); margin:auto; min-height:100%; display:flex; flex-direction:column;
+  background:var(--cream); container-type:inline-size; overflow:clip;
 }
-.motion-track::after{
- content:"";width:17px;height:17px;border-radius:50%;background:var(--primary);
- transition:transform 160ms ease
+.basket-head { background:#fff3d6; }
+.basket-head .window { height:230px; max-height:100%; }
+.basket-head .intro { padding-bottom:15px; }
+#basketHeading:focus { outline:none; }
+#basketBack { min-height:44px; border-radius:24px; }
+#basketBack:active .pill { transform:translateY(2px); box-shadow:none; }
+#basketBack svg { transform:rotate(180deg); }
+#basketPrompt { margin:15px 0 0; font-size:.95rem; font-weight:550; line-height:1.6; color:#4c4734; text-wrap:balance; }
+#basketHeading { padding-right:0; }
+#basketHeading .swash { right:0; }
+#washingLine { width:100%; height:auto; margin-bottom:4px; }
+#basketMethods {
+  display:grid; gap:20px; position:relative; margin:-13px 0 0; padding:clamp(18px,3.4svh,30px) var(--gutter) 32px;
+  border-top:1.5px solid #c5a274; border-radius:24px 24px 0 0; background:var(--cream);
 }
-.motion-switch input:checked ~ .motion-track{background:var(--primary)}
-.motion-switch input:checked ~ .motion-track::after{transform:translateX(20px);background:var(--surface)}
-.motion-switch input:focus-visible ~ .motion-track{outline:2px solid var(--focus);outline-offset:3px}
-
-/* CTA：固定底栏延续启动页的深绿实心按钮。 */
-#home footer{
- position:fixed;z-index:2;inset:auto 0 0;background:var(--bg);
- padding:8px 0 calc(12px + env(safe-area-inset-bottom))
+.method {
+  display:grid; grid-template-columns:45% minmax(0,1fr) 32px; gap:10px; align-items:center;
+  padding:16px 14px 16px 6px; text-align:left; min-height:clamp(144px,21svh,186px);
+  border:2px solid #805934; border-radius:24px; background:#ffebc8; box-shadow:0 4px #bc8651;
+  transition:transform 160ms, box-shadow 160ms;
 }
-#home[data-page-return]>header,#home[data-page-return]>main,#home[data-page-return]>footer{
- opacity:var(--page-opacity);transform:translateX(var(--page-offset))
+#chooseMethod { background:#e2efda; border-color:#426048; box-shadow:0 4px #81a176; }
+.method > svg:first-child { width:100%; height:auto; }
+.method-copy { display:grid; gap:7px; text-wrap:balance; }
+.method-copy strong { font-size:1.22rem; line-height:1.35; font-weight:750; }
+.method-copy span { font-size:.88rem; line-height:1.55; color:#514f3a; }
+.method .arrow { background:#fffaf0; border:1.6px solid; padding:5px; width:32px; height:32px; border-radius:50%; }
+#basketMethods .method:active { transform:translateY(3px); box-shadow:none; }
+#wardrobe {
+  margin:12px var(--gutter) 8px; position:relative; padding:10px 9px 12px;
+  background:#eeb16d; border:2px solid #654328; border-radius:12px;
+  box-shadow:inset 0 -4px #cf884b, 0 4px #dec4a1;
 }
-#next{min-height:55px;font-weight:700}
-#next>span{word-break:keep-all}
-#nextLead{white-space:nowrap}
-#next svg{stroke-width:2}
-.entry{display:grid}
-.entry>#home,.welcome{grid-area:1/1;min-width:0}
-.welcome{
-  z-index:3;display:grid;align-content:center;min-height:100svh;
-  padding:calc(28px + env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom));
-  background:var(--bg);text-align:center
+#wardrobe::before {
+  content:""; position:absolute; left:-6px; right:-6px; top:-6px; height:12px;
+  border:2px solid #654328; border-radius:6px; background:#f8c37f; box-shadow:inset 0 3px #ffdaa0;
 }
-.welcome .wrap{display:grid;justify-items:center;gap:clamp(24px,6svh,56px)}
-.welcome h1{font-size:clamp(1.75rem,9.6vw,2.25rem);margin:0}
-.welcome-brand{margin:8px 0 0;color:var(--primary);font-size:.75rem;letter-spacing:.14em}
-.welcome-shirt{width:min(100%,304px);height:auto;display:block;color:var(--primary)}
-.shirt-flap{transform-origin:104px 0;transform:scaleX(-1)}
-.welcome .cta{max-width:320px}
-.welcome.is-opening{
-  pointer-events:none;
-  animation:welcome-out 400ms linear both
+.shelf {
+  display:flex; background:#fbe2b9; border:1.8px solid #81502e; border-radius:5px;
+  box-shadow:inset 0 5px #e8bc83; padding-top:4px;
 }
-.welcome.is-opening .shirt-flap{animation:unfold-shirt 300ms ease-in-out forwards}
-.welcome.is-opening .shirt-flap path:first-child{animation:turn-fabric 300ms linear forwards}
-.welcome.is-opening .cta{background:var(--primary-press);transform:translateY(1px)}
-@keyframes welcome-out{0%,72%{opacity:1}to{opacity:0}}
-@keyframes unfold-shirt{to{transform:scaleX(1)}}
-@keyframes turn-fabric{0%,49%{fill:#C5D2BC}50%,100%{fill:#A8BFA7}}
-/* 游戏过渡关闭后，仍给开关保留简短的拨动反馈。 */
-.reduced-motion :not(.motion-track),
-.reduced-motion *::before,
-.reduced-motion :not(.motion-track)::after{animation:none!important;transition:none!important}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
-canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}body.playing{overflow:hidden}body.playing #home,[hidden]{display:none!important}</style>
-<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-<!-- 品牌图标：有领口和下摆折痕的叠衣标记。 -->
-<symbol id="fold" viewBox="0 0 24 24">
- <path d="M3 6.5 8 4q4 3 8 0l5 2.5v12q0 1.5-1.5 1.5h-15Q3 20 3 18.5Z" fill="var(--sage)"/>
- <path d="M8 4q1 5 4 5t4-5M3 15.5q9 1 18 0"/>
-</symbol>
-<symbol id="card" viewBox="0 0 24 24">
- <path d="M5 3h10l4 4v14H5z" fill="var(--surface)"/>
- <path d="M15 3v5h4M8 12h7m-7 4h5"/>
-</symbol>
-<!-- 模式插画：虚线折痕与播放键，以及叠好的衬衫与对勾。 -->
-<symbol id="list" viewBox="0 0 34 34">
- <path d="M12 5q4 4 8 0l4 1 6 5-4.2 5-2.8-1.5V28H9V14.5L6.4 16 2 11l6-5Z" fill="var(--mode-cloth,var(--sage))"/>
- <path d="M12 5q1 5 4 5t4-5"/>
- <path d="M16 13v11" stroke-dasharray="2 2"/>
- <circle cx="25.8" cy="24.8" r="6.2" fill="var(--sage-soft)"/>
- <path d="m24.1 22.4 4 2.4-4 2.5z" fill="var(--primary)"/>
-</symbol>
-<symbol id="solo" viewBox="0 0 34 34">
- <path d="m5 7 5-3q5 3 10 0l5 3v20q0 1.5-2 1.5H7q-2 0-2-1.5Z" fill="var(--mode-cloth,var(--sage))"/>
- <path d="m10 4 2 7 3-3 3 3 2-7M15 8v19M6 23q6 .7 13 0"/>
- <rect x="20" y="19" width="12" height="11" rx="3" fill="var(--sage-soft)"/>
- <path d="m22.8 24.6 2 2 4.2-4.2"/>
-</symbol>
-<symbol id="tick" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
-<symbol id="basket" viewBox="0 0 24 24"><path d="m6 10 5-7m7 7-5-7M2 10h20l-3 10H5zM9 13v4m6-4v4"/></symbol>
-<!-- 衣篮插画：暖橙 T 恤、灰蓝长裤、灰紫长袖衫和赭黄篮沿。 -->
-<symbol id="tee" viewBox="0 0 68 64">
- <path d="m23 8 6-2q4 6 10 0l7 2 14 12-8.5 10-6-4L47 58 20 57l1.5-31-6 4L7 20Z" fill="var(--apricot)"/>
- <path d="M29 6q1 8 5 8t5-8M10.5 17.5l9 9m38-9-9 9M21 52q14 1.5 25 0"/>
-</symbol>
-<symbol id="pants" viewBox="0 0 68 64">
- <path d="m19 4 30 1 4 53-13 1-6-32-5 32-14-1Z" fill="var(--blue)"/>
- <path d="m19 12 30 1M33 13v8l-3 3M23 14q-1 6-5 7m27-7q1 6 5 7M16 53l13 .8m12 0 11.5-1"/>
-</symbol>
-<symbol id="sweater" viewBox="0 0 68 64">
- <path d="m24 10 5-2q5 5 10 0l5 2 11 7 9 27-8 3-9-19v30H21V28l-9 19-8-3 9-27Z" fill="#b69caf"/>
- <path d="M29 8q1 8 5 8t5-8M6 39l8 3m40 0 8-3M22 52h24" stroke="#896d85"/>
-</symbol>
-<symbol id="towel" viewBox="0 0 68 64">
- <rect x="7" y="13" width="54" height="42" rx="4" fill="#88b5a7"/>
- <path d="M8 19h52M8 49h52M8 45h52" stroke="#547c70"/>
-</symbol>
-<symbol id="socks" viewBox="0 0 68 64">
- <path d="M33 6h15v23l12 13q5 6 1 12-4 6-11 2L34 45q-5-4-5-11Z" fill="#cc8c9e"/>
- <path d="M12 10h15v23l12 13q5 6 1 12-4 6-11 2L13 49q-5-4-5-11Z" fill="#dfa5b4"/>
- <path d="M33 12h15m-37 4h16m11 32q-5 4-8 11" stroke="#9f6173"/>
-</symbol>
-<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
-</svg>
-<div class="entry">
-<section class="welcome" id="welcome" aria-labelledby="welcomeTitle">
- <div class="wrap">
-  <div><h1 id="welcomeTitle">叠叠有方</h1><p class="welcome-brand">FOLD BY FOLD</p></div>
-  <svg class="welcome-shirt" viewBox="0 0 304 214" aria-hidden="true">
-   <path d="M32 194H272" stroke="#C9BFA9"/>
-   <path d="M104 55 127 49 139 58H156L169 49 196 55 207 170 104 172Z" fill="#A8BFA7"/>
-   <path d="m128 50 7 12 13 4 13-4 7-12"/>
-   <g class="shirt-flap">
-    <path d="M104 55 75 58 34 91 56 118 76 105V172H104Z" fill="#C5D2BC"/>
-    <path d="m38 94 20 21"/>
+.shelf + .shelf { margin-top:8px; }
+.shelf button {
+  display:flex; flex:1; flex-direction:column; align-items:center; gap:1px; min-width:0;
+  position:relative; padding:6px 2px 8px; border-radius:4px; color:#4d3622;
+  font-weight:650; font-size:.86rem; line-height:1.4;
+}
+.shelf button + button { border-left:2px solid #b78149; border-radius:0; }
+.clothing-art { width:100%; height:auto; pointer-events:none; transform-origin:50% 70%; }
+.shelf .clothing-art { width:min(90%,clamp(62px,9.6svh,87px)); }
+.shelf button[aria-pressed="true"] { background:#e7edd2; box-shadow:0 -4px #bac89d; color:var(--ink); }
+.shelf button[aria-pressed="true"] .clothing-art { opacity:.42; transform:scale(.9); }
+.shelf .check { top:6px; right:5px; background:var(--deep); color:#fff; border:1.5px solid var(--cream); }
+.shelf button:not([aria-pressed="true"]) .check { display:none; }
+.shelf .check svg { opacity:1; transform:none; }
+#loadArea { text-align:center; }
+.load-surface { position:relative; isolation:isolate; padding:26px 0 9px; }
+.wood { position:absolute; width:100%; height:48%; left:0; bottom:0; z-index:-1; }
+.table-clips { position:absolute; width:12%; right:3%; bottom:12%; z-index:-1; }
+.table-plant { position:absolute; width:18%; bottom:32%; left:0; z-index:-1; }
+.empty-line { position:absolute; width:100%; top:0; left:0; z-index:-1; }
+#hamper { width:77%; aspect-ratio:300/182; position:relative; margin:auto; transform-origin:50% 92%; }
+.hamper-layer { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+#loadItems { position:absolute; inset:0 6% auto; display:flex; align-items:center; justify-content:center; height:58%; }
+.in-basket { flex:none; width:34%; aspect-ratio:1; position:relative; transform:rotate(var(--angle)) translateY(var(--lift)); }
+.in-basket .clothing-art { width:100%; height:100%; }
+#loadCount {
+ position:absolute; top:68.2%; left:50%; transform:translate(-50%,-50%); white-space:nowrap;
+ font-size:clamp(13px,4cqi,18px); color:#5b3e29; font-weight:750; pointer-events:none;
+}
+#basketNames { display:flex; justify-content:center; padding:12px var(--gutter) 4px; gap:8px; align-items:stretch; flex-wrap:wrap; }
+#basketNames > * { font-size:.94rem; font-weight:650; min-width:26%; }
+#basketNames button { min-height:48px; border:1.5px solid #86633c; border-radius:14px; padding:6px 12px; background:#fff3d9; box-shadow:0 2px #cfa16e; }
+#basketNames button:active { box-shadow:none; transform:translateY(2px); }
+#basketFeedback { font-size:.9rem; line-height:1.5; padding:8px var(--gutter); color:#874427; font-weight:550; }
+#basketFeedback:empty, #basketNames:empty { display:none; }
+#packedItems { margin:20px var(--gutter); font-size:.94rem; color:var(--deep); border-top:1px dashed #ccb99a; padding:16px 0; line-height:1.7; }
+[data-view="basketChoose"] .load-surface { padding:clamp(14px,4svh,38px) 0 12px; }
+[data-view="basketChoose"] .empty-line { display:none; }
+[data-view="basketChoose"] #hamper { width:66%; }
+[data-view="basketChoose"] #loadCount { font-size:clamp(11px,3.5cqi,16px); }
+[data-view="basketChoose"] .table-clips { right:7%; }
+[data-view="basketPreview"] .load-surface, [data-view="basket"] .load-surface { padding:max(22cqi,15svh) 0 26px; background:#fff3d6; }
+[data-view="basket"] .load-surface { padding-top:max(22cqi,20svh); }
+[data-view="basketPreview"] .table-clips, [data-view="basket"] .table-clips { right:1%; bottom:8%; }
+[data-view="basketPreview"] #basketNames, [data-view="basket"] #basketNames { padding-top:24px; }
+.load-actions { margin-top:auto; padding:18px var(--gutter) calc(22px + env(safe-area-inset-bottom)); }
+#beginBasket {
+  display:flex; align-items:center; justify-content:center; width:100%; position:relative; color:white;
+  background:var(--deep); min-height:56px; border-radius:18px; padding:12px 40px; box-shadow:0 4px #1d4032; font-size:1.1rem; font-weight:700;
+}
+#beginBasket::before { content:""; position:absolute; inset:5px; border:1px dashed #d5e5c591; border-radius:14px; }
+#beginBasket .arrow { position:absolute; right:18px; }
+#beginBasket:disabled { color:#5e594c; background:#eadfc6; box-shadow:0 3px #bcaf94; cursor:default; }
+#beginBasket:active:not(:disabled) { transform:translateY(3px); box-shadow:0 1px var(--ink); }
+#reroll { display:flex; align-items:center; justify-content:center; margin:14px auto 0; min-height:46px; gap:7px; font-weight:650; }
+#reroll svg { width:20px; height:20px; }
+@media (hover:hover) {
+ .method:hover .arrow { transform:translateX(3px); }
+ .shelf button:hover .clothing-art, button.in-basket:hover .clothing-art { transform:translateY(-4px); }
+ #reroll:hover { color:#9b5320; }
+}
+@container (width < 22em) {
+ .method { gap:6px; padding:12px 10px 12px 5px; grid-template-columns:42% minmax(0,1fr) 26px; }
+ .method-copy span { font-size:.84rem; }
+ .method .arrow { width:26px; height:26px; padding:3px; }
+ .method-copy strong { font-size:1.12rem; }
+}
+@container (width < 19em) {
+ .method { grid-template-columns:minmax(0,1fr) 32px; padding:14px; }
+ .method > svg:first-child { grid-column:1/-1; max-width:155px; margin:auto; }
+ .shelf { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .shelf button { padding-inline:4px; }
+ .shelf button:nth-child(3) { border-left:none; grid-column:1/-1; border-top:2px solid #b78149; }
+ #basketNames button { min-width:44%; }
+ .basket-head .window { opacity:.2; top:0; bottom:auto; }
+ .shelf button span { text-wrap:balance; }
+ #basketNames { text-wrap:balance; }
+}
+@media (max-height:710px) {
+ .shelf .clothing-art { width:56px; }
+ #basketMethods { gap:14px; }
+ [data-view="basketChoose"] .load-surface { padding:12px 0 4px; }
+ [data-view="basketChoose"] #hamper { width: min(60%,210px); }
+}
+@media (max-height:650px) {
+ .basket-head header { min-height:54px; padding-block:6px 4px; }
+ .basket-head .intro { padding-block:2px 7px; }
+ #basketHeading { font-size:1.85rem; }
+ #basketPrompt { margin-top:10px; }
+ .basket-head .window { max-height:172px; }
+ #basketMethods { padding-block:16px; }
+ .method { min-height:124px; padding-block:8px; }
+ #wardrobe { margin-block:10px 5px; }
+ .shelf button { padding-block:4px; }
+ .shelf .clothing-art { width:51px; }
+ [data-view="basketChoose"] #hamper { width:min(60%,190px); }
+ [data-view="basketChoose"] .load-surface { padding-block:8px 2px; }
+ .load-actions { padding-block:12px calc(14px + env(safe-area-inset-bottom)); }
+ #reroll { margin-top:6px; }
+}
+@keyframes basket-rock {
+ 0%,100% { transform:none; }
+ 30% { transform:rotate(-2.8deg) translateY(2px); }
+ 66% { transform:rotate(2deg); }
+}
+#hamper.rock { animation:basket-rock 310ms ease-out; }
+#loadItems .dropping { animation:settle 380ms ease-out both; animation-delay:var(--delay); }
+.flying { position:fixed; z-index:5; pointer-events:none; margin:0; }
+/* 午后洗衣房：桌面、衣物和触摸坐标共享 360 × 334 的画幅。 */
+#teeRoom { position:fixed; inset:0; overflow:auto; overscroll-behavior:contain; background:#e9e6d6; }
+.tee-page {
+  max-width:var(--width); margin:auto; background:var(--cream); min-height:100%;
+  overflow:clip; container-type:inline-size; display:flex; flex-direction:column;
+}
+.tee-page .room { background:#ffedc7; }
+.tee-page .window { height:100%; top:0; bottom:auto; }
+#teeBack { min-height:44px; border-radius:24px; }
+#teeBack svg { transform:rotate(180deg); }
+#teeBack:active .pill { transform:translateY(2px); box-shadow:none; }
+.tee-details { padding:clamp(8px,2svh,22px) var(--gutter) clamp(24px,4svh,44px); }
+.tee-title { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+#teeName { padding-right:0; font-size:2rem; white-space:nowrap; }
+#teeName .swash { right:0; }
+#teeMode {
+  background:#e1edcf; border:1.5px solid #35533e; border-radius:9px;
+  font-weight:700; font-size:.84rem; padding:3px 8px; color:#284932;
+}
+.tee-progress { margin-top:19px; margin-right:17cqi; display:flex; gap:10px; flex-wrap:wrap; align-items:center; font-size:.9rem; font-weight:600; color:#38543e; }
+#teeSteps { display:flex; gap:5px; }
+#teeSteps i { width:21px; height:7px; border-radius:6px; background:#fff9e8; border:1px solid #887449; }
+#teeSteps .complete { background:var(--deep); border-color:var(--deep); }
+#teeStage { width:100%; aspect-ratio:360/334; position:relative; background:#f0c58c; flex:none; }
+.tee-desk, #teeStage canvas { position:absolute; inset:0; width:100%; height:100%; }
+.tee-desk { overflow:visible; pointer-events:none; }
+#teeStage canvas { outline-offset:-4px; }
+.tee-controls {
+  display:grid; padding:clamp(14px,2.8svh,30px) var(--gutter) calc(18px + env(safe-area-inset-bottom));
+  gap:clamp(12px,2.2svh,24px); align-content:start; flex:1;
+}
+.tee-note { padding:4px 0 4px 12px; border-left:4px solid #d99243; align-self:center; line-height:1.6; text-wrap:pretty; }
+#teePrompt { font-weight:700; font-size:1.06rem; text-wrap:balance; }
+#teePrep { font-size:.89rem; color:#485c4e; margin-top:3px; }
+#teeAct,#teeUndo {
+  display:flex; gap:8px; justify-content:center; align-items:center; border-radius:18px;
+  min-height:54px; font-size:1.09rem; font-weight:700; padding:10px 14px; line-height:1.5;
+}
+#teeAct { position:relative; background:var(--deep); color:white; box-shadow:0 4px #1d4032; }
+#teeAct::before { content:""; position:absolute; inset:5px; border:1px dashed #d5e5c591; border-radius:14px; }
+#teeUndo { min-height:46px; color:var(--deep); font-size:.96rem; border:1.5px solid #46644d; background:#f5f2df; }
+.tee-controls svg { width:21px; height:21px; stroke-width:2; }
+#teeAct:active { transform:translateY(3px); box-shadow:0 1px #1d4032; }
+#teeUndo:active { background:#e5ecd8; }
+@container (width < 21em) {
+  #teeName { font-size:1.8rem; }
+  .tee-page .window { opacity:.35; }
+  .tee-details { padding-bottom:34px; }
+  .tee-title,.tee-progress { gap:7px; }
+}
+@media (max-height:730px) {
+  .tee-page header { min-height:52px; padding-block:5px 3px; }
+  .tee-details { padding-block:4px 18px; }
+  #teeName { font-size:1.74rem; }
+  .tee-progress { margin-top:12px; }
+  .tee-controls { padding-block:10px calc(12px + env(safe-area-inset-bottom)); gap:10px; }
+  #teeAct { min-height:48px; }
+}
+@media (max-height:650px) {
+  @container (width < 22em) {
+    #teePrompt { font-size:.98rem; }
+  }
+  @container (width >= 19em) {
+    .tee-controls { display:flex; flex-wrap:wrap; padding-top:8px; gap:7px 10px; }
+    .tee-note { flex-basis:100%; padding-block:0; line-height:1.45; }
+    #teeAct,#teeUndo { flex:1; gap:5px; padding-inline:6px; font-size:.96rem; min-height:46px; }
+  }
+}
+@media (max-height:600px) {
+  .tee-page header { min-height:48px; padding-block:2px; }
+  .tee-details { padding-block:2px 10px; }
+}
+.tee-page[data-scene="result"] #teeName,
+.tee-page[data-scene="sort"] #teeName { white-space:normal; word-break:normal; text-wrap:balance; }
+.tee-progress { min-height:22px; }
+@container (width < 19em) {
+  .tee-page[data-scene="result"] #teeName { font-size:16cqi; }
+  .tee-page[data-scene="sort"] #teeName { font-size:14cqi; }
+}
+.tee-page[data-scene="result"] .tee-progress,
+.tee-page[data-scene="sort"] .tee-progress { margin-right:18cqi; }
+#drawerTick { width:22px; height:22px; color:#fffdf6; background:var(--deep); padding:3px; border-radius:50%; stroke-width:2.8; }
+#sortActions { display:flex; flex-wrap:wrap; gap:10px; width:100%; }
+#sortActions button {
+  flex:1 1 6em; min-height:46px; border:1.5px solid #46644d; background:#f5f2df;
+  border-radius:16px; font-weight:650; color:var(--deep); padding:8px; line-height:1.55;
+}
+#sortActions button:disabled { color:#696958; background:#eee7d9; border-color:#aea78d; cursor:default; }
+#sortActions button:active:not(:disabled) { background:#d9e8ce; }
+.tee-controls button:disabled { cursor:default; }
+.tee-page[data-scene="stowing"] .tee-controls button { opacity:0; transition:opacity 180ms; pointer-events:none; }
+.tee-page:is([data-scene="result"],[data-scene="sort"]) .tee-controls { animation:drawer-controls 190ms ease-out; }
+@keyframes drawer-controls { from { opacity:0; transform:translateY(5px); } }
+.tee-page[data-scene="result"] canvas, .tee-page[data-scene="stowing"] canvas { touch-action:pan-y; }
+</style>
+<svg class="sr" aria-hidden="true">
+ <defs>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="tick" viewBox="0 0 20 20"><path d="m4 10 4 4 8-9"/></symbol>
+  <symbol id="spark" viewBox="0 0 20 24">
+   <path d="M10 1Q11 11 19 12Q11 13 10 23Q9 13 1 12Q9 11 10 1Z" fill="#ffcf55" stroke="#9e672e" stroke-width="1.4"/>
+  </symbol>
+  <pattern id="weave" width="34" height="20" patternUnits="userSpaceOnUse">
+   <rect width="34" height="20" fill="#bf7e40" stroke="none"/>
+   <g stroke="#9e602c" stroke-width=".85">
+    <path fill="#e6a65b" d="M1 1Q8-1 16 1V9Q9 11 1 9Z M18 11Q26 9 33 11V19Q26 21 18 19Z"/>
+    <path fill="#ffcb77" d="M18 1Q25-1 33 1V9Q25 11 18 9Z M1 11Q9 9 16 11V19Q8 21 1 19Z"/>
    </g>
-   <path d="M104 64V168" stroke-dasharray="4 5"/>
+   <path d="M4 3h8m9 0h9M4 13h8m9 0h9" stroke="#ffe0a3" stroke-width="1.2"/>
+  </pattern>
+  <symbol id="clip" viewBox="0 0 42 16">
+   <path d="M2 4 40 2v5L17 8l23 1v5L2 12 6 8Z" fill="#efb252" stroke="#624428" stroke-width="1.7"/>
+   <circle cx="16" cy="8" r="3" fill="#f8f3d7" stroke="#624428" stroke-width="1.4"/>
+   <path d="m17 5 3-3m-3 9 3 3" stroke="#624428" stroke-width="1.4"/>
+  </symbol>
+  <!-- 衣柜、晾衣绳和篮筐共用同一组衣物插画。 -->
+  <symbol id="cloth-shirt" viewBox="0 0 100 100">
+   <g stroke-width="2.6" stroke="#543829">
+    <path d="m24 17 15-6q11 9 22 0l15 6 21 20-14 16-10-8 2 42q-25 4-50 0l2-42-10 8L3 37Z" fill="#ffa65a"/>
+    <path d="M39 11q11 9 22 0-2 16-11 16T39 11Z" fill="#ffe6ad"/>
+    <path d="m8 33 14 16m70-16L78 49M27 45l1-7m45 7-1-7M26 81q24 3 48 0" stroke="#8d4e29" stroke-width="1.9"/>
+    <path d="m26 21 8-4" stroke="#ffde9e" stroke-width="3.4"/>
+    <g transform="translate(53 52)" stroke="#824f2c" stroke-width="1.9">
+     <circle r="10" fill="#ffe568"/>
+     <path d="M0-14v-4M0 14v4m-14-18h-4m32 0h4M-10-10l-3-3m23 23 3 3m-23-3-3 3m23-23 3-3M-3-2v1m6-1v1M-2 3q2 2 4 0"/>
+    </g>
+   </g>
+  </symbol>
+  <symbol id="cloth-pants" viewBox="0 0 100 100">
+   <g stroke="#35444b" stroke-width="2.6">
+    <path d="M22 6q28 3 56 0l6 86-27 2-7-51-7 51-27-2Z" fill="#78aaca"/>
+    <path d="M22 6q28 3 56 0l1 11q-29 3-58 0Z" fill="#accfdf"/>
+    <path d="M36 19q-2 13-15 15m43-15q2 13 15 15M49 19v12l-4 4m10-16v13l-5 5M18 85l25 2m14 0 25-2" stroke-width="1.9"/>
+    <path d="m26 39-3 39m51-39 3 39" stroke="#c9e3e8" stroke-width="1.9" stroke-dasharray="3 4"/>
+    <path d="M32 7v13M68 7v13" stroke-width="5"/>
+    <path d="M32 8v11M68 8v11" stroke-width="2" stroke="#d1e6ef"/>
+    <circle cx="50" cy="13" r="2.7" fill="#f4b353" stroke-width="1.5"/>
+   </g>
+  </symbol>
+  <symbol id="cloth-sweater" viewBox="0 0 100 100">
+   <g stroke="#463344" stroke-width="2.6">
+    <path d="m39 10-21 9L3 67l14 6 10-28-2 43q25 4 50 0l-2-43 10 28 14-6-15-48-21-9q-11 8-22 0Z" fill="#c29ccc"/>
+    <path d="M39 10q11 8 22 0-2 16-11 16T39 10ZM25 79q25 4 50 0v9q-25 4-50 0ZM3 67l3-9 14 6-3 9Zm94 0-3-9-14 6 3 9Z" fill="#a57bb7" stroke-width="2"/>
+    <path d="m27 45 2-14m44 14-2-14" stroke="#775580" stroke-width="2"/>
+    <path d="M34 82v5m6-4v5m6-5v5m7-5v5m7-5v5m6-6v5" stroke="#f1d8e9" stroke-width="1.6"/>
+    <path d="m27 42 7 5 8-5 8 5 8-5 8 5 7-5m-46 9 7 5 8-5 8 5 8-5 8 5 7-5" stroke="#ffecdc" stroke-width="3.4"/>
+   </g>
+  </symbol>
+  <symbol id="cloth-towel" viewBox="0 0 100 100">
+   <g stroke="#314f46" stroke-width="2.7">
+    <path d="M18 17Q7 18 7 31v48h16V24q0-7-5-7Z" fill="#699f86"/>
+    <path d="M17 17q6 1 6 13v54q34 2 68-1V30q0-13-10-13Z" fill="#97cdb1"/>
+    <path d="M23 63q33 2 68-1v7q-35 3-68 1Z" fill="#ffefc8" stroke="none"/>
+    <path d="M24 76q33 2 66-1M33 29v25" stroke="#679880" stroke-width="2"/>
+    <path d="M32 85v5m10-5v5m10-5v5m10-5v5m10-6v5m10-6v5" stroke="#466d60" stroke-width="3"/>
+   </g>
+  </symbol>
+  <symbol id="cloth-socks" viewBox="0 0 100 100">
+   <g stroke="#553932" stroke-width="2.6">
+    <path d="M45 10h26v42l19 11q11 8 4 18-6 9-17 4L51 71q-6-3-6-10Z" fill="#e78885"/>
+    <path d="M47 20h22m-22 7h22" stroke="#fff2ce" stroke-width="4"/>
+    <path d="M87 62q-13 6-10 23" stroke-width="1.9"/>
+    <path d="m10 15 27 1-1 42 18 10q12 8 5 18-6 9-17 4L16 76q-7-4-7-12Z" fill="#f6ae9b"/>
+    <path d="M12 25h23m-23 7h23" stroke="#fff4cd" stroke-width="4"/>
+    <path d="M10 59q15 2 13 20l-7-4q-6-3-6-16Zm44 10q-12 6-11 21 13 5 17-5t-6-16Z" fill="#e78374" stroke-width="1.7"/>
+   </g>
+  </symbol>
+  <symbol id="hamper-back" viewBox="0 0 300 182">
+   <g stroke="#573d29" stroke-width="3">
+    <ellipse cx="151" cy="162" rx="122" ry="12" fill="#ac6d38" opacity=".24" stroke="none"/>
+    <path d="M18 77C28 47 267 46 282 77L265 119H35Z" fill="#b8733d"/>
+    <path d="M48 79C17 10 95 6 129 30m123 49c29-66-45-76-82-51" stroke-width="14"/>
+    <path d="M48 79C17 10 95 6 129 30m123 49c29-66-45-76-82-51" stroke-width="8" stroke="#ffc773"/>
+   </g>
+  </symbol>
+  <symbol id="hamper-front" viewBox="0 0 300 182">
+   <g stroke="#573d29" stroke-width="3">
+    <path d="M19 81q7 36 22 70 3 8 13 9 96 9 192 0 10-1 13-9 15-34 22-70Z" fill="url(#weave)"/>
+    <path d="M32 95q5 22 19 55 100 11 204 0" stroke="#96542c" stroke-width="10" opacity=".3"/>
+    <path d="M21 69q129 10 258 0 10 0 10 9t-10 10Q150 98 21 88 11 87 11 78t10-9Z" fill="#f6bd67"/>
+    <path d="M21 75q129 10 258 0" stroke="#ffe09f" stroke-width="4"/>
+    <path d="m32 70-5 18m16-17-5 18m220-17-5 17m15-18-5 17" stroke="#955629" stroke-width="2"/>
+    <rect x="87" y="103" width="126" height="42" rx="7" fill="#fff9e2" stroke-width="2.2"/>
+    <rect x="92" y="108" width="116" height="32" rx="4" stroke="#b5976a" stroke-dasharray="4 4" stroke-width="1.5"/>
+   </g>
+  </symbol>
+  <symbol id="little-cabinet" viewBox="0 0 162 136">
+   <g stroke="#573b25" stroke-width="2.1">
+    <ellipse cx="81" cy="122" rx="71" ry="8" fill="#c9af77" opacity=".38" stroke="none"/>
+    <path d="M32 103v20h10l4-15m84-5v20h-10l-4-15" fill="#b97743"/>
+    <rect x="27" y="11" width="108" height="103" rx="4" fill="#e4a360"/>
+    <path d="M34 18h94v89H34Z" fill="#996039"/>
+    <path d="M37 24h88v80H37Z" fill="#f4c990" stroke="none"/>
+    <path d="M35 76h92v7H35Z" fill="#f8c482"/>
+    <path d="M34 24h93" stroke-width="3"/>
+    <path d="M72 25v7l-24 8h50l-26-8" stroke-width="2"/>
+    <use href="#cloth-shirt" x="43" y="28" width="55" height="55"/>
+    <rect x="40" y="92" width="39" height="12" rx="4" fill="#96b8d8"/>
+    <rect x="42" y="85" width="34" height="9" rx="3" fill="#c69ec9"/>
+    <rect x="83" y="91" width="35" height="13" rx="4" fill="#93c7a1"/>
+    <path d="M28 15 5 26v91l23-6ZM134 15l23 11v91l-23-6Z" fill="#e7aa69"/>
+    <path d="m23 25-13 6v76l13-2Zm116 0 13 6v76l-13-2Z" fill="#ffd394" stroke-width="1.5"/>
+    <circle cx="13" cy="67" r="3" fill="#f9cd65"/><circle cx="149" cy="67" r="3" fill="#f9cd65"/>
+    <rect x="21" y="7" width="120" height="11" rx="5" fill="#fac17d"/>
+   </g>
+  </symbol>
+ </defs>
+</svg>
+<div id="home">
+ <div class="room">
+  <!-- 窗台、远处的树和落到墙上的午后阳光 -->
+  <svg class="window" viewBox="0 0 375 285" preserveAspectRatio="none" aria-hidden="true">
+   <path fill="#fff4d9" stroke="none" d="M0 0h375v285H0z"/>
+   <path fill="#ffebbf" stroke="none" d="M0 0h234L0 124zm0 174L291 25v69L0 246zm103 111L375 143v142Z"/>
+   <g stroke="#bb9161" stroke-width="1.8">
+    <path d="M248-8v165h132V-8" fill="#f7cc87"/>
+    <path d="M256-8v157h125V-8" fill="#fffcdf"/>
+    <path d="M264-8v147h116V-8" fill="#bde3e9" stroke="#83b4b0"/>
+    <g fill="#fffdf1" stroke="none">
+     <path d="M265 45c4-17 22-15 22-15 8-19 30-18 38 0q17-2 20 15Z"/>
+     <path d="M312 93c-1-10 7-16 18-14 7-23 33-20 37-4q15-2 21 18Z"/>
+    </g>
+    <path d="M265 118q7-19 20-10 9-16 22-4 4-12 19-9 7-17 22-10 9-10 30-6v59H265Z" fill="#96c8a5" stroke="none"/>
+    <path d="M265 119q8-7 16 2 12-8 22 2 14-11 24 0 14-18 23-7 6-17 30-10v33H265Z" fill="#78ad8b" stroke="none"/>
+    <path d="M263 64h116v8H263zm39-68h9v143h-9z" fill="#fff8d9"/>
+    <path d="M241 146h141v13H241q-4-7 0-13Z" fill="#ffdfa1"/>
+    <path d="M242 149h136" stroke="#fff6cc" stroke-width="3"/>
+   </g>
+   <g stroke="#888659" stroke-width="1.55">
+    <path d="M333-4q7 75 32 110l-29 54q16 2 23-6 15 9 23 4V-4" fill="#fff4d0"/>
+    <path d="M350-5q3 63 19 109l-14 45m10-150q4 66 10 106" stroke="#eec181" stroke-width="4"/>
+    <path d="m356 97 23-5 2 11-21 4Z" fill="#80aa83"/>
+   </g>
+   <path d="M281 161 83 266h66l197-105m25 0L173 266h28l174-92" fill="#fffbde" stroke="none"/>
   </svg>
-  <button class="cta" id="openDesk" type="button">打开叠衣桌 <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+  <header>
+   <div class="brand">
+    <svg viewBox="0 0 36 36" stroke-width="1.9" aria-hidden="true">
+     <path d="M7 21h21q5 0 5 5t-5 5H7q-4-1-4-5t4-5Z" fill="#8bbc9b"/>
+     <path d="M28 26H8m12 0v5"/>
+     <path d="M5 19V9l8-4q5 4 10 0l8 4v10q0 3-4 3H9q-4 0-4-3Z" fill="#ffb364"/>
+     <path d="M13 5q1 7 5 7t5-7M5 17q13 2 26 0"/>
+    </svg>
+    <div><b>叠叠有方</b><small lang="en">FOLD BY FOLD</small></div>
+   </div>
+   <button id="cardsButton" type="button"><span class="pill">
+    <svg viewBox="0 0 22 22" stroke-width="1.6" aria-hidden="true">
+     <rect x="3" y="4" width="13" height="16" rx="2" transform="rotate(-12 10 12)" fill="#ffcc7e"/>
+     <rect x="7" y="2.5" width="13" height="16" rx="2" transform="rotate(5 13 10)" fill="#fffef3"/>
+     <path d="m11 8 5 .5m-5.5 3 4 .4"/>
+    </svg>口诀卡</span></button>
+  </header>
+  <div class="intro">
+   <h1 id="deskTitle">我的<wbr>叠衣桌<svg class="swash" viewBox="0 0 110 10" aria-hidden="true"><path d="M3 7C24 3 73 2 107 5" stroke-width="4.3"/></svg>
+    <svg class="rays" viewBox="0 0 25 28" stroke-width="3" aria-hidden="true"><path d="m4 12 2-8m4 12 9-8m-6 15 8-1"/></svg>
+   </h1>
+  </div>
+  <figure aria-labelledby="basketTitle" aria-describedby="summary">
+   <div style="position:relative">
+    <svg class="scene" viewBox="0 0 375 192" stroke="#463626" stroke-width="2.2" aria-hidden="true">
+     <defs>
+      <clipPath id="basket-body"><path d="M87 102q1 27 15 62 2 7 13 8 72 7 145 0 11-1 13-8 13-31 15-62Z"/></clipPath>
+     </defs>
+     <!-- 木桌及桌角的植物和木夹 -->
+     <path d="M-2 98Q138 94 377 98v100H-2Z" fill="#edc48d" stroke="#a16c3b"/>
+     <g stroke="#c3925f" stroke-width="1.4">
+      <path d="M0 135q180-5 375-1M0 174l70-1m243-1 62-2M34 98l-30 37m348-2 24 12M52 174l-13 17"/>
+      <path d="M5 143q20-3 42-1t33 0m-43 16q17-2 28 0m256-41q12-3 47-1m-81 51 30-1m11 15q12 2 35-1"/>
+     </g>
+     <path d="M199 98h60L83 191H22ZM299 98h76v10l-155 82h-95Z" fill="#ffdf9a" opacity=".55" stroke="none"/>
+     <g id="potted-plant" stroke="#405033" stroke-width="2">
+      <ellipse cx="23" cy="122" rx="37" ry="6" fill="#bb8657" opacity=".48" stroke="none"/>
+      <path d="M14 88Q5 32 24 23M23 84q-2-23 24-46M22 79q-2-19-24-33M26 83q15-21 37-14" stroke-width="3"/>
+      <path d="M21 48C12 34 15 20 35 14q5 23-14 34Z" fill="#79a568"/>
+      <path d="M9 64Q-9 63-12 37 10 38 9 64Z" fill="#5a9164"/>
+      <path d="M33 58Q38 32 62 35q0 23-29 23Z" fill="#91bb72"/>
+      <path d="M36 75Q55 56 72 73q-14 17-36 2Z" fill="#6b9f66"/>
+      <path d="M15 74Q-3 72-6 60q17-9 21 14Z" fill="#adc775"/>
+      <path d="M21 47q1-9 7-19m5 30 17-14M35 75l22-3" stroke-width="1.2"/>
+      <path d="M-6 85q2 23 9 34 18 6 30 0 8-17 8-34Z" fill="#de8651" stroke="#69442b"/>
+      <path d="M-7 80h49q5 6 0 11-23 3-49 0Z" fill="#f6a26d" stroke="#69442b"/>
+      <path d="M6 100l3 13" stroke="#ffc696" stroke-width="3"/>
+     </g>
+     <g transform="translate(306 125) rotate(-18)"><use href="#clip" width="42" height="16"/></g>
+     <g transform="translate(321 138) rotate(13)"><use href="#clip" width="38" height="15"/></g>
+     <!-- 篮子后沿与提手 -->
+     <ellipse cx="187" cy="173" rx="106" ry="10" fill="#a86b38" opacity=".33" stroke="none"/>
+     <path d="M84 95q12-25 106-25t101 27l-8 27H94Z" fill="#b47440"/>
+     <path d="M104 93Q96 38 154 41m106 42q34-32-10-41" stroke-width="11" stroke="#614529"/>
+     <path d="M104 93Q96 38 154 41m106 42q34-32-10-41" stroke-width="6" stroke="#f6bf6e"/>
+     <!-- 斜放的牛仔裤，有腰头、口袋和铜扣 -->
+     <g class="laundry" style="--delay:0ms">
+      <g transform="rotate(12 220 67)">
+       <path d="M185 31q30 3 66 0l6 86-29 2-8-44-7 44-30-2Z" fill="#78aaca" stroke="#343e3e" stroke-width="2.6"/>
+       <path d="m186 32 64-1 1 12q-33 3-66 0Z" fill="#a1c9dd" stroke="#343e3e"/>
+       <path d="M203 45q-1 15-18 17m49-16q0 13 18 16M217 46v15l-4 5m10-20v16l-6 6" stroke="#384f58" stroke-width="1.8"/>
+       <path d="M193 69l-2 29m55-29 3 30" stroke="#c9e3e8" stroke-width="1.8" stroke-dasharray="3 4"/>
+       <path d="M199 31v15m37-15v15" stroke-width="5" stroke="#3b5259"/>
+       <path d="M199 32v13m37-13v13" stroke-width="2" stroke="#c5deea"/>
+       <circle cx="217" cy="38" r="2.7" fill="#f4b353" stroke-width="1.4"/>
+      </g>
+     </g>
+     <!-- 杏色短袖和胸前的小太阳 -->
+     <g class="laundry" style="--delay:90ms">
+      <g transform="rotate(-12 143 72)">
+       <path d="m111 42 20-8q12 10 25 0l20 7 27 25-16 19-14-10 1 48-65 1 3-51-15 11-17-20Z" fill="#ffa65a" stroke-width="2.7"/>
+       <path d="M130 35q13 9 27 0-1 16-14 16-10 0-13-16Z" fill="#ffe0a5"/>
+       <path d="m86 60 16 19m95-18-16 19m-69-7 1-8m60 10-1-9" stroke="#78452d" stroke-width="1.8"/>
+       <path d="m116 47 8-4M92 63l8 9" stroke="#ffdf9c" stroke-width="3.3"/>
+       <circle cx="151" cy="77" r="9" fill="#ffdf68" stroke="#824f2c" stroke-width="1.6"/>
+       <path d="M151 63v-4m0 32v4m-14-18h-4m32 0h4m-28-10-3-3m23 23 3 3m-23-3-3 3m23-23 3-3" stroke="#824f2c" stroke-width="2"/>
+       <path d="M148 76v1m6-1v1m-5 3q2 2 4 0" stroke-width="1.4"/>
+      </g>
+     </g>
+     <!-- 篮沿压住衣物下摆，前面的布标随篮筐排版 -->
+     <g clip-path="url(#basket-body)">
+      <rect x="80" y="94" width="214" height="86" stroke="none" fill="url(#weave)"/>
+      <path d="M95 113l15 52q79 7 159 1" fill="none" stroke="#8a4a2e" stroke-width="12" opacity=".25"/>
+     </g>
+     <path d="M87 102q1 27 15 62 2 7 13 8 72 7 145 0 11-1 13-8 13-31 15-62Z" stroke-width="2.5"/>
+     <path d="M86 94q99 8 202 0 10 0 8 9-1 6-8 7-96 8-202 0-7-1-7-9 0-6 7-7Z" fill="#f3b961" stroke-width="2.6"/>
+     <path d="M85 99q102 8 204 0" stroke="#ffe19b" stroke-width="3"/>
+     <path d="m94 95-4 15m13-14-4 14m173-14-4 15m13-16-4 15" stroke="#8b542d" stroke-width="1.8"/>
+     <g transform="rotate(1 188 135)">
+      <rect x="139" y="119" width="97" height="33" rx="5" fill="#fffae4" stroke="#614529" stroke-width="1.7"/>
+      <rect x="142.5" y="122.5" width="90" height="26" rx="3" stroke-dasharray="3 3" stroke="#b5976a" stroke-width="1.1"/>
+     </g>
+     <!-- 一双短袜搭在篮边 -->
+     <g class="laundry" style="--delay:180ms" stroke="#503e39">
+      <path d="M246 92q1-13 11-17 15-6 22 9l10 30q21 3 17 16-2 11-18 10l-14-1q-8-1-10-10l-7-29Z" fill="#e48884"/>
+      <path d="M223 97q2-15 12-18 16-5 22 6l7 35q21 0 19 13-1 10-14 11l-14 1q-10 1-12-8l-8-40Z" fill="#f6ae9b" stroke-width="2.4"/>
+      <path d="M266 121q-8 14 2 22 13 1 15-10-1-11-17-12Zm-22 6q11-2 11 17-11 3-11-17Z" fill="#e78374" stroke="none"/>
+      <path d="m236 99 24-5m-23 11 24-5m20-6 3 8" stroke="#fff3cc" stroke-width="3.3"/>
+      <path d="M266 120q-8 16 2 24m-26-18q12-3 13 18m39-28q-8 13 1 23" stroke="#a45953" stroke-width="1.8"/>
+     </g>
+     <use href="#spark" x="79" y="26" width="16" height="21"/>
+     <use href="#spark" x="292" y="49" width="13" height="17"/>
+     <use href="#spark" x="310" y="35" width="8" height="11"/>
+    </svg>
+    <span id="basketTitle" class="basket-label">今日衣篮</span>
+   </div>
+   <figcaption id="summary" class="caption"></figcaption>
+  </figure>
+ </div>
+ <main>
+  <fieldset>
+   <legend>今天想怎么练？</legend>
+   <div class="modes">
+    <label class="mode">
+     <input class="sr" type="radio" name="practice" value="guided" checked>
+     <span class="choice">
+      <svg class="mode-ill" viewBox="0 0 66 54" stroke-width="2.1" aria-hidden="true">
+       <g transform="rotate(-7 30 28)">
+        <path d="M5 11q12-5 26 0 11-5 26-1l2 34q-16-3-27 3-12-6-26-2Z" fill="#78aa87"/>
+        <path d="M7 7q12-5 24 1 10-6 23-2v33q-13-3-23 2-10-5-23-2Z" fill="#fffcec"/>
+        <path d="M31 8v33M13 29q6-2 12 0m-12 4q4-1 8 0" stroke-width="1.65"/>
+        <path d="m12 17 4-4q3 2 5 0l5 3-2 4-2-1v6h-7v-6l-2 1Z" fill="#ffa764" stroke-width="1.4"/>
+        <path d="M36 15q5-2 12-1m-12 6q5-2 10-1" stroke-width="1.65"/>
+       </g>
+       <circle cx="49" cy="37" r="12.5" fill="#ffcb64"/>
+       <path d="m46 31 9 6-9 6z" fill="#2a4937" stroke="none"/>
+      </svg>
+      <span class="name">跟练</span>
+      <span class="meta">有步骤提示</span>
+      <span class="check"><svg aria-hidden="true"><use href="#tick"/></svg></span>
+     </span>
+    </label>
+    <label class="mode">
+     <input class="sr" type="radio" name="practice" value="solo">
+     <span class="choice">
+      <svg class="mode-ill" viewBox="0 0 66 54" stroke-width="2.1" aria-hidden="true">
+       <g transform="rotate(6 30 27)">
+        <rect x="6" y="32" width="44" height="15" rx="5" fill="#8ebbd2"/>
+        <path d="M12 40h33" stroke="#4d757e" stroke-width="1.6"/>
+        <path d="M10 11 21 6q8 5 15 0l10 5v22q0 4-4 4H14q-4 0-4-4Z" fill="#c4a3d7"/>
+        <path d="M21 6q1 10 8 10t7-10" fill="#ffe9df"/>
+        <path d="M11 30q17 2 34 0m-27-6v-3m21 3v-3" stroke="#755980" stroke-width="1.5"/>
+       </g>
+       <path d="m49 12 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#ffcf62"/>
+       <path d="M57 6v6m-3-3h6" stroke="#ba7025"/>
+      </svg>
+      <span class="name">独立训练</span>
+      <span class="meta">只看口诀</span>
+      <span class="check"><svg aria-hidden="true"><use href="#tick"/></svg></span>
+     </span>
+    </label>
+   </div>
+  </fieldset>
+  <button type="button" id="tabletopButton" class="tool">
+   <svg class="tool-art" viewBox="0 0 40 40" stroke-width="1.9" aria-hidden="true">
+    <path d="M7 23h5v11H7zm22 0h5v11h-5Z" fill="#b77a48"/>
+    <path d="m7 17 26-1 5 6v4H2v-4Z" fill="#efbe7c"/>
+    <path d="M2 22h36"/>
+    <path d="M12 8q8 1 15-1l2 10q-3 1-15 1-4-1-2-10Z" fill="#98c2a8"/>
+    <path d="M13 13q7 1 14-1m-4 1v3" stroke-width="1.45"/>
+   </svg>
+   <span class="tool-copy"><strong>桌边跟叠</strong><small>用手边的衣服练</small></span>
+   <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg>
+  </button>
+  <button type="button" id="recentPractice" class="tool" hidden>
+   <svg class="tool-art" viewBox="0 0 40 40" stroke-width="2" aria-hidden="true">
+    <circle cx="20" cy="20" r="13" fill="#fbe3ad"/>
+    <path d="M20 12v9l6 3M7 6v8h8"/>
+   </svg>
+   <span class="tool-copy"><small>上次练过</small><strong id="recentGarment"></strong></span>
+   <span class="retry">再练一次<svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></span>
+  </button>
+  <label class="motion">
+   <svg viewBox="0 0 28 28" stroke-width="1.9" aria-hidden="true">
+    <path d="M4 24 18 10M8 20Q5 8 16 5q7-2 8 0 1 8-3 12l-6 1 3 2q-6 3-10 0Z" fill="#dce9d3"/>
+   </svg>
+   <span>减少动态效果<small id="motionSystem" hidden>随系统开启</small></span>
+   <input class="sr" id="motionSetting" type="checkbox" role="switch">
+   <span class="track"></span>
+  </label>
+ </main>
+ <footer>
+  <button type="button" id="next">下一步 · <wbr>挑一件衣服<svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></button>
+ </footer>
+</div>
+<canvas id="table" aria-label="叠衣练习桌" hidden></canvas>
+<section id="teeRoom" aria-labelledby="teeName" hidden>
+ <div class="tee-page">
+  <div class="room">
+   <header>
+    <button id="teeBack" type="button"><span class="pill"><svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg><span id="teeBackText">主菜单</span></span></button>
+   </header>
+   <div class="tee-details">
+    <div class="tee-title">
+     <h1 id="teeName" tabindex="-1"><span></span><svg class="swash" viewBox="0 0 110 10" aria-hidden="true"><path d="M3 7Q51 0 107 5" stroke-width="4.3"/></svg></h1>
+     <span id="teeMode"></span>
+    </div>
+    <div class="tee-progress"><span id="teeSteps" aria-hidden="true"></span><svg id="drawerTick" hidden aria-hidden="true"><use href="#tick"/></svg><span id="teeCount"></span></div>
+   </div>
+  </div>
+  <div id="teeStage">
+   <!-- 窗边的木桌与双层锁边叠衣垫 -->
+   <svg class="tee-desk" viewBox="0 0 360 334" aria-hidden="true">
+    <defs>
+     <clipPath id="mat-edge"><rect x="21" y="41" width="318" height="263" rx="23"/></clipPath>
+     <path id="noon-light" d="M245 0h82L0 228v-59Zm115 7v25L0 281v-25Z"/>
+    </defs>
+    <path d="M0 0h360v326H0Z" fill="#f3cd96" stroke="none"/>
+    <g stroke="#cd9056" stroke-width="1.3">
+     <path d="M0 1h360M0 78q193-4 360 1M0 155l360-2M0 233q175 3 360 0M0 316h360M140 1l-19 77m180 76 14 80M93 234l-14 82"/>
+     <path d="M4 24q7-2 17-1m72-9 28-1m46 15q18-2 30 0m15-3 4 0m19-12q19-1 35 2M4 111h8m334 26 12-1M1 218l13-1m-9 5h3m338 57 14-1M12 311l32-1m221 0q17-2 26 0"/>
+     <path d="M0 316h360v17H0" fill="#d99e60" stroke="#926239"/>
+     <path d="M0 319h360" stroke="#ffdf99" stroke-width="3"/>
+    </g>
+    <use href="#noon-light" fill="#ffe1a1" stroke="none"/>
+    <use href="#potted-plant" x="0" y="0" transform="translate(301 -84) scale(.86)"/>
+    <g transform="translate(34 5) rotate(14)"><use href="#clip" width="41" height="16"/></g>
+    <g transform="translate(73 24) rotate(-17)"><use href="#clip" width="35" height="14"/></g>
+    <rect x="21" y="45" width="318" height="263" rx="23" fill="#9eb89a" stroke="#42593e" stroke-width="2"/>
+    <path d="M334 79h13q5 0 5 5v26q0 5-5 5h-13Z" fill="#ffce68" stroke="#78522d" stroke-width="1.8"/>
+    <path d="M345 87v19" stroke="#ac773d" stroke-dasharray="3 3" stroke-width="1.5"/>
+    <rect x="21" y="41" width="318" height="263" rx="23" fill="#dfecd5" stroke="#40563e" stroke-width="2"/>
+    <use href="#noon-light" clip-path="url(#mat-edge)" fill="#f3f4d8" stroke="none"/>
+    <rect x="29" y="49" width="302" height="247" rx="17" stroke="#79936f" stroke-dasharray="4 4" stroke-width="1.5"/>
+    <g stroke="#809b72" stroke-width="2">
+     <path d="M44 64l6 6m0-6-6 6m266-6 6 6m0-6-6 6M44 275l6 6m0-6-6 6m266-6 6 6m0-6-6 6"/>
+    </g>
+   </svg>
+  </div>
+  <div class="tee-controls">
+   <div class="tee-note" aria-live="polite"><div id="teePrompt"></div><div id="teePrep"></div></div>
+   <button id="teeAct" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z" fill="#ffda85" stroke="#ffda85"/></svg>
+    <span></span>
+   </button>
+   <button id="teeUndo" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4-6 6 6 6M4 10h10q7 0 7 8v1"/></svg><span>撤回上一折</span></button>
+   <div id="sortActions" hidden>
+    <button id="sortRotate" type="button">旋转</button>
+    <button id="sortReset" type="button">重新摆放</button>
+   </div>
+  </div>
  </div>
 </section>
-<div id="home" hidden inert><header class="wrap"><div class="brand"><svg aria-hidden="true"><use href="#fold"/></svg><div><b>叠叠有方</b><small>FOLD BY FOLD</small></div></div>
-<button id="cardsButton"><span class="pill"><svg aria-hidden="true"><use href="#card"/></svg>口诀卡</span></button></header>
-<main class="wrap"><section class="intro"><h1 id="deskTitle" tabindex="-1">我的<wbr>叠衣桌</h1></section>
-<fieldset><legend class="group-title">今天想怎么练？</legend><div class="panel" id="modes"></div></fieldset>
-<button class="desk-link" id="tabletopButton" type="button" aria-labelledby="tabletopLabel" aria-describedby="tabletopDescription">
- <span class="desk-link-copy"><strong id="tabletopLabel">桌边跟叠</strong><small id="tabletopDescription">用手边的衣服练</small></span>
- <svg aria-hidden="true"><use href="#arrow"/></svg>
-</button>
-<section class="basket" aria-labelledby="basketTitle"><h2 class="basket-title" id="basketTitle"><svg aria-hidden="true"><use href="#basket"/></svg>今日衣篮</h2><div class="basket-art" aria-hidden="true">
- <svg class="basket-rim" viewBox="0 0 260 34" aria-hidden="true">
-  <path d="M13 6Q130 9 247 6L234 29Q130 35 26 29Z" fill="var(--ochre)" stroke-width="2.5"/>
-  <path d="m27 12 15 16m15-16 16 17m15-17 16 18m15-18 16 19m15-19 16 18m15-18 16 17m15-17 14 16 M50 12 36 29m44-17L66 30m44-18L96 31m44-19-14 19m44-19-14 19m44-19-14 18m44-18-14 17" stroke="#805D37" stroke-width="1.2"/>
-  <path d="M13 5Q129 8.5 247 5l-3 7q-114 4-228 0Z" fill="var(--ochre)" stroke-width="2.5"/>
- </svg>
- <div id="items" class="items" aria-hidden="true"></div>
-</div><span id="summary" class="sr"></span></section>
-<button class="desk-link" id="recentPractice" type="button" aria-labelledby="recentLabel recentGarment replayLabel" hidden>
- <span class="desk-link-copy"><small id="recentLabel">上次练过</small><strong id="recentGarment"></strong></span>
- <span class="desk-link-action"><span id="replayLabel">再练一次</span><svg aria-hidden="true"><use href="#arrow"/></svg></span>
-</button>
-<div class="motion-tools">
-<label class="motion-switch">
- <input class="sr" id="motionSetting" type="checkbox" role="switch" aria-labelledby="motionLabel" aria-describedby="motionSystem">
- <span><span id="motionLabel">减少动态效果</span><small id="motionSystem" hidden>随系统开启</small></span>
- <span class="motion-track" aria-hidden="true"></span>
-</label>
-</div>
-</main>
-<footer><div class="wrap"><p class="sr" id="status" aria-live="polite"></p>
- <button class="cta" id="next"><span><span id="nextLead">下一步 · </span><wbr><span id="nextVerb"></span></span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
-</div></footer>
-</div></div><canvas id="table" aria-label="叠衣练习桌" hidden></canvas><script src="fold.js?v=61492a3bed25"></script>
+<section id="laundryRoom" aria-labelledby="basketHeading" hidden>
+ <div class="laundry-view">
+  <div class="room basket-head">
+   <header>
+    <button type="button" id="basketBack"><span class="pill"><svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg><span id="backText"></span></span></button>
+   </header>
+   <div class="intro">
+    <h1 id="basketHeading" tabindex="-1"><span></span><svg class="swash" viewBox="0 0 110 10" aria-hidden="true"><path d="M3 7C24 3 73 2 107 5" stroke-width="4.3"/></svg></h1>
+    <p id="basketPrompt"></p>
+   </div>
+   <svg id="washingLine" viewBox="0 0 375 126" stroke="#654e32" aria-hidden="true">
+    <path d="M-6 4Q178 69 382 4" stroke-width="2.5"/>
+    <g transform="rotate(10 78 27)">
+     <use href="#cloth-shirt" x="32" y="11" width="90" height="90"/>
+     <use href="#clip" width="24" height="9" transform="translate(62 11) rotate(85)"/>
+     <use href="#clip" width="24" height="9" transform="translate(105 10) rotate(97)"/>
+    </g>
+    <g transform="rotate(2 177 35)">
+     <use href="#cloth-towel" x="123" y="19" width="91" height="91"/>
+     <use href="#clip" width="24" height="9" transform="translate(154 23) rotate(93)"/>
+     <use href="#clip" width="24" height="9" transform="translate(204 23) rotate(90)"/>
+    </g>
+    <g transform="rotate(-12 266 33)">
+     <use href="#cloth-socks" x="235" y="22" width="66" height="66"/>
+     <use href="#clip" width="21" height="8" transform="translate(253 22) rotate(91)"/>
+     <use href="#clip" width="21" height="8" transform="translate(278 19) rotate(99)"/>
+    </g>
+    <use href="#spark" x="313" y="50" width="19" height="23"/>
+    <use href="#spark" x="332" y="39" width="9" height="12"/>
+   </svg>
+  </div>
+  <div id="basketMethods">
+   <button class="method" id="randomMethod" type="button">
+    <svg viewBox="0 0 168 142" aria-hidden="true">
+     <use href="#hamper-back" y="30" width="168" height="102"/>
+     <use href="#cloth-sweater" x="36" y="11" width="73" height="85" transform="rotate(-13 74 50)"/>
+     <use href="#cloth-pants" x="91" y="19" width="54" height="76" transform="rotate(15 118 54)"/>
+     <use href="#hamper-front" y="30" width="168" height="102"/>
+     <path d="m71 94 5 5-5 5m19-10 5 5-5 5m-13-5h15" stroke="#88592e" stroke-width="2.4"/>
+     <use href="#spark" x="16" y="19" width="15" height="20"/>
+     <use href="#spark" x="132" y="8" width="10" height="14"/>
+    </svg>
+    <span class="method-copy"><strong>随机装篮</strong><span>随机抽取<br>三件不同衣物</span></span>
+    <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg>
+   </button>
+   <button class="method" id="chooseMethod" type="button">
+    <svg viewBox="0 0 168 142" aria-hidden="true"><use href="#little-cabinet" x="5" y="3" width="158" height="136"/></svg>
+    <span class="method-copy"><strong>自己选择</strong><span>自由挑选<br>一到三件衣物</span></span>
+    <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg>
+   </button>
+  </div>
+  <div id="wardrobe" hidden>
+   <div class="shelf"></div>
+   <div class="shelf"></div>
+  </div>
+  <div id="loadArea" hidden>
+   <div class="load-surface">
+    <svg class="empty-line" viewBox="0 0 375 76" aria-hidden="true">
+     <path d="M-5 4Q174 72 380 5" stroke="#654e32" stroke-width="2.5"/>
+     <use href="#clip" width="30" height="12" transform="translate(66 15) rotate(109)"/>
+     <use href="#clip" width="30" height="12" transform="translate(99 22) rotate(95)"/>
+     <use href="#clip" width="29" height="11" transform="translate(291 16) rotate(76)"/>
+     <use href="#spark" x="250" y="48" width="16" height="22"/>
+     <use href="#spark" x="270" y="40" width="9" height="12"/>
+    </svg>
+    <svg class="wood" viewBox="0 0 375 120" preserveAspectRatio="none" aria-hidden="true">
+     <path d="M0 2h375v118H0Z" fill="#f2ce99" stroke="none"/>
+     <path d="M149 3h90L39 115H0V92Zm120 0h40L102 120H72Z" fill="#ffe0a4" stroke="none"/>
+     <path d="M0 2h375M0 50q203-4 375-1M0 96q185-3 375 1M61 2 29 49m274 0 39 47M5 64q20-3 34 0m304-42 29-1M13 104h23m237-4 29 2" stroke="#ce9a60" stroke-width="1.5"/>
+    </svg>
+    <svg class="table-plant" viewBox="0 0 79 130" aria-hidden="true"><use href="#potted-plant"/></svg>
+    <svg class="table-clips" viewBox="0 0 56 54" aria-hidden="true">
+     <use href="#clip" x="1" y="10" width="43" height="16" transform="rotate(-26 18 18)"/>
+     <use href="#clip" x="14" y="30" width="40" height="16" transform="rotate(9 33 39)"/>
+    </svg>
+    <div id="hamper">
+     <svg class="hamper-layer" aria-hidden="true" viewBox="0 0 300 182"><use href="#hamper-back"/></svg>
+     <div id="loadItems"></div>
+     <svg class="hamper-layer" aria-hidden="true" viewBox="0 0 300 182"><use href="#hamper-front"/></svg>
+     <span id="loadCount" aria-live="polite"></span>
+    </div>
+   </div>
+   <div id="basketNames"></div>
+   <div id="basketFeedback" role="status"></div>
+   <div id="packedItems" hidden></div>
+  </div>
+  <div class="load-actions" hidden>
+   <button id="beginBasket" type="button">开始练习<svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></button>
+   <button id="reroll" type="button"><svg viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path d="M4 10a8 8 0 0 1 14-4l2 3m-5-1 5 1 1-5M20 14a8 8 0 0 1-14 4l-2-3m5 1-5-1-1 5"/></svg>换一篮</button>
+  </div>
+ </div>
+</section>
 <script>
-const $=id=>document.getElementById(id);
-const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
-// 模式选择：原生单选组负责 Tab 和方向键交互。
-const modes=[
- {id:'guided',title:'跟练',tips:'有步骤提示',icon:'list'},
- {id:'solo',title:'独立训练',tips:'只看口诀',icon:'solo'}
-];
-let selected='guided';
-try{const stored=sessionStorage.getItem('foldMenuMode');if(modes.some(m=>m.id===stored))selected=stored}catch{}
-function updateMode(id){
- selected=id;
- const mode=modes.find(m=>m.id===id);
- document.querySelectorAll('.row').forEach(row=>row.classList.toggle('selected',row.querySelector('input').checked));
- $('status').textContent='已选「'+mode.title+'」';
- try{sessionStorage.setItem('foldMenuMode',id)}catch{}
-}
-for(const mode of modes){
- const row=document.createElement('label');row.className='row';
- row.innerHTML='<input class="sr" type="radio" name="practice" value="'+mode.id+'"><span class="icon">'+icon(mode.icon)+'</span><span><span class="name">'+mode.title+'</span><span class="meta">'+mode.tips+'</span></span><span class="check">'+icon('tick')+'</span>';
- const radio=row.querySelector('input');radio.checked=mode.id===selected;radio.onchange=()=>updateMode(mode.id);$('modes').append(row);
-}
-updateMode(selected);
-// 衣篮预览与游戏共用同一份衣物清单。
-function renderBasket(list,previewItems){
- $('items').replaceChildren();
- for(const garment of previewItems){
-  const item=document.createElement('span');item.className='garment';
-  item.innerHTML=icon(garment.icon);item.append(document.createTextNode(garment.name));$('items').append(item);
- }
- if(!list.length){const empty=document.createElement('span');empty.className='empty';empty.textContent='衣篮空着';$('items').append(empty)}
- $('summary').textContent=list.length?'可练衣物有'+list.map(g=>g.name).join('、')+'。':'衣篮空着';
- $('nextLead').hidden=!list.length;
- $('nextVerb').textContent=list.length?'挑一件衣服':'去装一件衣服';
-}
-// 首页入口接入同一个游戏实例，返回首页时保留练习方式。
-const canvas=$('table');
-const systemMotion=matchMedia('(prefers-reduced-motion: reduce)');
-const game=startGame(canvas,{
- width:innerWidth,height:innerHeight,ratio:devicePixelRatio,
- read:key=>localStorage.getItem(key),save:(key,value=true)=>localStorage.setItem(key,typeof value==='boolean'?(value?'1':'0'):value),
- reduceMotion:()=>systemMotion.matches,
- homeVisibility(visible,lastPractice,navigation){
-   canvas.hidden=visible;
-   document.body.classList.toggle('playing',!visible);
-   const desk=$('home');
-   if(visible && navigation){
-     desk.style.setProperty('--page-offset',navigation.offset+'px');
-     desk.style.setProperty('--page-opacity',navigation.opacity);
-     desk.dataset.pageReturn='';
-     desk.inert=true;
-   } else if(desk.hasAttribute('data-page-return')){
-     delete desk.dataset.pageReturn;
-     desk.inert=false;
-   }
-   if(visible){
-     $('recentPractice').hidden=!lastPractice;
-     $('recentGarment').textContent=lastPractice?.name??'';
-   }
- }
-});
-renderBasket(game.basketItems,game.deskBasketItems);
-$('next').onclick=()=>game.enterBasket(selected);
-$('cardsButton').onclick=()=>game.openCards();
-$('tabletopButton').onclick=()=>game.openTabletop();
-$('recentPractice').onclick=()=>game.replayLastPractice(selected);
-canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);game.down(e.clientX,e.clientY,e.pointerId)};
-canvas.onpointermove=e=>game.move(e.clientX,e.clientY,e.pointerId);
-canvas.onpointerup=e=>game.up(e.clientX,e.clientY,e.pointerId);
-canvas.onpointercancel=game.cancel;
-onresize=()=>game.resize(innerWidth,innerHeight,devicePixelRatio);
-const footer=document.querySelector('footer');
-function fitDock(){document.documentElement.style.setProperty('--dock-height',Math.ceil(footer.getBoundingClientRect().height)+'px')}
-new ResizeObserver(fitDock).observe(footer);fitDock();
+// All artwork and hit regions share the same 360 × 640 design coordinates.
+function startGame(canvas, options) {
+  const c = canvas.getContext('2d')
+  const motionKey = 'foldByFoldReduceMotion'
+  const lastPracticeKey = 'foldByFoldLastPractice'
+  let motionSetting = false
+  try {
+    const stored=options.read(motionKey)
+    motionSetting=stored===true || stored==='1'
+  } catch (e) {}
+  const reduceMotion = ()=>motionSetting || (options.reduceMotion ? options.reduceMotion() : false)
+  function setReduceMotion(enabled){
+    motionSetting=enabled
+    try{options.save(motionKey,enabled)}catch(e){}
+  }
+  const ink = '#22342a', paper = '#f3eee3', green = '#3e5c46', peach = '#df987e'
+  let screen = options.homeVisibility ? 'menu' : 'cover', solo = false, folds = [], hint = false, drag = null
+  let notice = '', buttons = [], press = null, originX, originY, scale, width, height, ratio
+  let foldCorrection = null
+  let foldMotion = null
+  const practiceZoom = 1.12
+  const foldRetries = new Map()
+  let practiceReview = ''
+  let arrangement = [], selectedPiece = null, drawerDrag = null, drawerNotice = ''
+  const clothes = [
+    {id:'shirt',name:'短袖 T 恤',key:'foldByFoldFinished',icon:'tee',prep:'把 T 恤背面朝上铺平，理顺下摆。'},
+    {id:'pants',name:'长裤',key:'foldByFoldPantsFinished',icon:'pants',prep:'把裤子铺平，理顺两条裤腿。'},
+    {id:'sweater',name:'长袖衫',key:'foldByFoldSweaterFinished',icon:'sweater',prep:'把长袖衫铺平，理顺两只袖子。'},
+    {id:'towel',name:'毛巾',key:'foldByFoldTowelFinished',icon:'towel',prep:'把毛巾摊开，抹平四个角。'},
+    {id:'socks',name:'短袜',key:'foldByFoldSocksFinished',icon:'socks',prep:'把一双袜子摊平，袜尖朝同一方向。'}
+  ]
+  const deskBasketItems = clothes.filter(item=>['shirt','pants','socks'].includes(item.id))
+  let lastPractice
+  try {
+    const stored=options.read(lastPracticeKey)
+    lastPractice=clothes.find(item=>item.id===stored)
+  } catch(e){}
+  const basketCapacity = 3
+  let todayBasket = []
+  let chosenClothes = new Set()
+  const finished = new Set()
+  function readFinished(){
+    try {
+      for(const item of clothes) if(options.read(item.key)) finished.add(item.id)
+    } catch (e) {}
+  }
+  readFinished()
+  function showCards(){
+    readFinished()
+    navigatePage('cards')
+  }
+  function resize(w, h, dpr) {
+    width = w; height = h; ratio = Math.min(dpr || 1, 3)
+    const top = options.top || 0, available = h - top - (options.bottom || 0)
+    scale = Math.min(w / 360, available / 640)
+    originX = (w - 360 * scale) / 2
+    originY = top + (available - 640 * scale) / 2
+    canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio)
+    drag = press = drawerDrag = null
+    draw()
+  }
+  function path(points, fill, stroke = ink, close = true) {
+    c.beginPath()
+    points.forEach(([x,y], i) => i ? c.lineTo(x,y) : c.moveTo(x,y))
+    if (close) c.closePath()
+    if (fill) { c.fillStyle = fill; c.fill() }
+    if (stroke) { c.strokeStyle = stroke; c.stroke() }
+  }
+  function line(points, color = ink) { path(points, null, color, false) }
+  function box(x,y,w,h,r,fill,stroke) {
+    c.beginPath(); c.moveTo(x+r,y)
+    c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r)
+    c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath()
+    if (fill) { c.fillStyle=fill; c.fill() }
+    if (stroke) { c.strokeStyle=stroke; c.stroke() }
+  }
+  function label(value,x,y,size=16,color=ink,align='left',bold=false) {
+    c.fillStyle=color; c.textAlign=align; c.textBaseline='middle'
+    c.font=(bold?'bold ':'')+size+'px "PingFang SC","Microsoft YaHei",sans-serif'
+    c.fillText(value,x,y)
+  }
+  function button(text,y,action,secondary=false,x=26,w=308) {
+    box(x,y,w,48,12,secondary || !action?'#e9e6d9':green)
+    label(text,x+w/2,y+24,17,action?(secondary?ink:'#fffaf0'):'#5c695e','center',true)
+    if(action)buttons.push({x,y,w,h:48,action})
+  }
+  function heading(title,sub) {
+    label('FOLD BY FOLD',26,28,12,green,'left',true)
+    line([[26,46],[334,46]],'#b8c0af')
+    label(title,26,90,32,ink,'left',true); label(sub,27,128,15)
+  }
+  function board() {
+    box(24,164,312,324,20,'#fbf7ee','#ddd4c2')
+  }
+  function stack() {
+    const colors=['#95a88a','#e5bd78',peach]
+    colors.forEach((col,i)=>{
+      const x=90+i*4,y=350-i*27
+      box(x,y,176,33,12,col,ink)
+      line([[x+16,y+23],[x+143,y+23],[x+151,y+20]],'#59634e')
+    })
+    path([[98,302],[128,270],[222,270],[269,300],[254,308],[108,308]],peach)
+    line([[146,270],[153,278],[177,280],[189,270]])
+    box(222,306,23,11,2,'#fff4d7',ink)
+  }
+  const coverButton = {x:24,y:554,w:312,h:54}
+  const coverDuration = 400
+  const requestFrame = typeof requestAnimationFrame==='function'
+    ? requestAnimationFrame : callback=>setTimeout(callback,16)
+  let pageMotion = null
+  function navigatePage(destination,back=false){
+    screen=destination
+    startPageMotion('page',back?-12:12,back?180:200)
+  }
+  function returnToDesk(){navigatePage('menu',true)}
+  function startPageMotion(kind,offset,duration){
+    if(reduceMotion()){
+      pageMotion=null
+      return
+    }
+    const transition={destination:screen,kind,offset,duration,started:Date.now()}
+    pageMotion=transition
+    function advance(){
+      if(pageMotion!==transition)return
+      draw()
+      if(pageMotion===transition)requestFrame(advance)
+    }
+    requestFrame(advance)
+  }
+  function pageMotionFrame(){
+    if(!pageMotion)return null
+    const {destination,kind,offset,duration,started}=pageMotion
+    const progress=(Date.now()-started)/duration
+    if(screen!==destination || progress>=1 || reduceMotion()){
+      pageMotion=null
+      return null
+    }
+    const remaining=(1-Math.max(0,progress))**3
+    return {kind,offset:offset*remaining,opacity:1-.28*remaining}
+  }
+  let coverStartedAt = null
+  let coverProgress = 0
+  function drawCover(){
+    c.save()
+    c.globalAlpha = 1-Math.max(0,(coverProgress-.72)/.28)
+    c.save()
+    c.setTransform(ratio,0,0,ratio,0,0)
+    c.fillStyle=paper
+    c.fillRect(0,0,width,height)
+    c.restore()
+    label('叠叠有方',180,135,36,ink,'center',true)
+    label('FOLD BY FOLD',180,173,12,green,'center')
+    c.save()
+    c.translate(28,215)
+    line([[32,194],[272,194]],'#c9bfa9')
+    path([[104,55],[127,49],[139,58],[156,58],[169,49],[196,55],[207,170],[104,172]],
+      '#a8bfa7',green)
+    line([[128,50],[135,62],[148,66],[161,62],[168,50]],green)
+    const unfolded = Math.min(1,coverProgress/.75)
+    const angle = Math.PI*(1+Math.cos(Math.PI*unfolded))/2
+    c.save()
+    c.translate(104,0)
+    c.scale(Math.cos(angle),1)
+    const side = angle>Math.PI/2 ? '#c5d2bc' : '#a8bfa7'
+    path([[0,55],[-29,58],[-70,91],[-48,118],[-28,105],[-28,172],[0,172]],side,green)
+    line([[-66,94],[-46,115]],green)
+    c.restore()
+    c.setLineDash([4,5])
+    line([[104,64],[104,168]],green)
+    c.restore()
+    const pressed=!!press || coverStartedAt!==null
+    const y=coverButton.y+(pressed?1:0)
+    box(coverButton.x,y,coverButton.w,coverButton.h,16,pressed?'#314a38':green)
+    label('打开叠衣桌',180,y+27,17,'#fff','center',true)
+    line([[297,y+27],[311,y+27],[306,y+22]],'#fff')
+    line([[311,y+27],[306,y+32]],'#fff')
+    c.restore()
+  }
+  function openDesk(){
+    if(coverStartedAt!==null)return
+    if(reduceMotion()){
+      screen='menu'
+      return
+    }
+    coverStartedAt=Date.now()
+    function advance(){
+      coverProgress=Math.min(1,(Date.now()-coverStartedAt)/coverDuration)
+      if(coverProgress===1 || reduceMotion())screen='menu'
+      draw()
+      if(screen==='cover')requestFrame(advance)
+    }
+    requestFrame(advance)
+  }
+  const wings = {
+    left:[[144,234],[112,242],[72,280],[97,308],[118,293],[117,391],[144,391]],
+    right:[[216,234],[248,242],[288,280],[263,308],[242,293],[243,391],[216,391]]
+  }
+  const shirtGuide = [
+    {id:'left',card:'左侧衣身往中间折',hint:'把 T 恤背面朝上铺平，领口朝上。'},
+    {id:'right',card:'右侧也往中间折',hint:'把右侧袖子随衣身一起折进去。'},
+    {id:'bottom',card:'下摆向上折',hint:'把下摆折向领口，叠成小长方形。'}
+  ]
+  const shirtFoldOrder=shirtGuide.map(step=>step.id)
+  const sweaterSleeveCrease = [[116,249],[88,277]]
+  const leftSleeveCrease = sweaterSleeveCrease.map(([x,y])=>[292-x,y])
+  const rightSleeveCrease = leftSleeveCrease.map(([x,y])=>[360-x,y])
+  const diagonal = Math.SQRT1_2
+  const sweaterFolds = [
+    {id:'left',grab:[102,266],axis:[1,0],distance:82,area:[44,232,102,150],
+      hint:'把左侧衣身和袖子一起向内折。',card:'左侧衣身向内折',crease:[[146,235],[146,398]]},
+    {id:'leftCuff',grab:[235,265],axis:[-diagonal,diagonal],distance:56,area:[197,244,53,45],
+      hint:'捏住左袖口，斜向内下方折，贴平衣身。',card:'左袖斜向下折，贴平衣身',crease:leftSleeveCrease},
+    {id:'right',grab:[258,266],axis:[-1,0],distance:82,area:[214,232,102,150],
+      hint:'把右侧衣身和袖子一起向内折。',card:'右侧衣身向内折',crease:[[214,235],[214,398]]},
+    {id:'rightCuff',grab:[125,265],axis:[diagonal,diagonal],distance:56,area:[110,244,53,45],
+      hint:'捏住右袖口，斜向内下方折，贴平衣身。',card:'右袖斜向下折，贴平衣身',crease:rightSleeveCrease},
+    {id:'bottom',grab:[180,373],axis:[0,-1],distance:115,area:[145,324,70,78],
+      hint:'两只袖口收好后，把下摆向领口折。',card:'下摆折向领口',crease:[[138,315],[222,315]]}
+  ]
+  const towelFolds = [
+    {id:'bottom',grab:[180,366],axis:[0,-1],distance:92,area:[74,326,212,60],
+      hint:'把下方长边向上折，与另一条长边对齐。',card:'对齐两条长边',crease:[[67,317],[293,317]]},
+    {id:'left',grab:[103,283],axis:[1,0],distance:84,area:[70,248,75,74],
+      hint:'沿左侧虚线，把左端向中间折一段。',tabletopHint:'把左边三分之一向中间折。',
+      card:'左端向中间折一段',crease:[[145,248],[145,322]]},
+    {id:'right',grab:[257,283],axis:[-1,0],distance:84,area:[215,248,75,74],
+      hint:'沿右侧虚线，把右端盖到中间。',tabletopHint:'把右边三分之一折过来，盖住左端。',
+      card:'右端盖到中间',crease:[[215,248],[215,322]]}
+  ]
+  const sockOrigin=216, alignedSockX=sockOrigin-1.5
+  const sockFoldEdge=[[-27,326],[19,305]]
+  const toeFoldLength=Math.hypot(21,46)
+  const toeAxis=[21/toeFoldLength,46/toeFoldLength]
+  const sockFolds = [
+    {id:'align',grab:[116,282],axis:[1,0],distance:97,area:[86,244,79,125],
+      hint:'把左袜叠到右袜上，对齐袜口和袜尖。',card:'两只袜子对齐叠放',crease:[[212,245],[212,356]]},
+    {id:'toes',grab:[237,334],axis:toeAxis.map(n=>-n),distance:80,area:[184,313,72,40],
+      hint:'捏住两只袜尖，往袜口下方折。',card:'两只袜尖一起折向袜口',
+      crease:sockFoldEdge.map(([x,y])=>[alignedSockX+x,y-1.5])}
+  ]
+  const guidedFolds = {sweater:sweaterFolds,towel:towelFolds,socks:sockFolds}
+  const tabletopGuides = {
+    shirt:shirtGuide,
+    pants:[
+      {id:'left',card:'两条裤腿对齐',hint:'左裤腿盖到右裤腿上，两个裤脚对齐。'},
+      {id:'cuffs',card:'裤脚折向裤腰',hint:'把两只裤脚一起向上折，对齐裤腰。'}
+    ],
+    ...guidedFolds
+  }
+  let tabletopItem, tabletopStep, tabletopReturn
+  function progress(part,steps,gesture) {
+    return gesture?.part===part?gesture.p:Number(steps.includes(part))
+  }
+  function foldPoint([x,y],[creaseX,creaseY],[nx,ny],progress){
+    const distance=(x-creaseX)*nx+(y-creaseY)*ny
+    const angle=Math.PI*progress
+    const travel=distance*(Math.cos(angle)-1)
+    return [x+travel*nx,y+travel*ny-Math.abs(distance)*Math.sin(angle)*.13]
+  }
+  function shirt(steps=folds, gesture=drag, warm=solo || basket, showGuide=!solo || hint) {
+    const front=warm?'#e7b579':'#9bb69e', reverse=warm?'#f1ca93':'#bdd0b3'
+    const bottom=progress('bottom',steps,gesture)
+    c.save()
+    if(bottom) { c.beginPath(); c.rect(30,170,300,146); c.clip() }
+    path([[144,234],[162,228],[171,235],[189,235],[198,228],[216,234],[216,391],[144,391]],front)
+    line([[162,228],[167,241],[180,245],[193,241],[198,228]],green)
+    for(const part of ['left','right']) {
+      const hinge=part==='left'?144:216, p=progress(part,steps,gesture)
+      const transform=point=>foldPoint(point,[hinge,234],[1,0],p)
+      path(wings[part].map(transform),p>.5?reverse:front)
+      line((part==='left'?[[78,276],[102,303]]:[[282,276],[258,303]]).map(transform),green)
+    }
+    c.restore()
+    if(bottom) {
+      const turn=point=>foldPoint(point,[180,316],[0,1],bottom)
+      path([[144,316],[216,316],[216,391],[144,391]].map(turn),bottom>.5?reverse:front)
+      line([[150,385],[210,385]].map(turn),green)
+    }
+    if(steps.length<shirtGuide.length && showGuide && !gesture) {
+      const correction=screen==='play'?foldCorrection:null
+      const part=correction?correction.part:nextPart(steps)
+      const x=part==='left'?99:part==='right'?261:181, y=part==='bottom'?369:278
+      const hinge=part==='left'?144:216
+      drawFoldCue({grab:[x,y],axis:part==='bottom'?[0,-1]:[part==='left'?1:-1,0],
+        crease:part==='bottom'?[[135,316],[225,316]]:[[hinge,241],[hinge,397]]})
+    }
+  }
+  // 每个衣片上的轮廓、口袋和针脚共用同一组投影坐标。四个数表示二次曲线的控制点和终点。
+  const flat=(x,y)=>[x,y]
+  function fabricPath(project,points,fill,stroke,weight=1.95){
+    c.beginPath()
+    c.moveTo(...project(...points[0]))
+    for(let i=1;i<points.length;i++){
+      const [x,y,u,v]=points[i]
+      if(u===undefined)c.lineTo(...project(x,y))
+      else c.quadraticCurveTo(...project(x,y),...project(u,v))
+    }
+    if(fill){c.fillStyle=fill;c.fill()}
+    if(stroke){c.strokeStyle=stroke;c.lineWidth=weight;c.stroke()}
+  }
+  // 折轴处固定，布料中段略微弯曲，远端随折叠抬起并回落。
+  function fabricTurn(pivot,axis,span,part,steps,gesture){
+    const amount=progress(part,steps,gesture)
+    if(!amount)return flat
+    const [nx,ny]=axis
+    const lift=Math.sin(Math.PI*amount)
+    const across=Math.cos(Math.PI*amount)-1
+    const settle=gesture?.part===part?gesture.rebound || 0:0
+    return (x,y)=>{
+      const d=(x-pivot[0])*nx+(y-pivot[1])*ny
+      const u=Math.min(1,Math.abs(d)/span)
+      const travel=d*(across+.32*lift*(1-u))
+      return [x+travel*nx,y+travel*ny+u*(settle-10*lift)]
+    }
+  }
+  function drawSunnyShirt(steps,gesture,showGuide){
+    const edge='#583923', thread='#a95526', cotton='#ffa75b', lining='#ffc27d'
+    const hem=progress('bottom',steps,gesture)
+    const still=flat
+    function seam(project,points,fill=null,stroke=edge,weight=1.95){
+      fabricPath(project,points,fill,stroke,weight)
+    }
+    function stitches(project,points){
+      c.setLineDash([2.4,2.7])
+      seam(project,points,null,'#a45529',.92)
+      c.setLineDash([])
+    }
+    // 连续的衣身不画竖向分割线，只有真正翻起后才露出折边。
+    c.save()
+    if(hem>0){c.beginPath();c.rect(50,190,260,123);c.clip()}
+    const neck=[[144,234],[162,228],[179,240,198,228],[216,234]]
+    seam(still,[...neck,[216,393],[180,396,144,393]],cotton,null)
+    seam(still,neck)
+    seam(still,[[162,228],[180,238,198,228],[193,247,180,247],[166,247,162,228]],'#ffcf8c',edge,1.6)
+    seam(still,[[167,231],[180,251,193,231]],'#e77738',thread,1.3)
+    stitches(still,[[160,231],[166,251,180,250],[194,250,200,231]])
+    seam(still,[[144,393],[180,396,216,393]])
+    seam(still,[[144,386],[180,389,216,386]],null,thread,1.1)
+    stitches(still,[[144,389],[180,392,216,389]])
+    // 与衣篮同款的小太阳印花
+    c.save()
+    c.translate(180,302)
+    c.strokeStyle='#754122';c.lineWidth=2.15
+    for(let i=0;i<12;i++){
+      c.rotate(Math.PI/6)
+      c.beginPath();c.moveTo(0,-22);c.lineTo(0,i%2?-26:-29);c.stroke()
+    }
+    c.beginPath();c.arc(0,0,17.4,0,Math.PI*2);c.fillStyle='#ffe476';c.fill();c.stroke()
+    seam(still,[[-5,-3],[-5,-.6]],null,edge,2.3)
+    seam(still,[[5,-3],[5,-.6]],null,edge,2.3)
+    seam(still,[[-4,4],[0,9,4,4]],null,edge,1.8)
+    for(const x of [-10,10]){
+      c.beginPath();c.ellipse(x,2,2.8,1.7,0,0,Math.PI*2);c.fillStyle='#ffa458';c.fill()
+    }
+    c.restore()
+    function sleeve(part){
+      const p=progress(part,steps,gesture)
+      const lift=Math.sin(Math.PI*p), turn=Math.cos(Math.PI*p)
+      const spring=gesture?.part===part?gesture.rebound || 0:0
+      const project=(x,y)=>{
+        const u=(144-x)/72
+        const bow=lift*(1-u)*u*13
+        return [144-(144-x)*turn+bow,u*(-12*lift+spring)+y]
+      }
+      c.save()
+      if(part==='right'){c.translate(360,0);c.scale(-1,1)}
+      const sleeveEdge=[[144,234],[113,242],[109,243,105,247],[73,278],
+        [71,280,73,282],[95,307],[97,309,99,307],[118,293],
+        [119,343,116,388],[116,391,119,391],[131,393,144,393]]
+      const panel=p>.5?lining:cotton
+      seam(project,sleeveEdge,panel,null)
+      seam(project,[[73,280],[79,273],[104,303],[97,308]],'#ffca85',null)
+      seam(project,[[79,273],[104,303]],null,thread,1.5)
+      stitches(project,[[76,277],[100,305]])
+      seam(project,[[113,243],[121,266,118,293]],null,'#b65e2a',1.3)
+      stitches(project,[[116,243],[124,267,121,290]])
+      seam(project,[[119,294],[129,301,131,310],[123,303,119,303]],'#e78945',null)
+      seam(project,[[117,384],[128,385,144,386]],null,thread,1.1)
+      stitches(project,[[117,387],[128,388,144,389]])
+      seam(project,[[124,245],[138,241]],null,'#ffd68f',2.9)
+      seam(project,[[121,371],[123,362,127,358]],null,'#e68744',1.6)
+      seam(project,sleeveEdge)
+      if(p>0){
+        seam(still,[[144,234],[144,393]],null,edge,Math.min(1.9,p*9))
+        seam(project,[[141,240],[141,382]],null,'#ffdc9c',1.5)
+      }
+      c.restore()
+    }
+    // 最近折的一侧始终压在上面，左右均可先折。
+    const upper=gesture?.part==='bottom' || !gesture ? steps.filter(s=>s!=='bottom').at(-1) : gesture.part
+    sleeve(upper==='left'?'right':'left')
+    sleeve(upper==='left'?'left':'right')
+    c.restore()
+    if(hem>0){
+      const lift=Math.sin(Math.PI*hem), turn=Math.cos(Math.PI*hem)
+      const project=(x,y)=>{
+        const u=(y-313)/81
+        const bow=(1-((x-180)/36)**2)*lift
+        return [x+(x-180)*u*lift*.06,313+(y-313)*turn+u*((gesture?.rebound || 0)-9*lift-6*bow)]
+      }
+      const flap=[[144,313],[144,390],[144,393,147,393],[180,396,213,393],[216,393,216,390],[216,313]]
+      seam(project,flap,hem>.5?cotton:lining)
+      seam(project,[[145,386],[180,389,215,386]],null,thread,1.25)
+      stitches(project,[[145,389],[180,392,215,389]])
+      if(hem<.5){
+        seam(project,[[171,313],[171,394]],null,thread,1.4)
+        seam(project,[[189,313],[189,394]],null,thread,1.4)
+      }else{
+        seam(project,[[149,317],[180,320,211,317]],null,'#ffcb7e',2.5)
+        seam(project,[[196,385],[196,375],[207,375],[207,385],[196,385]],'#fff2bd',edge,1.2)
+        seam(project,[[199,381],[204,381]],null,thread,1.6)
+      }
+      seam(still,[[144,313],[180,315,216,313]],null,edge,1.85)
+    }
+    if(showGuide && !gesture && steps.length<shirtGuide.length){
+      const part=foldCorrection?.part || nextPart(steps)
+      const left=part==='left', hinge=left?144:216
+      drawFoldCue(part==='bottom'
+        ? {grab:[180,369],axis:[0,-1],crease:[[137,313],[223,313]]}
+        : {grab:[left?99:261,278],axis:[left?1:-1,0],crease:[[hinge,236],[hinge,393]]})
+    }
+  }
+  function sweater(steps,gesture,showGuide){
+    const edge='#50364f', lilac='#c49ed0', reverse='#dcbadb', rib='#a47ab5'
+    const cream='#fff0cf', thread='#835487'
+    const bottom=progress('bottom',steps,gesture)
+    const [shoulder,underarm]=sweaterSleeveCrease
+    function knit(map,points,color=thread,w=1.4){
+      fabricPath(map,points,null,color,w)
+    }
+    function ribbing(map,left,right){
+      fabricPath(map,[[left,386],[right,386],[right,400],[left,400]],rib)
+      knit(map,[[left,386],[right,386]],thread,1.55)
+      for(let x=left+3;x<right-1;x+=5.6)knit(map,[[x,389],[x,397]],'#efd3e6',1.45)
+      knit(map,[[left,400],[right,400]],edge,2)
+    }
+    // 从折线起算花纹间距，摊开时三片衣身的纹样连成一条。
+    function pattern(map,from,dir,count){
+      for(let i=0;i<count;i++){
+        const x=from+dir*i*17
+        for(const y of [289,307]){
+          knit(map,[[x,y],[x+dir*8.5,y-6],[x+dir*17,y]],cream,3.4)
+        }
+        const mid=x+dir*8.5
+        fabricPath(map,[[mid,290],[mid+4,295],[mid,300],[mid-4,295]],cream)
+      }
+    }
+    function sidePanel(side){
+      const folded=progress(side,steps,gesture)
+      const cuff=progress(side+'Cuff',steps,gesture)
+      const body=fabricTurn([146,235],[1,0],94,side,steps,gesture)
+      // 先沿肩头到腋下的斜线计算袖片，再应用衣身翻折，保证两端始终共用一条折轴。
+      const turn=fabricTurn(shoulder,[diagonal,diagonal],44,side+'Cuff',steps,gesture)
+      const sleeve=(x,y)=>body(...turn(x,y))
+      const outside=[shoulder,[124,240,146,235]]
+      const inner=[[123,400],[121,348,123,272],[100,279,underarm[0],underarm[1]]]
+      const arm=[shoulder,[89,250,52,254],[51,265,52,277],[71,278,88,277]]
+      c.save()
+      if(side==='right'){c.translate(360,0);c.scale(-1,1)}
+      fabricPath(body,[...outside,[146,400],...inner],folded>.5?reverse:lilac)
+      if(folded<=.5)pattern(body,146,-1,1)
+      ribbing(body,123,146)
+      knit(body,outside,edge,2)
+      knit(body,inner,edge,2)
+      knit(body,[[122,274],[126,259,120,247]],thread)
+      knit(body,[[126,278],[132,284]],thread,1.1)
+      knit(body,[[127,373],[129,367,132,365]],'#a278ad',1.6)
+      if(folded>0){
+        knit(body,[[146,235],[146,400]],edge,Math.min(2,folded*10))
+        knit(body,[[143,245],[143,382]],'#f0d2ed',1.4)
+      }
+      const isReverse=(folded>.5)!==(cuff>.5)
+      fabricPath(sleeve,arm,isReverse?reverse:lilac)
+      fabricPath(sleeve,[[52,254],[63,253],[63,277],[52,277]],rib)
+      for(let y=257;y<=274;y+=4)knit(sleeve,[[54,y],[61,y]],'#f0d4eb',1.18)
+      knit(sleeve,[[63,253],[63,277]],edge,1.3)
+      knit(sleeve,[[67,253],[67,277]],cream,2.3)
+      knit(sleeve,[[71,253],[71,277]],thread,1.2)
+      knit(sleeve,[[76,255],[91,254]],'#efd3e6',1.8)
+      knit(sleeve,arm,edge,2)
+      if(cuff>0)knit(body,[shoulder,underarm],edge,Math.min(1.9,cuff*10))
+      c.restore()
+    }
+    c.save()
+    if(bottom){c.beginPath();c.rect(30,180,300,135);c.clip()}
+    const neck=[[146,235],[162,229],[180,238,198,229],[214,235]]
+    fabricPath(flat,[...neck,[214,400],[146,400]],lilac)
+    knit(flat,neck,edge,2)
+    fabricPath(flat,[[162,229],[180,238,198,229],[195,249,180,249],[165,249,162,229]],rib,edge,1.7)
+    knit(flat,[[166,231],[180,255,194,231]],'#e9c8e5',1.8)
+    knit(flat,[[153,239],[159,237]],'#f3ddef',2)
+    pattern(flat,146,1,4)
+    ribbing(flat,146,214)
+    const rightOnTop=steps.includes('right') || gesture?.part==='right'
+    sidePanel(rightOnTop?'left':'right')
+    sidePanel(rightOnTop?'right':'left')
+    c.restore()
+    if(bottom){
+      const turn=fabricTurn([180,315],[0,1],85,'bottom',steps,gesture)
+      const flap=[[146,315],[146,400],[214,400],[214,315]]
+      fabricPath(turn,flap,bottom>.5?lilac:reverse)
+      ribbing(turn,146,214)
+      if(bottom<.5){
+        for(const x of [169,191])knit(turn,[[x,315],[x,400]],edge,1.8)
+      }else{
+        knit(turn,[[150,320],[180,322,210,320]],'#e5c4e5',2)
+        fabricPath(turn,[[194,386],[194,376],[205,376],[205,386]],cream,edge,1.1)
+        knit(turn,[[197,382],[199,380],[202,382]],thread,1.25)
+      }
+      knit(turn,flap,edge,2)
+      knit(flat,[[146,315],[180,317,214,315]],edge,1.9)
+    }
+    if(!gesture && showGuide)drawFoldCue(sweaterFolds[steps.length])
+  }
+  function drawFoldCue(step){
+    if(!step)return
+    const [x,y]=step.grab
+    if(screen==='play' && foldCorrection && foldCorrection.highlight)drawGrabMark(x,y)
+    const onTable=screen==='play'
+    c.save();c.setLineDash([5,5])
+    if(onTable){c.lineWidth=4;line(step.crease,'#fff8e9');c.lineWidth=1.8}
+    line(step.crease,green);c.restore()
+    c.save()
+    c.translate(x,y)
+    c.rotate(Math.atan2(step.axis[1],step.axis[0]))
+    const arrow=[[20,-5],[27,0],[20,5]]
+    if(onTable){c.lineWidth=4.5;line([[0,0],[27,0]],'#fff8e9');line(arrow,'#fff8e9');c.lineWidth=1.8}
+    line([[0,0],[27,0]],green)
+    line(arrow,green)
+    if(onTable){
+      c.beginPath();c.arc(0,0,6.4,0,Math.PI*2);c.fillStyle='#eac48a';c.fill()
+      c.strokeStyle=ink;c.stroke()
+      c.beginPath();c.arc(0,0,1.9,0,Math.PI*2);c.fillStyle=ink;c.fill()
+    }
+    c.restore()
+  }
+  function towel(steps,gesture,showGuide){
+    const edge='#284e43', trim='#487966', mint='#91ceb1', cream='#fff2c8'
+    const half=progress('bottom',steps,gesture)
+    const left=progress('left',steps,gesture), right=progress('right',steps,gesture)
+    const stroke=(map,points,color=trim,width=1.25)=>fabricPath(map,points,null,color,width)
+    const shift=(map,dy)=>(x,y)=>{
+      const [u,v]=map(x,y)
+      return [u,v+dy]
+    }
+    // 沿着布边绘制织带与短针脚，翻到背面时织带也随之翻转。
+    function band(map,x1,x2,y,dir){
+      const at=dy=>y+dir*dy
+      const stripe=(a,b,color)=>fabricPath(map,[[x1,at(a)],[x2,at(a)],[x2,at(b)],[x1,at(b)]],color)
+      stripe(13,21,cream)
+      stripe(24,26,'#629e85')
+      stroke(map,[[x1,at(6)],[x2,at(6)]])
+      c.setLineDash([2,3])
+      stroke(map,[[x1+2,at(3)],[x2-2,at(3)]],'#588572',.9)
+      c.setLineDash([])
+      for(let x=x1+5;x<x2-3;x+=9){
+        fabricPath(map,[[x-2,at(17)],[x,at(15)],[x+2,at(17)],[x,at(19)]],'#bc9554')
+      }
+    }
+    function cloth(map,x1,x2,y1,y2,front,topBand,bottomBand,depth,fringe){
+      const outline=[[x1+5,y1],[x2-5,y1],[x2,y1,x2,y1+5],[x2,y2-5],
+        [x2,y2,x2-5,y2],[x1+5,y2],[x1,y2,x1,y2-5],[x1,y1+5],[x1,y1,x1+5,y1]]
+      // 每次折起都把下一层留在下面，侧边露出的布层显示厚度。
+      if(depth>0)fabricPath(shift(map,depth),outline,'#79b498',edge,1.45)
+      if(fringe){
+        for(const x of [x1,x2]){
+          if(!fringe.includes(x))continue
+          const sign=x===x1?-1:1
+          for(let y=y1+9;y<=y2-6;y+=9){
+            stroke(map,[[x,y],[x+4*sign,y+.7]],edge,2.8)
+            stroke(map,[[x,y],[x+3.5*sign,y+.7]],'#7bb69a',1.1)
+          }
+        }
+      }
+      c.save()
+      fabricPath(map,outline,front)
+      c.clip()
+      if(topBand)band(map,x1,x2,y1,1)
+      if(bottomBand)band(map,x1,x2,y2,-1)
+      for(const x of [x1+5,x2-5]){
+        stroke(map,[[x,y1+8],[x,y2-8]],'#619b81',1.1)
+      }
+      stroke(map,[[x1+10,y1+31],[x1+10,y1+43]],'#c9eed3',2.6)
+      stroke(map,[[x1+10,y1+48],[x1+10,y1+50]],'#c9eed3',2.6)
+      c.restore()
+      stroke(map,outline,edge,1.65)
+    }
+    if(!half){
+      cloth(flat,74,286,253,381,mint,true,true,2,[74,286])
+    }else if(half<1){
+      cloth(flat,74,286,253,317,mint,true,false,2,[74,286])
+      // 布边翻到侧面时收窄针脚，避免织带和流苏挤到折轴外面。
+      const lift=Math.sin(Math.PI*half)
+      const span=64*Math.cos(Math.PI*half)-9*lift+(gesture?.rebound || 0)
+      const turn=(x,y)=>[x,317-3*half+(y-317)/64*(span-3*lift*(1-((x-180)/106)**2))]
+      cloth(turn,74,286,317,381,half>.5?'#a5dbc1':mint,false,Math.abs(span)>14,1.7,Math.abs(span)>26?[74,286]:null)
+    }else{
+      const base=left>0?145:74, end=right>0?215:286
+      cloth(flat,base,end,253,317,mint,true,false,2,null)
+      cloth(shift(flat,-3),base,end,253,317,'#a5dbc1',true,false,0,[74,286])
+      // 两端先后包住中段，后折的一端盖在前一端上方。
+      function foldEnd(id,x1,x2,hinge,p,height){
+        if(!p)return
+        const turn=fabricTurn([hinge,253],[1,0],71,id,steps,gesture)
+        const map=(x,y)=>{
+          const [u,v]=turn(x,y)
+          return [u,v-3-p*height]
+        }
+        cloth(map,x1,x2,253,317,p>.5?mint:'#a5dbc1',true,false,3,p<.5?[74,286]:null)
+      }
+      foldEnd('left',74,145,145,left,5)
+      foldEnd('right',215,286,215,right,10)
+    }
+    if(showGuide && !gesture)drawFoldCue(towelFolds[steps.length])
+  }
+  function socks(steps,gesture,showGuide){
+    const align=progress('align',steps,gesture), toes=progress('toes',steps,gesture)
+    const edge='#553630', seam='#9f4c44', cream='#fff1cb'
+    // 袜跟和脚背共用折轴端点，翻起后袜尖停在条纹下方。
+    const [heelFold,instepFold]=sockFoldEdge
+    const fold=fabricTurn(instepFold,toeAxis,50,'toes',steps,gesture)
+    const ankle=[heelFold,[-34,319,-28,307],[-25,301,-25,297],
+      [-25,250],[-25,246,-21,246],[12,246],[16,246,16,250],
+      [16,296],[16,302,...instepFold]]
+    const foot=[instepFold,[23,311,27,316],[35.5,324,32,333],
+      [28,343,15,346],[2,350,-11,340],[-24,332,...heelFold]]
+    const toeSeam=[[4,346.5],[6,330,27,316]]
+    const toePatch=[[27,316],[35.5,324,32,333],[28,343,15,346],
+      [9,348,4,346.5],toeSeam[1]]
+    function stitch(map,points,color=seam,w=1.35){
+      fabricPath(map,points,null,color,w)
+    }
+    function drawSock(upper){
+      const body=upper?'#f8ac98':'#f18e89'
+      const contrast=upper?'#ec726c':'#cd5b62'
+      // 袜口叠齐后只露出一小条底色。弧线抬起并轻轻落下，撤回时反向播放。
+      const arc=upper?Math.sin(Math.PI*align):0
+      const bounce=upper && gesture?.part==='align'?gesture.rebound || 0:0
+      c.save()
+      c.translate(upper?116+(alignedSockX-116)*align:sockOrigin,upper?-1.5*align-10*arc+bounce:0)
+      c.translate(0,300);c.rotate(-.08*arc)
+      c.scale(1+bounce*.007,1-bounce*.01)
+      c.translate(0,-300)
+      fabricPath(flat,ankle,body)
+      fabricPath(flat,[[-25,257],[-25,250],[-25,246,-21,246],[12,246],
+        [16,246,16,250],[16,257]],contrast)
+      for(let x=-21;x<=13;x+=4)stitch(flat,[[x,249],[x,254]],'#ffbfac',1.1)
+      stitch(flat,[[-25,257],[16,257]])
+      for(const y of [263,271])stitch(flat,[[-24,y],[15,y]],cream,4)
+      stitch(flat,[[-20,281],[-20,297]],'#ffcfb5',2.1)
+      const heel=[heelFold,[-32,320,-27,309],[-16,305,-8.4,317.5]]
+      fabricPath(flat,heel,contrast)
+      stitch(flat,[[-25,306],[-14,306,-8.4,317.5]])
+      stitch(flat,ankle,edge,1.85)
+      c.save()
+      fabricPath(fold,foot,toes>.5?(upper?'#ffc2a8':'#efa098'):body)
+      c.clip()
+      const patchColor=toes>.5?(upper?'#ee9180':'#d97475'):contrast
+      fabricPath(fold,[heelFold,[-8.4,317.5],[-6,328,-13,341],[-22,336,...heelFold]],patchColor)
+      stitch(fold,[[-8.4,317.5],[-6,328,-13,341]])
+      if(!toes)stitch(flat,[heelFold,[-8.4,317.5]],contrast,1.1)
+      fabricPath(fold,toePatch,patchColor)
+      stitch(fold,toeSeam,seam,1.35)
+      c.setLineDash([1.8,2.2])
+      stitch(fold,[[7,347],[9,332,29,318]],cream,1.1)
+      c.setLineDash([])
+      stitch(fold,[[-9,338],[4,344]],'#ffcfb5',1.7)
+      c.restore()
+      stitch(fold,foot,edge,1.85)
+      if(toes>0)stitch(flat,[heelFold,instepFold],edge,Math.min(1.55,toes*10))
+      c.restore()
+    }
+    drawSock(false)
+    drawSock(true)
+    if(!gesture && showGuide)drawFoldCue(sockFolds[steps.length])
+  }
+  let independentMode=false
+  let garment = 'shirt', basket = false, packed = []
+  const takeDuration = 320
+  let takeProgress = 0
+  const stowDuration = 940
+  let stowProgress = 0
+  let stowingItem = null
+  const total = () => garment==='pants'?2:guidedFolds[garment]?guidedFolds[garment].length:shirtFoldOrder.length
+  function drawGarment(id,steps,gesture,warm,showGuide){
+    if(id==='sweater')sweater(steps,gesture,showGuide)
+    else if(id==='towel')towel(steps,gesture,showGuide)
+    else if(id==='socks')socks(steps,gesture,showGuide)
+    else if(id==='pants')pants(steps,gesture,showGuide)
+    else shirt(steps,gesture,warm,showGuide)
+  }
+  function openBasket() {
+    const back=screen==='basketChoose' || screen==='basketPreview'
+    packed=[]
+    todayBasket=[]
+    chosenClothes=new Set()
+    practiceReview=''
+    basket=true
+    navigatePage('basketSetup',back)
+  }
+  // 衣篮页和练习共用同一份衣物清单、选中记录与收纳进度。
+  const laundryRoom = document.getElementById('laundryRoom')
+  const view = laundryRoom.querySelector('.laundry-view')
+  const find = selector => view.querySelector(selector)
+  const hamper = find('#hamper')
+  const tray = find('#loadItems')
+  const shelves = view.querySelectorAll('.shelf')
+  const roomTitles = {basketSetup:'今日衣篮', basketChoose:'自己选择', basketPreview:'随机装篮', basket:'今日衣篮'}
+  let visibleRoom = ''
+  let rockTimer
+  let flying = null
 
-const welcome=$('welcome');
-const home=$('home');
-const motionSetting=$('motionSetting');
-function syncMotionSetting(){
- const enabled=game.reduceMotion();
- motionSetting.checked=enabled;
- motionSetting.disabled=systemMotion.matches;
- $('motionSystem').hidden=!systemMotion.matches;
- document.documentElement.classList.toggle('reduced-motion',enabled);
+  find('header').prepend(document.querySelector('#home .brand').cloneNode(true))
+  find('.basket-head').prepend(document.querySelector('#home .window').cloneNode(true))
+  function bindRoomAction(element,action){
+    element.onclick=()=>{
+      if(pageMotion || !visibleRoom)return
+      action()
+      draw()
+    }
+  }
+  bindRoomAction(find('#randomMethod'),previewRandomBasket)
+  bindRoomAction(find('#chooseMethod'),()=>navigatePage('basketChoose'))
+  bindRoomAction(find('#reroll'),previewRandomBasket)
+  bindRoomAction(find('#basketBack'),()=>{
+    if(screen==='basketChoose' || screen==='basketPreview')openBasket()
+    else returnToDesk()
+  })
+  bindRoomAction(find('#beginBasket'),()=>{
+    if(screen==='basketChoose')todayBasket=clothes.filter(item=>chosenClothes.has(item.id))
+    if(todayBasket.length)navigatePage('basket')
+  })
+  function clothingIcon(item){
+    return '<svg class="clothing-art" viewBox="0 0 100 100" aria-hidden="true"><use href="#cloth-'+item.id+'"/></svg>'
+  }
+  const cabinetButtons=clothes.map((item,index)=>{
+    const button=document.createElement('button')
+    button.type='button'
+    button.innerHTML=clothingIcon(item)+'<span>'+item.name+'</span><span class="check"><svg aria-hidden="true"><use href="#tick"/></svg></span>'
+    button.onclick=()=>chooseForBasket(item,button)
+    shelves[index<3?0:1].append(button)
+    return button
+  })
+  function stopBasketEffects(){
+    clearTimeout(rockTimer)
+    hamper.classList.remove('rock')
+    if(flying){
+      flying.getAnimations().forEach(animation=>animation.cancel())
+      flying.remove()
+      flying=null
+    }
+  }
+  function rockBasket(delay){
+    if(reduceMotion())return
+    clearTimeout(rockTimer)
+    hamper.classList.remove('rock')
+    rockTimer=setTimeout(()=>{
+      if(!reduceMotion() && visibleRoom)hamper.classList.add('rock')
+    },delay)
+  }
+  // 以衣柜和篮筐的实际屏幕位置计算弧线，窄屏滚动后也能落入同一个格子。
+  function flyGarment(item,origin,destination,unpacking=false){
+    if(reduceMotion() || !Element.prototype.animate)return
+    const duration=unpacking?300:390
+    const icon=document.createElementNS('http://www.w3.org/2000/svg','svg')
+    icon.setAttribute('viewBox','0 0 100 100')
+    icon.setAttribute('aria-hidden','true')
+    icon.setAttribute('class','flying')
+    icon.innerHTML='<use href="#cloth-'+item.id+'"/>'
+    const x=origin.left+origin.width/2
+    const y=origin.top+origin.height/2
+    const dx=destination.left+destination.width/2-x
+    const dy=destination.top+destination.height/2-y
+    const ratio=destination.width/origin.width
+    Object.assign(icon.style,{left:origin.left+'px',top:origin.top+'px',width:origin.width+'px',height:origin.height+'px'})
+    document.body.append(icon)
+    flying=icon
+    // 靠近篮沿时遮住衣物下半部，模拟从篮中拿出或放入。
+    const fromBasket=unpacking || dy<0
+    const full='inset(0 0 0% 0)'
+    const tucked='inset(0 0 30% 0)'
+    const animation=icon.animate([
+      {transform:'translate(0,0) scale(1)',opacity:1,clipPath:fromBasket?tucked:full},
+      {transform:'translate('+dx*.43+'px,'+(dy*.35-42)+'px) rotate(-11deg) scale(1.08)',offset:.43,opacity:1,clipPath:full},
+      {transform:'translate('+dx+'px,'+dy+'px) scale('+ratio+')',opacity:unpacking?0:1,clipPath:fromBasket?full:tucked}
+    ],{duration,easing:'cubic-bezier(.32,.02,.32,1)'})
+    animation.onfinish=()=>{
+      icon.remove()
+      if(flying===icon)flying=null
+    }
+  }
+  function chooseForBasket(item,button){
+    if(screen!=='basketChoose' || pageMotion)return
+    const picked=chosenClothes.has(item.id)
+    if(!picked && chosenClothes.size>=basketCapacity){
+      find('#basketFeedback').textContent='最多选三件，先取出一件再选。'
+      return
+    }
+    stopBasketEffects()
+    const source=button.querySelector('svg')
+    const origin=picked?tray.querySelector('[data-item="'+item.id+'"]').getBoundingClientRect():source.getBoundingClientRect()
+    if(picked)chosenClothes.delete(item.id)
+    else chosenClothes.add(item.id)
+    renderChoices()
+    const destination=picked?source:tray.querySelector('[data-item="'+item.id+'"]')
+    if(!reduceMotion() && Element.prototype.animate){
+      flyGarment(item,origin,destination.getBoundingClientRect())
+      destination.animate([{opacity:0},{opacity:0,offset:.8},{opacity:1}],{duration:390})
+      if(!picked)rockBasket(310)
+    }
+  }
+  function renderChoices(){
+    cabinetButtons.forEach((button,index)=>{
+      button.setAttribute('aria-pressed',String(chosenClothes.has(clothes[index].id)))
+    })
+    find('#basketFeedback').textContent=''
+    find('#beginBasket').disabled=!chosenClothes.size
+    renderTray(clothes.filter(item=>chosenClothes.has(item.id)))
+  }
+  function previewRandomBasket(){
+    const pool=clothes.slice()
+    for(let last=pool.length-1;last>0;last--){
+      const index=Math.floor(Math.random()*(last+1))
+      const item=pool[last]
+      pool[last]=pool[index]
+      pool[index]=item
+    }
+    const next=pool.slice(0,basketCapacity)
+    if(pool.length>basketCapacity && next.every(item=>todayBasket.includes(item))){
+      next[next.length-1]=pool[basketCapacity]
+    }
+    todayBasket=next
+    if(screen==='basketPreview')renderTray(todayBasket)
+    else navigatePage('basketPreview')
+  }
+  function renderTray(items){
+    const picking=screen==='basket'
+    const random=screen==='basketPreview'
+    tray.replaceChildren()
+    const names=find('#basketNames')
+    names.replaceChildren()
+    items.forEach((item,index)=>{
+      const tile=document.createElement(random?'span':'button')
+      tile.className='in-basket'
+      tile.dataset.item=item.id
+      tile.style.setProperty('--angle',((index-(items.length-1)/2)*10)+'deg')
+      tile.style.setProperty('--lift',items.length===3 && index===1?'-8%':'0%')
+      tile.innerHTML=clothingIcon(item)
+      if(random && !reduceMotion()){
+        tile.firstElementChild.style.setProperty('--delay',(90*index)+'ms')
+        tile.firstElementChild.classList.add('dropping')
+      }
+      tray.append(tile)
+      if(screen==='basketChoose'){
+        // 自选时从篮中放回，复用衣柜的选中状态和回程动画。
+        const cabinetButton=cabinetButtons[clothes.indexOf(item)]
+        tile.type='button'
+        tile.setAttribute('aria-label','把'+item.name+'放回衣柜')
+        tile.onclick=event=>{
+          chooseForBasket(item,cabinetButton)
+          if(event.detail===0 && !tile.isConnected)cabinetButton.focus()
+        }
+        return
+      }
+      const name=document.createElement(picking?'button':'span')
+      name.textContent=item.name
+      if(picking){
+        tile.type=name.type='button'
+        tile.setAttribute('aria-label','练习'+item.name)
+        bindRoomAction(tile,()=>takeFromBasket(item.id))
+        bindRoomAction(name,()=>takeFromBasket(item.id))
+      }
+      names.append(name)
+    })
+    if(random)rockBasket(430)
+    const count=find('#loadCount')
+    if(picking)count.textContent='已收好 '+packed.length+' / '+todayBasket.length+' 件'
+    else if(random)count.textContent=items.length+' 件待叠'
+    else count.textContent='已选 '+items.length+' / '+basketCapacity+' 件'
+    const stored=find('#packedItems')
+    stored.hidden=!picking || !packed.length
+    if(!stored.hidden){
+      const names=packed.map(piece=>clothes.find(item=>item.id===piece.id).name)
+      stored.textContent='已收好 · '+names.join('、')
+    }
+  }
+  function syncBasketView(navigation){
+    const next=roomTitles[screen]?screen:''
+    if(next!==visibleRoom){
+      if(screen!=='taking')stopBasketEffects()
+      visibleRoom=next
+      laundryRoom.hidden=!next
+      if(next){
+        view.dataset.view=screen
+        const setup=screen==='basketSetup'
+        const choosing=screen==='basketChoose'
+        const preview=screen==='basketPreview'
+        find('#basketHeading span').textContent=roomTitles[screen]
+        find('#backText').textContent=choosing || preview?'装篮方式':'叠衣桌'
+        const prompts={
+          basketSetup:'这一轮，想怎么装篮？',
+          basketChoose:'选一到三件，点篮里的衣物可放回。',
+          basketPreview:'这一篮抽到了这 '+todayBasket.length+' 件。',
+          basket:packed.length?'点选剩下的衣物，继续折叠。':'点选一件衣物，开始折叠。'
+        }
+        find('#basketPrompt').textContent=prompts[screen]
+        find('#washingLine').toggleAttribute('hidden',!setup)
+        find('#basketMethods').hidden=!setup
+        find('#wardrobe').hidden=!choosing
+        find('#loadArea').hidden=setup
+        find('#basketFeedback').textContent=screen==='basket'?practiceReview:''
+        find('.load-actions').hidden=!choosing && !preview
+        find('#reroll').hidden=!preview
+        find('#beginBasket').disabled=false
+        if(choosing)renderChoices()
+        else if(!setup)renderTray(todayBasket.filter(item=>!packed.some(piece=>piece.id===item.id)))
+        laundryRoom.scrollTop=0
+        find('#basketHeading').focus({preventScroll:true})
+      }
+    }
+    if(!next)return false
+    canvas.hidden=true
+    view.style.transform=navigation?'translateX('+navigation.offset+'px)':''
+    view.style.opacity=navigation?navigation.opacity:''
+    return true
+  }
+  function pants(steps=folds, gesture=drag, showGuide=!solo || hint){
+    const edge='#2c414c', seam='#406681', thread='#e2eff0', denim='#78abcb'
+    const moving=steps[0] || gesture?.part || 'left'
+    const mirror=moving==='right'
+    const flip=progress(moving,steps,gesture), lift=progress('cuffs',steps,gesture)
+    const foldLeg=fabricTurn([180,231],[1,0],49,moving,steps,gesture)
+    const foldHem=fabricTurn([180,315],[0,1],84,'cuffs',steps,gesture)
+    // 以左裤腿为纸样。先从右边折时，整体镜像，裤袋和卷边跟随同一条裤腿。
+    const otherLeg=(x,y)=>[360-x,y]
+    const lower=[[133.5,315],[131,369,130,395],[130,397,132,397],
+      [163,399],[165,399,165,397],[171,315]]
+    function sew(map,points,color=seam,w=1.25){
+      fabricPath(map,points,null,color,w)
+    }
+    function buttonStud(map,x,y,r){
+      const [cx,cy]=map(x,y)
+      const [rx,ry]=map(x+r,y)
+      c.beginPath()
+      c.ellipse(cx,cy,Math.max(.1,Math.hypot(rx-cx,ry-cy)),r,0,0,Math.PI*2)
+      c.fillStyle='#ffbd53';c.fill();c.lineWidth=1.1;c.strokeStyle=edge;c.stroke()
+    }
+    function legDetails(map){
+      fabricPath(map,[[130.5,388],[165.6,390],[165,399],[130,397]],'#a6d1e1')
+      sew(map,[[130.5,388],[165.6,390]],edge,1.4)
+      c.setLineDash([2.5,2.8])
+      sew(map,[[135,316],[134,349,132.7,385]],thread,1.2)
+      sew(map,[[133,392],[163,394]],seam,1)
+      c.setLineDash([])
+      sew(map,[[162,382],[167.8,318]],'#628ba7',1)
+      sew(map,[[135,373],[139,370,144,370]],'#5590b7',1.6)
+    }
+    function half(map,back,turning){
+      const outline=[[180,233],[161,233,138,230],[135,259,133.5,315],
+        ...lower.slice(1),[173,290,180,282]]
+      fabricPath(map,outline,back?'#8dbbd6':denim)
+      // 裤腰、裤袢与前后不同的口袋。
+      fabricPath(map,[[138,230],[161,233,180,233],[180,246],[157,246,136.7,243]],'#abd3e3')
+      sew(map,[[136.7,243],[158,246,180,246]],edge,1.35)
+      fabricPath(map,[[148,232],[153,232],[152,248],[147,247],[148,232]],'#81b3cc',edge,1.15)
+      sew(map,[[150,234],[149.5,245]],thread,1.3)
+      if(back){
+        sew(map,[[137,249],[180,255]],seam,1.3)
+        fabricPath(map,[[143,256],[172,259],[170,281],[155,287],[141,278],[143,256]],'#76a8c8',edge,1.55)
+        sew(map,[[143,261],[171,264]])
+        sew(map,[[145,269],[154,277,168,270]],'#ffdfa1',1.55)
+        fabricPath(map,[[171,264],[175,264],[175,271],[171,271]],'#e16d49',edge,1)
+      }else{
+        sew(map,[[136,266],[153,262,157,246]],edge,1.65)
+        sew(map,[[136,270],[156,265,161,247]],thread,1.2)
+        buttonStud(map,154,248,1.55)
+        if(turning){
+          sew(map,[[171,246],[171,269],[172,273,180,275]],seam,1.65)
+          sew(map,[[180,246],[180,282]],edge,1.2)
+          buttonStud(map,180,239,3.35)
+        }
+      }
+      c.setLineDash([2.7,2.8])
+      sew(map,[[139,274],[137,314]],thread,1.2)
+      c.setLineDash([])
+      legDetails(map)
+      sew(map,outline,edge,1.95)
+      if(turning && flip>0)sew(map,[[180,233],[180,282]],edge,1.8)
+    }
+    c.save()
+    if(mirror){c.translate(360,0);c.scale(-1,1)}
+    c.save()
+    if(lift){c.beginPath();c.rect(115,216,130,99);c.clip()}
+    half(otherLeg,false,false)
+    half(foldLeg,flip>.5,true)
+    c.restore()
+    if(lift){
+      // 裤腿向外微张，提起裤脚时略往内收，使外缝对齐裤腰。
+      const turn=(x,y)=>foldHem(360-x-8*lift*(y-315)/84,y)
+      fabricPath(turn,lower,lift>.5?denim:'#8dbbd6')
+      legDetails(turn)
+      sew(turn,lower,edge,1.95)
+      sew(flat,[[189,315],[207,317,226.5,315]],edge,1.85)
+      if(lift>.5)sew(turn,[[167,319],[152,321,137,319]],'#acd5e5',2)
+    }
+    c.restore()
+    if(!gesture && showGuide && steps.length<2){
+      const right=screen==='play' && foldCorrection?.part==='right'
+      const x=mirror?149:211
+      drawFoldCue(steps.length
+        ? {grab:[x,373],axis:[0,-1],crease:[[x-26,315],[x+26,315]]}
+        : {grab:[right?210:150,356],axis:[right?-1:1,0],crease:[[180,248],[180,405]]})
+    }
+  }
+  function basketGarment(id){
+    if(id==='shirt'){
+      path([[65,62],[85,39],[104,32],[124,38],[139,29],[159,35],
+            [179,58],[165,73],[155,67],[158,112],[85,112],[87,69],[78,77]],'#e7b579')
+      path([[104,32],[114,42],[125,45],[135,40],[139,29],[128,34],[119,35]],'#f5d3a4')
+    } else {
+      path([[200,32],[271,38],[281,112],[247,111],[234,77],[230,112],[190,112]],'#8da8b4')
+      path([[200,32],[271,38],[273,49],[198,43]],'#aec3cb')
+      line([[238,46],[235,68],[231,73]])
+      line([[263,49],[258,60],[249,62]])
+    }
+  }
+  function basketPreview(item,x){
+    c.save()
+    c.translate(x,70)
+    if(item.id==='sweater'){
+      c.scale(.32,.38)
+      c.translate(-180,-313)
+      sweater([],null,false)
+    } else if(item.id==='towel'){
+      c.scale(.36,.47)
+      c.translate(-180,-318)
+      towel([],null,false)
+    } else if(item.id==='socks'){
+      c.scale(.38,.51)
+      c.translate(-173,-307)
+      socks([],null,false)
+    } else {
+      const scale=item.id==='shirt' ? .71 : .82
+      c.scale(scale,scale)
+      c.translate(item.id==='shirt'?-122:-235,-70)
+      basketGarment(item.id)
+    }
+    c.restore()
+  }
+  function easeBetween(value,start,end){
+    const t=Math.max(0,Math.min(1,(value-start)/(end-start)))
+    return t*t*(3-2*t)
+  }
+  function drawTaking(){
+    const item=todayBasket.find(entry=>entry.id===garment)
+    drawPracticeHeading(item)
+    drawPracticeBoard()
+    const blend=easeBetween(takeProgress,.32,1)
+    const size=practiceZoom*(.65+.35*blend)
+    c.save()
+    c.globalAlpha=blend
+    c.translate(180,315-16*Math.sin(blend*Math.PI))
+    c.scale(size,size)
+    c.translate(-180,-315)
+    drawGarment(garment,[],null,true,false)
+    c.restore()
+  }
+  function foldedCenter(item){
+    if(item.id==='towel')return {x:180,y:284}
+    if(item.id==='socks')return {x:210,y:285}
+    if(item.id!=='pants')return {x:180,y:272}
+    return {x:item.steps[0]==='right'?157:203,y:274}
+  }
+  function drawFoldedItem(item,x,y,size,rotated=false){
+    const center=foldedCenter(item)
+    c.save()
+    c.translate(x,y)
+    if(rotated)c.rotate(Math.PI/2)
+    c.scale(size,size)
+    c.translate(-center.x,-center.y)
+    if(deskGarments.has(item.id))deskGarments.get(item.id).paint(item.steps,null,false)
+    else drawGarment(item.id,item.steps,null,item.warm,false)
+    c.restore()
+  }
+  // 抽屉和叠衣垫共用同一画幅。抽屉上沿从桌沿下方出现，衣物沿原位起落。
+  const woodInk='#644129', honey='#e9a860'
+  function grain(x,y,w){
+    c.save()
+    c.lineWidth=1.4
+    fabricPath(flat,[[x,y],[x+w*.4,y-2,x+w,y]],null,'#ba753d',1.25)
+    line([[x+w*.25,y+4],[x+w*.62,y+4]],'#ffda95')
+    c.restore()
+  }
+  function drawerHandle(y){
+    c.save()
+    c.lineWidth=2
+    box(146,y,68,15,7,'#ad6a32',woodInk)
+    box(150,y-2,60,12,6,'#ffcf77',woodInk)
+    line([[159,y+1],[200,y+1]],'#ffedaa')
+    for(const x of [155,205]){
+      c.beginPath();c.arc(x,y+4,1.7,0,2*Math.PI);c.fillStyle=woodInk;c.fill()
+    }
+    c.restore()
+  }
+  function drawerFrame(x,y,w,h,divisions){
+    c.save()
+    c.lineWidth=2.2
+    box(x,y,w,h,13,'#edb370',woodInk)
+    box(x+9,y+9,w-18,h-18,7,'#c07b42',woodInk)
+    box(x+12,y+16,w-24,h-28,6,'#fff2ce','#945a32')
+    c.lineWidth=1.1
+    c.setLineDash([3,4])
+    box(x+18,y+22,w-36,h-40,5,null,'#c29560')
+    c.setLineDash([])
+    for(let i=1;i<divisions;i++){
+      const dx=x+12+(w-24)*i/divisions
+      box(dx-3.5,y+10,7,h-21,3,'#e9ac64',woodInk)
+      line([[dx-1,y+14],[dx-1,y+h-15]],'#ffe09a')
+    }
+    c.lineWidth=2.4
+    line([[x+14,y+4],[x+w-14,y+4]],'#ffdb94')
+    c.restore()
+  }
+  function drawerFront(x,y,w,h){
+    c.save()
+    c.lineWidth=2.2
+    box(x,y,w,h,9,honey,woodInk)
+    line([[x+9,y+4],[x+w-9,y+4]],'#ffda8c')
+    grain(x+15,y+h*.4,w*.13)
+    grain(x+w*.78,y+h*.57,w*.15)
+    drawerHandle(y+h/2-6)
+    c.restore()
+  }
+  function gleam(x,y,r){
+    c.save()
+    c.translate(x,y);c.scale(r,r)
+    fabricPath(flat,[[0,-11],[1,-2,8,0],[1,2,0,11],[-1,2,-8,0],[-1,-2,0,-11]],'#ffdf69','#975c26',1.6)
+    c.restore()
+  }
+  function drawStorage(design){
+    const moving=screen==='stowing'
+    const last=basket && (moving?packed.length+1:packed.length)===todayBasket.length
+    const count=basket?todayBasket.length:1
+    const t=moving?stowProgress:1
+    const open=easeBetween(t,0,.44)-(last?0:easeBetween(t,.8,1))
+    const travel=easeBetween(t,.16,.75)
+    const lift=Math.sin(Math.PI*travel)
+    const squash=Math.sin(Math.PI*easeBetween(t,.72,.86))
+    const slot=i=>180+(i-(count-1)/2)*(280/count)
+    const size=count===3 ? 1.02 : count===2 ? 1.19 : 1.36
+    const landing=171
+    c.save()
+    c.translate(0,(1-open)*277)
+    if(open>0){
+      c.lineWidth=2
+      c.fillStyle='#ce8b50';c.fillRect(0,71,360,272)
+      box(15,87,330,207,12,'#935831',woodInk)
+      drawerFront(18,294,324,51)
+      box(-6,65,372,21,6,'#e3a361',woodInk)
+      line([[0,69],[360,69]],'#ffda95')
+      grain(18,75,43);grain(241,77,35)
+      drawerFrame(28,91,304,162,count)
+      if(basket)packed.forEach((item,i)=>drawFoldedItem(item,slot(i),landing,size))
+    }
+    if(moving){
+      // 用练习页的中心和缩放作为首帧，避免切换时衣物跳回画布中央。
+      const center=foldedCenter(stowingItem)
+      const fromX=180+(center.x-180)*design.zoom
+      const fromY=matCenter+(center.y-315)*design.zoom
+      const x=fromX+(slot(basket?packed.length:0)-fromX)*travel
+      const y=fromY+(landing-fromY)*travel-42*lift+3*squash
+      const zoom=design.zoom+(size-design.zoom)*travel+.065*lift
+      c.save()
+      c.translate(x,y-(t<=.8 ? (1-open)*277 : 0))
+      c.rotate((x-fromX)*lift*.00095)
+      c.scale(1+.03*squash,1-.065*squash)
+      drawFoldedItem(stowingItem,0,0,zoom)
+      c.restore()
+    }
+    if(open>0){
+      drawerFront(22,241,316,45)
+      const sparkle=easeBetween(t,.68,.81)
+      if(sparkle>0){
+        gleam(41,98,sparkle)
+        gleam(314,130,.78*sparkle)
+        gleam(325,110,.5*sparkle)
+      }
+    }
+    c.restore()
+  }
+  const drawerCellSize=61, drawerSide=3
+  const drawerGrid={x:88.5,y:43,w:drawerSide*drawerCellSize,h:drawerSide*drawerCellSize}
+  const drawerFootprints={shirt:[2,2],pants:[1,2],sweater:[1,2],towel:[1,1],socks:[1,1]}
+  function openDrawerArrangement(){
+    const entering=screen==='drawer'
+    arrangement=packed.map(item=>({item,name:clothes.find(clothing=>clothing.id===item.id).name,
+      cell:null,rotated:false}))
+    selectedPiece=drawerDrag=null
+    drawerNotice=''
+    screen='arrangeDrawer'
+    if(entering)startPageMotion('drawer',18,220)
+  }
+  function drawerFootprint(piece,rotated=piece.rotated){
+    const [columns,rows]=drawerFootprints[piece.item.id]
+    return rotated?[rows,columns]:[columns,rows]
+  }
+  function drawerPieceRect(piece,cell=piece.cell,rotated=piece.rotated){
+    const [columns,rows]=drawerFootprint(piece,rotated)
+    return {x:drawerGrid.x+cell.col*drawerCellSize,y:drawerGrid.y+cell.row*drawerCellSize,
+      w:columns*drawerCellSize,h:rows*drawerCellSize}
+  }
+  function fitsDrawer(piece,cell,rotated=piece.rotated){
+    const rect=drawerPieceRect(piece,cell,rotated)
+    if(rect.x<drawerGrid.x || rect.y<drawerGrid.y || rect.x+rect.w>drawerGrid.x+drawerGrid.w ||
+       rect.y+rect.h>drawerGrid.y+drawerGrid.h)return false
+    return arrangement.every(other=>{
+      if(other===piece || !other.cell)return true
+      const occupied=drawerPieceRect(other)
+      return rect.x>=occupied.x+occupied.w || occupied.x>=rect.x+rect.w ||
+        rect.y>=occupied.y+occupied.h || occupied.y>=rect.y+rect.h
+    })
+  }
+  function placeDrawerPiece(piece,cell){
+    if(!fitsDrawer(piece,cell)){
+      drawerNotice='这里放不下，换一格或转个方向。'
+      return
+    }
+    piece.cell=cell
+    selectedPiece=null
+    drawerNotice=''
+  }
+  function rotateDrawerPiece(){
+    const piece=selectedPiece
+    if(piece.cell && !fitsDrawer(piece,piece.cell,!piece.rotated)){
+      drawerNotice='旁边空间不够，先换个位置。'
+      return
+    }
+    piece.rotated=!piece.rotated
+    drawerNotice=''
+  }
+  function drawerTrayRect(index){
+    return {x:180-(arrangement.length*102-8)/2+index*102,y:266,w:94,h:65}
+  }
+  function drawerCellAt(x,y){
+    if(x<drawerGrid.x || x>=drawerGrid.x+drawerGrid.w || y<drawerGrid.y || y>=drawerGrid.y+drawerGrid.h)return null
+    return {col:Math.floor((x-drawerGrid.x)/drawerCellSize),row:Math.floor((y-drawerGrid.y)/drawerCellSize)}
+  }
+  function drawerDragRect(gesture){
+    const [columns,rows]=drawerFootprint(gesture.piece)
+    const w=columns*drawerCellSize, h=rows*drawerCellSize
+    return {x:gesture.x-w*gesture.gripX,y:gesture.y-h*gesture.gripY,w,h}
+  }
+  function drawerDropCell(gesture){
+    if(!drawerCellAt(gesture.x,gesture.y))return null
+    const rect=drawerDragRect(gesture)
+    return {col:Math.round((rect.x-drawerGrid.x)/drawerCellSize),
+      row:Math.round((rect.y-drawerGrid.y)/drawerCellSize)}
+  }
+  function drawDrawerPiece(piece,rect){
+    const {x,y,w,h}=rect
+    c.save()
+    c.lineWidth=1.6
+    box(x+3,y+3,w-6,h-6,9,piece===selectedPiece?'#dfedcd':'#fffae9',piece===selectedPiece?green:'#d5b68a')
+    drawFoldedItem(piece.item,x+w/2,y+h/2,Math.min(w,h)*.0085,piece.rotated)
+    c.restore()
+  }
+  function drawDrawerArrangement(){
+    c.save()
+    drawerFrame(73,24,214,220,1)
+    box(drawerGrid.x,drawerGrid.y,drawerGrid.w,drawerGrid.h,4,'#fae7bc','#a57342')
+    for(let i=1;i<drawerSide;i++){
+      const edge=i*drawerCellSize
+      line([[drawerGrid.x+edge,drawerGrid.y],[drawerGrid.x+edge,drawerGrid.y+drawerGrid.h]],'#bf9057')
+      line([[drawerGrid.x,drawerGrid.y+edge],[drawerGrid.x+drawerGrid.w,drawerGrid.y+edge]],'#bf9057')
+    }
+    drawerFront(68,233,224,28)
+    arrangement.forEach((piece,index)=>{
+      if(drawerDrag?.moved && drawerDrag.piece===piece)return
+      if(piece.cell){drawDrawerPiece(piece,drawerPieceRect(piece));return}
+      const {x,y,w,h}=drawerTrayRect(index), center=x+w/2
+      box(x,y,w,h,10,piece===selectedPiece?'#dceacb':'#fff9e7',piece===selectedPiece?green:woodInk)
+      drawFoldedItem(piece.item,center,y+16,.32,piece.rotated)
+      label(piece.name,center,y+39,12,ink,'center',true)
+      const [columns,rows]=drawerFootprint(piece)
+      label(columns+' × '+rows+' 格',center,y+54,11,green,'center')
+    })
+    if(arrangement.every(piece=>piece.cell)){
+      gleam(59,79,1);gleam(300,135,.8)
+    }
+    if(drawerDrag?.moved){
+      const {piece}=drawerDrag, cell=drawerDropCell(drawerDrag)
+      const rect=cell && fitsDrawer(piece,cell)?drawerPieceRect(piece,cell):drawerDragRect(drawerDrag)
+      c.globalAlpha=.8
+      drawDrawerPiece(piece,rect)
+    }
+    c.restore()
+  }
+  function nextPart(steps=folds){return shirtFoldOrder.find(fold=>!steps.includes(fold))}
+  function chooseTabletopClothes(){
+    navigatePage('tabletopChoose',screen==='tabletopGuide')
+  }
+  function openTabletopGuide(item, from='tabletopChoose'){
+    tabletopItem=item
+    tabletopStep=0
+    tabletopReturn=from
+    navigatePage('tabletopGuide')
+  }
+  function drawTabletopChoices(){
+    heading('桌边跟叠','选一件你手边的衣服。')
+    board()
+    clothes.filter(item=>tabletopGuides[item.id]).forEach((item,index)=>{
+      const y=180+index*60
+      const centerY=y+26
+      box(40,y,280,52,14,'#f1eadb',green)
+      c.save()
+      c.translate(96,centerY)
+      c.scale(.61,.61)
+      c.translate(-96,-70)
+      basketPreview(item,96)
+      c.restore()
+      label(item.name,145,centerY,19,ink,'left',true)
+      label('›',296,centerY,23,green,'center')
+      buttons.push({x:40,y,w:280,h:52,action:()=>openTabletopGuide(item)})
+    })
+    button('回到主菜单',568,returnToDesk,true)
+  }
+  function changeTabletopStep(direction){
+    tabletopStep+=direction
+    startPageMotion('step',0,150)
+  }
+  function drawTabletopGuide(stepOpacity){
+    const lesson=tabletopGuides[tabletopItem.id]
+    const step=lesson[tabletopStep]
+    const steps=lesson.slice(0,tabletopStep).map(step=>step.id)
+    const fromCard=tabletopReturn==='done'
+    if(!step){
+      heading('叠好了',tabletopItem.name)
+      board()
+      c.save()
+      c.globalAlpha*=stepOpacity
+      drawGarment(tabletopItem.id,steps,null,true,false)
+      c.restore()
+      button('再选一件',510,chooseTabletopClothes)
+      button('回到主菜单',568,returnToDesk,true)
+      return
+    }
+    const last=tabletopStep===lesson.length-1
+    heading('桌边跟叠',tabletopItem.name+' · 第 '+(tabletopStep+1)+' / '+lesson.length+' 步')
+    label(fromCard?'回到口诀卡':'返回选衣',332,28,14,green,'right',true)
+    buttons.push({x:244,y:6,w:92,h:44,action:()=>navigatePage(tabletopReturn,true)})
+    board()
+    c.save()
+    c.globalAlpha*=stepOpacity
+    label(step.card,44,192,21,ink,'left',true)
+    c.save()
+    c.translate(180,310)
+    c.scale(1.12,1.12)
+    c.translate(-180,-310)
+    drawGarment(tabletopItem.id,steps,null,true,true)
+    c.restore()
+    label(step.tabletopHint || step.hint,44,451,15)
+    c.restore()
+    button(last?'叠好了':'下一步',510,()=>{
+      if(last && fromCard)navigatePage('done',true)
+      else changeTabletopStep(1)
+    })
+    if(tabletopStep)button('上一步',568,()=>changeTabletopStep(-1),true)
+  }
+  function start(independent, item='shirt', inBasket=false) {
+    garment=item; basket=inBasket
+    foldRetries.clear();practiceReview=''
+    solo=independent; folds=[]; foldMotion=null; hint=false; clearCorrection();screen='play'
+  }
+  function animateFold(part,from,to,duration,finish,easeInOut=false){
+    if(reduceMotion()){finish();return}
+    const movement={part,p:from}
+    foldMotion=movement
+    const started=Date.now()
+    function advance(){
+      if(foldMotion!==movement)return
+      const time=Math.min(1,(Date.now()-started)/duration)
+      if(time===1 || reduceMotion()){
+        foldMotion=null
+        finish()
+        draw()
+        return
+      }
+      const eased=easeInOut?time*time*(3-2*time):1-(1-time)**3
+      movement.p=from+(to-from)*eased
+      if(garment==='socks' && part==='align' && to===1){
+        // 手动松开时剩余距离很短，让回弹跟随落下的时间而非剩余路程。
+        const landing=from===0 ? .72 : .25
+        const tail=Math.max(0,(time-landing)/(1-landing))
+        movement.rebound=Math.sin(Math.PI*2*tail)*(1-tail)*3.6
+      }else if(deskGarments.has(garment) && time>.72){
+        const tail=(time-.72)/.28
+        movement.rebound=-Math.sin(Math.PI*2*tail)*(1-tail)*4*Math.abs(to-from)
+      }
+      draw()
+      requestFrame(advance)
+    }
+    requestFrame(advance)
+  }
+  function finishFold(part){folds.push(part);hint=false}
+  function demonstrateFold(){
+    const part=guidedFolds[garment]?.[folds.length]?.id ??
+      (garment==='pants'?(folds.length?'cuffs':'left'):nextPart())
+    clearCorrection()
+    animateFold(part,0,1,720,()=>finishFold(part),true)
+  }
+  function undoFold(){
+    clearCorrection()
+    // 完成展开后再更新步骤，折线和抓取提示随新步骤出现。
+    animateFold(folds[folds.length-1],1,0,360,()=>folds.pop(),true)
+  }
+  function startLastPractice(independent){
+    if(!lastPractice)return
+    packed=[]
+    todayBasket=[lastPractice]
+    start(independent,lastPractice.id,true)
+    navigatePage('play')
+  }
+  function clearCorrection(){
+    notice=''
+    foldCorrection=null
+  }
+  function drawGrabMark(x,y){
+    box(x-17,y-24,34,48,14,null,'#83531f')
+  }
+  function showFoldCorrection(part,message){
+    const correction={part,highlight:true}
+    foldCorrection=correction
+    notice=message
+    setTimeout(()=>{
+      if(foldCorrection!==correction)return
+      correction.highlight=false
+      if(screen==='play')draw()
+    },1400)
+  }
+  function correctFoldDrag(part,tooShort){
+    if(guidedFolds[garment]){
+      const step=guidedFolds[garment][folds.length]
+      showFoldCorrection(part,tooShort?'沿箭头再拖远一点。':step.hint)
+      return
+    }
+    let message
+    if(part==='cuffs'){
+      message=tooShort?'再向上拖一点，让裤脚对齐裤腰。':'捏住叠好的裤脚，向上折到裤腰。'
+    } else if(part==='bottom'){
+      message=tooShort?'再向上拖一点，让下摆对齐领口。':'捏住下摆，向上折到领口。'
+    } else {
+      const side=part==='left'?'左':'右'
+      const direction=part==='left'?'右':'左'
+      message=garment==='pants'
+        ? '捏住'+side+'裤腿，向'+direction+'拖到另一条裤腿上。'
+        : tooShort?'把'+side+'侧衣身再往中间拖一点。':'捏住'+side+'侧衣身，向'+direction+'折进中间。'
+    }
+    showFoldCorrection(part,message)
+  }
+  function prompt() {
+    if(notice) return notice
+    if(folds.length===total()) return '叠好了，把它放进抽屉吧。'
+    if(garment==='sweater'){
+      return solo?'两侧依次收，袖子斜向下折，下摆找领口。':sweaterFolds[folds.length].hint
+    }
+    if(garment==='towel'){
+      return solo?'长边先合拢，两端各往中间折一段。':towelFolds[folds.length].hint
+    }
+    if(garment==='socks'){
+      return solo?'袜口和袜尖先对齐，再把袜尖折到袜口下方。':sockFolds[folds.length].hint
+    }
+    if(solo) return garment==='pants'?'裤腿先对齐，裤脚找裤腰。':'两边往里收，下摆找领口。'
+    if(garment==='pants') return folds.length?'提起叠好的裤脚，向上对齐裤腰。':'把一条裤腿向另一条对折。'
+    return {left:'捏住左侧衣身，向中间折。',right:'捏住右侧衣身，向中间折。',bottom:'把下摆向上折，对齐领口。'}[nextPart()]
+  }
+  function storeGarment(item){
+    lastPractice=clothes.find(clothing=>clothing.id===item.id)
+    try{options.save(lastPracticeKey,item.id)}catch(e){}
+    if(solo){
+      let mostRetries=0
+      for(const step of tabletopGuides[item.id]){
+        const retries=foldRetries.get(step.id) || 0
+        if(retries>mostRetries){
+          mostRetries=retries
+          practiceReview='下次留意 · '+lastPractice.name+' · '+step.card
+        }
+      }
+      finished.add(item.id)
+      try{options.save(lastPractice.key)}catch(e){}
+    }
+    if(basket){
+      packed.push(item)
+      if(packed.length===todayBasket.length)screen='drawer'
+      else navigatePage('basket',true)
+      return
+    }
+    if(!solo && item.id==='pants'){screen='pantsStored';return}
+    screen=solo?'done':'stored'
+  }
+  function startStowing(){
+    const item={id:garment,steps:folds.slice(),warm:solo || basket}
+    if(reduceMotion()){
+      storeGarment(item)
+      return
+    }
+    stowingItem=item
+    stowProgress=0
+    animateTransition('stowing',stowDuration,progress=>{stowProgress=progress},()=>{
+      stowingItem=null
+      storeGarment(item)
+    })
+  }
+  function takeFromBasket(item){
+    const source=tray.querySelector('[data-item="'+item+'"]')
+    start(independentMode,item,true)
+    if(reduceMotion())return
+    stopBasketEffects()
+    const from=source.getBoundingClientRect()
+    takeProgress=0
+    let x=originX+180*scale,y=originY+315*scale,size=155*scale
+    if(deskGarments.has(item)){
+      screen='taking'
+      draw()
+      const rect=teeStage.getBoundingClientRect()
+      x=rect.left+rect.width/2
+      y=rect.top+rect.height*matCenter/334
+      size=155*rect.width/360
+    }
+    flyGarment(todayBasket.find(entry=>entry.id===item),from,{
+      left:x-size/2,top:y-size/2,width:size,height:size
+    },true)
+    animateTransition('taking',takeDuration,progress=>{takeProgress=progress},()=>{screen='play'})
+  }
+  function animateTransition(transition,duration,update,finish){
+    screen=transition
+    const started=Date.now()
+    function advance(){
+      if(screen!==transition)return
+      const progress=Math.min(1,(Date.now()-started)/duration)
+      if(progress===1 || reduceMotion())finish()
+      else {
+        update(progress)
+        requestFrame(advance)
+      }
+      draw()
+    }
+    requestFrame(advance)
+  }
+  function drawPracticeReview(y){
+    if(practiceReview)label(practiceReview,180,y,13,green,'center')
+  }
+  function drawDeskModeIcon(y,independent,selected){
+    c.save();c.translate(34,y)
+    box(0,0,36,36,11,selected?'#35533e':'#efe7d7',ink)
+    path([[7,12],[13,8],[17,11],[21,8],[27,12],[24,17],[22,16],[22,27],
+      [12,27],[12,16],[10,17]],selected?'#fffdf6':'#a9c3a1')
+    box(21,20,11,11,4,'#fffdf6',ink)
+    if(independent)line([[23,25],[25,27],[29,23]])
+    else path([[25,23],[29,25.5],[25,28]],green,null)
+    c.restore()
+  }
+  function drawDeskArrow(x,y,color=green){
+    line([[x-7,y],[x+7,y],[x+2,y-5]],color)
+    line([[x+7,y],[x+2,y+5]],color)
+  }
+  function drawBasketFront(){
+    path([[45,101],[315,101],[302,153],[59,153]],'#dcb989')
+    for(let i=0;i<10;i++)line([[61+i*25,107],[68+i*25,148]],'#b18d63')
+    line([[53,122],[308,122]],'#b18d63');line([[57,138],[305,138]],'#b18d63')
+    box(43,97,274,11,5,'#ecd0a4',ink)
+  }
+  function drawDeskBasket(){
+    box(20,336,320,134,20,'#fffdf6',ink)
+    label('今日衣篮',34,355,16,ink,'left',true)
+    const items=deskBasketItems
+    const spacing=258/items.length
+    c.save()
+    c.translate(180,357);c.scale(.86,.57);c.translate(-180,0)
+    items.forEach((item,index)=>basketPreview(item,51+spacing*(index+.5)))
+    drawBasketFront()
+    c.restore()
+    items.forEach((item,index)=>{
+      const x=180+(51+spacing*(index+.5)-180)*.86
+      label(item.name,x,457,12,ink,'center',true)
+    })
+  }
+  function drawDesk(){
+    const surface='#fffdf6', primary='#35533e', textSoft='#4e5a4e', divider='#d9cdb8'
+    path([[22,19],[28,16],[33,18],[38,16],[44,19],[44,35],[22,35]],'#a9c3a1')
+    line([[28,17],[30,22],[35,22],[38,17]])
+    line([[22,30],[44,30]])
+    label('叠叠有方',52,19,15,ink,'left',true)
+    label('FOLD BY FOLD',52,36,10,textSoft)
+    box(254,6,86,36,18,'#efe7d7',ink)
+    label('口诀卡',297,24,14,ink,'center',true)
+    buttons.push({x:254,y:2,w:86,h:44,action:showCards})
+    line([[20,52],[340,52]],divider)
+
+    label('我的叠衣桌',20,86,34,ink,'left',true)
+    label('今天想怎么练？',20,122,13,ink,'left',true)
+    c.save()
+    box(20,136,320,136,20)
+    c.clip()
+    for(const [index,title] of ['跟练','独立训练'].entries()){
+      const selected=independentMode===Boolean(index), y=136+index*68, center=y+34
+      box(20,y,320,68,0,selected?'#e4ede0':surface)
+      drawDeskModeIcon(center-18,Boolean(index),selected)
+      label(title,82,center-9,16,ink,'left',true)
+      label(index?'只看口诀':'有步骤提示',82,center+13,13,textSoft)
+      box(306,center-10,20,20,10,selected?primary:surface,ink)
+      if(selected)line([[311,center],[315,center+4],[321,center-4]],surface)
+      buttons.push({x:20,y,w:320,h:68,action:()=>{independentMode=Boolean(index)}})
+    }
+    line([[82,204],[325,204]],divider)
+    c.restore()
+    box(20,136,320,136,20,null,ink)
+
+    label('桌边跟叠',28,300,15,primary,'left',true)
+    label('用手边的衣服练',99,300,12,textSoft)
+    drawDeskArrow(325,300)
+    line([[20,322],[340,322]],divider)
+    buttons.push({x:20,y:278,w:320,h:44,action:chooseTabletopClothes})
+    drawDeskBasket()
+
+    let motionY=478
+    if(lastPractice){
+      label('上次练过',28,500,13,textSoft)
+      label(lastPractice.name,92,500,15,primary,'left',true)
+      label('再练一次',310,500,13,primary,'right',true)
+      drawDeskArrow(325,500)
+      line([[20,522],[340,522]],divider)
+      buttons.push({x:20,y:478,w:320,h:44,action:()=>startLastPractice(independentMode)})
+      motionY=528
+    }
+    const motionOn=reduceMotion()
+    label('减少动态效果',22,motionY+22,14,textSoft,'left',true)
+    box(291,motionY+9,47,26,13,motionOn?primary:'#efe7d7',ink)
+    box(motionOn?317:295,motionY+13,18,18,9,motionOn?surface:primary)
+    buttons.push({x:20,y:motionY,w:320,h:44,action:()=>setReduceMotion(!motionSetting)})
+
+    box(20,580,320,48,16,primary)
+    label('下一步 · 挑一件衣服',180,604,17,'#fff','center',true)
+    drawDeskArrow(319,604,'#fff')
+    buttons.push({x:20,y:580,w:320,h:48,action:openBasket})
+  }
+  // 不同衣物使用各自的画幅比例，拖动命中和绘制共用同一比例。
+  const deskGarments=new Map([
+    ['shirt',{zoom:1.19,paint:drawSunnyShirt}],
+    ['pants',{zoom:1.27,paint:pants}],
+    ['sweater',{zoom:1.08,paint:sweater}],
+    ['towel',{zoom:1.24,paint:towel}],
+    ['socks',{zoom:1.49,paint:socks}]
+  ])
+  const teeRoom=document.getElementById('teeRoom')
+  const teePart=selector=>teeRoom.querySelector(selector)
+  const teeStage=teePart('#teeStage')
+  const teePage=teePart('.tee-page')
+  const matCenter=174
+  teePart('header').prepend(document.querySelector('#home .brand').cloneNode(true))
+  teePart('.room').prepend(document.querySelector('#home .window').cloneNode(true))
+  const teeSteps=teePart('#teeSteps')
+  function teeAction(action){
+    if(drag || foldMotion || pageMotion || drawerDrag || screen==='stowing' || screen==='taking')return
+    action()
+    draw()
+  }
+  teePart('#teeBack').onclick=()=>teeAction(screen==='arrangeDrawer'?()=>navigatePage('drawer',true):returnToDesk)
+  teePart('#teeAct').onclick=()=>{
+    if(screen==='drawer' || screen==='arrangeDrawer')teeAction(openDrawerArrangement)
+    else teeAction(folds.length===total()?startStowing:demonstrateFold)
+  }
+  teePart('#teeUndo').onclick=()=>teeAction(screen==='drawer'?openBasket:undoFold)
+  teePart('#sortReset').onclick=()=>teeAction(openDrawerArrangement)
+  teePart('#sortRotate').onclick=()=>teeAction(rotateDrawerPiece)
+  function setTeeText(selector,value){
+    const node=teePart(selector)
+    if(node.textContent!==value)node.textContent=value
+  }
+  function syncTeeView(navigation){
+    const taking=screen==='taking', stowing=screen==='stowing'
+    const result=screen==='drawer', sorting=screen==='arrangeDrawer'
+    const storage=result || sorting
+    const design=deskGarments.get(garment)
+    if(!design || (!taking && !stowing && !storage && screen!=='play')){
+      if(!teeRoom.hidden){
+        teeRoom.hidden=true
+        teeRoom.before(canvas)
+        canvas.width=width*ratio
+        canvas.height=height*ratio
+      }
+      return false
+    }
+    const scene=sorting?'sort':result?'result':stowing?'stowing':'practice'
+    const entering=teeRoom.hidden || teePage.dataset.scene!==scene
+    if(teeRoom.hidden){
+      teeRoom.hidden=false
+      teeStage.append(canvas)
+      teeSteps.replaceChildren(...Array.from({length:total()},()=>document.createElement('i')))
+    }
+    const item=clothes.find(entry=>entry.id===garment)
+    const placed=sorting?arrangement.filter(piece=>piece.cell).length:0
+    const arranged=sorting && placed===arrangement.length
+    const done=folds.length===total()
+    if(entering){
+      teePage.dataset.scene=scene
+      if(!stowing)teeRoom.scrollTop=0
+      teePart('#teeMode').hidden=storage
+      teeSteps.hidden=storage
+      setTeeText('#teeMode',solo?'独立训练':'跟练')
+      setTeeText('#teeBackText',sorting?'练习结果':'主菜单')
+      teePart('#teeBack').disabled=stowing
+      teePart('#teeAct').disabled=stowing
+      teePart('#teeUndo').disabled=stowing
+      teePart('#teeUndo svg').toggleAttribute('hidden',storage)
+      setTeeText('#teeUndo span',result?'再收一篮':'撤回上一折')
+    }
+    teePage.style.transform=navigation?'translateX('+navigation.offset+'px)':''
+    teePage.style.opacity=navigation?navigation.opacity:''
+    setTeeText('#teeName span',sorting?(arranged?'抽屉整理好了':'整理小抽屉'):result?'衣篮收好了':item.name)
+    if(entering && !stowing)teePart('#teeName').focus({preventScroll:true})
+    teePart('#drawerTick').toggleAttribute('hidden',!result && !arranged)
+    teePart('#sortActions').hidden=!sorting || arranged
+    teePart('#sortRotate').disabled=!selectedPiece || drawerFootprint(selectedPiece)[0]===drawerFootprint(selectedPiece)[1]
+    teePart('#teeAct').hidden=sorting?!arranged:!result && solo && !done
+    teePart('#teeAct svg').toggleAttribute('hidden',done || storage)
+    teePart('#teeUndo').hidden=sorting || (!result && !folds.length)
+    if(storage){
+      setTeeText('#teeCount',sorting?'已摆好 '+placed+' / '+arrangement.length+' 件':'已收好 '+packed.length+' / '+todayBasket.length+' 件')
+      const guide=arranged?'这篮衣物都有自己的位置了。':drawerNotice || (selectedPiece?'点一格作为衣物左上角。':'点选或拖动衣物，把它们放进抽屉。')
+      setTeeText('#teePrompt',sorting?guide:'今天的衣服都收进抽屉了。')
+      setTeeText('#teePrep',practiceReview)
+      teePart('#teePrep').hidden=!result || !practiceReview
+      setTeeText('#teeAct span',sorting?'再摆一次':'整理小抽屉')
+    }else{
+      Array.from(teeSteps.children).forEach((step,index)=>step.classList.toggle('complete',index<folds.length))
+      setTeeText('#teeCount','已完成 '+folds.length+' / '+total()+' 折')
+      const stowNote=stowProgress<.75?'正在收好'+item.name+'…':item.name+'收好了。'
+      setTeeText('#teePrompt',stowing?stowNote:prompt())
+      setTeeText('#teePrep',item.prep)
+      teePart('#teePrep').hidden=!!(folds.length || notice)
+      setTeeText('#teeAct span',done?'放进抽屉':'演示这一折')
+    }
+    const unit=teeStage.clientWidth/360*ratio
+    if(canvas.width!==Math.round(360*unit) || canvas.height!==Math.round(334*unit)){
+      canvas.width=Math.round(360*unit)
+      canvas.height=Math.round(334*unit)
+    }
+    const blend=taking?easeBetween(takeProgress,.32,1):1
+    c.setTransform(unit,0,0,unit,0,0)
+    c.clearRect(0,0,360,334)
+    c.save()
+    c.lineJoin='round';c.lineCap='round'
+    if(sorting)drawDrawerArrangement()
+    else if(stowing || result)drawStorage(design)
+    else {
+      c.globalAlpha=blend
+      c.translate(180,matCenter-16*Math.sin(blend*Math.PI))
+      const zoom=design.zoom*(.65+.35*blend)
+      c.scale(zoom,zoom)
+      c.translate(-180,-315)
+      design.paint(folds,drag || foldMotion,!taking && (!solo || hint))
+    }
+    c.restore()
+    return true
+  }
+  function drawPracticeHeading(item){
+    heading(item.name,'')
+    label(solo?'独立训练':'跟练',27,65,12,green,'left',true)
+  }
+  function drawPracticeBoard(){
+    c.save();c.lineWidth=2
+    box(24,159,312,270,22,'#e7cba6',ink)
+    c.lineWidth=1
+    box(34,169,292,250,15,'#f4e6cc','#b69a72')
+    for(const [x,y,dx,dy] of [[46,187,1,1],[314,187,-1,1],[46,401,1,-1],[314,401,-1,-1]]){
+      line([[x+7*dx,y],[x,y],[x,y+7*dy]],'#b3946f')
+    }
+    c.restore()
+  }
+  function drawPractice(){
+    const item=clothes.find(item=>item.id===garment)
+    drawPracticeHeading(item)
+    for(let i=0;i<total();i++)box(26+i*25,126,20,5,2,i<folds.length?green:'#d4c9b6')
+    label('已完成 '+folds.length+' / '+total()+' 折',26+total()*25+7,129,13,green,'left',true)
+    drawPracticeBoard()
+    const gesture=drag || foldMotion
+    c.save();c.translate(180,315);c.scale(practiceZoom,practiceZoom);c.translate(-180,-315)
+    drawGarment(garment,folds,gesture,solo || basket,!solo || hint)
+    c.restore()
+    const showPrep=!folds.length && !gesture && !notice
+    box(24,442,312,showPrep?51:43,10,'#fffbf3','#caba9d')
+    box(30,450,3,showPrep?35:27,1,'#aa793e')
+    const instruction=prompt()
+    c.font='bold 14px "PingFang SC","Microsoft YaHei",sans-serif'
+    const textSize=Math.min(14,Math.floor(280*14/Math.max(1,c.measureText(instruction).width)))
+    label(instruction,43,showPrep?456:464,textSize,ink,'left',true)
+    if(showPrep)label(item.prep,43,475,12,green)
+    if(folds.length===total())button('放进抽屉',505,startStowing)
+    else if(!solo)button('演示这一折',505,demonstrateFold)
+    if(folds.length)button('撤回上一折',562,undoFold,true)
+    label('主菜单',333,28,14,green,'right')
+    buttons.push({x:258,y:5,w:80,h:40,action:returnToDesk})
+  }
+  function draw() {
+    const motion=pageMotionFrame()
+    const navigation=motion?.kind==='page'?motion:null
+    if(options.homeVisibility)options.homeVisibility(screen==='menu',lastPractice,navigation)
+    buttons=[]
+    const showingBasket=syncBasketView(navigation)
+    if(syncTeeView(motion?.kind==='drawer'?motion:navigation) || showingBasket)return
+    c.setTransform(ratio,0,0,ratio,0,0);c.globalAlpha=1;c.fillStyle=paper;c.fillRect(0,0,width,height)
+    c.translate(originX+(navigation?.offset || 0),originY);c.scale(scale,scale)
+    c.globalAlpha=navigation?.opacity ?? 1;c.lineWidth=1.7;c.lineJoin='round';c.lineCap='round'
+    if(screen==='cover' && coverProgress===0){
+      drawCover()
+      if(coverStartedAt===null)buttons.push({...coverButton,action:openDesk})
+      return
+    }
+    if(screen==='menu' || screen==='cover'){
+      if(!options.homeVisibility)drawDesk()
+    } else if(screen==='cards'){
+      heading('叠衣口诀卡','选择衣物，查看口诀或去练习。')
+      board()
+      clothes.forEach((item,index)=>{
+        const unlocked=finished.has(item.id)
+        const towelLesson=item.id==='towel' && !unlocked
+        const y=180+index*60
+        box(40,y,280,52,12,'#f1eadb','#c9bfa9')
+        label(item.name,56,y+16,17,ink,'left',true)
+        label(unlocked?'已解锁':'独立训练完成后解锁',56,y+37,12,green)
+        label(unlocked?'查看口诀 ›':towelLesson?'先跟练 ›':'去练习 ›',304,y+26,14,green,'right',true)
+        buttons.push({x:40,y,w:280,h:52,action:()=>{
+          start(!towelLesson,item.id)
+          navigatePage(unlocked?'done':'play')
+        }})
+      })
+      button('回到主菜单',550,returnToDesk,true)
+    } else if(screen==='tabletopChoose'){
+      drawTabletopChoices()
+    } else if(screen==='tabletopGuide'){
+      drawTabletopGuide(motion?.kind==='step'?motion.opacity:1)
+    } else if(screen==='taking'){
+      drawTaking()
+    } else if(screen==='pantsStored'){
+      heading('长裤收好了','裤腿先对齐，裤脚找裤腰。')
+      board()
+      pants()
+      button('开始长裤独立训练',510,()=>{
+        start(true,'pants')
+        navigatePage('play')
+      })
+      button('回到主菜单',568,returnToDesk,true)
+    } else if(screen==='play') {
+      drawPractice()
+    } else {
+      const done=screen==='done'
+      const subtitles={shirt:'短袖 T 恤 · 抽屉折法',pants:'长裤 · 对折收纳',sweater:'长袖衫 · 袖口回折',towel:'毛巾 · 三折收纳',socks:'短袜 · 成对收纳'}
+      heading(done?'叠衣口诀卡':'第一件，收好了',done?subtitles[garment]:'换一件颜色，试着自己叠一次。')
+      board()
+      if(done && guidedFolds[garment]){
+        const plan=guidedFolds[garment]
+        plan.forEach((step,index)=>{
+          const y=plan.length>3?200+index*61:222+index*83
+          c.save()
+          c.translate(82,y)
+          c.scale(.23,.23)
+          c.translate(-180,-310)
+          const steps=plan.slice(0,index+1).map(step=>step.id)
+          drawGarment(garment,steps,null,true,false)
+          c.restore()
+          label(step.card,130,y,15)
+        })
+      } else if(done){
+        const isPants=garment==='pants'
+        const steps=isPants?['先把两条裤腿对齐','提起裤脚，对齐裤腰']:['左侧衣身往里收','右侧衣身往里收','提起下摆，对齐领口']
+        const parts=isPants?['left','cuffs']:shirtFoldOrder
+        steps.forEach((s,i)=>{
+          c.save();c.translate(0,198+i*83);c.translate(19,-64);c.scale(.34,.34)
+          const steps=parts.slice(0,i+1)
+          if(isPants)pants(steps,null);else shirt(steps,null)
+          c.restore()
+          label(s,128,222+i*83,15)
+        })
+        if(isPants)label('拿一条自己的长裤试试吧。',180,452,15,green,'center',true)
+        else {
+          box(62,426,236,48,14,'#f1eadb',green)
+          label('桌边跟叠',180,450,16,green,'center',true)
+          buttons.push({x:62,y:426,w:236,h:48,action:()=>openTabletopGuide(clothes.find(item=>item.id===garment),'done')})
+        }
+      } else stack()
+      if(done)drawPracticeReview(491)
+      button(done?'再练一次':'开始独立训练',510,()=>{
+        start(true,garment)
+        navigatePage('play')
+      })
+      button('回到主菜单',568,returnToDesk,true)
+    }
+    if(screen==='cover'){
+      buttons=[]
+      drawCover()
+    }
+  }
+  function position(x,y){
+    if(screen==='arrangeDrawer'){
+      const rect=canvas.getBoundingClientRect()
+      return [(x-rect.left)*360/rect.width,(y-rect.top)*334/rect.height]
+    }
+    return [(x-originX)/scale,(y-originY)/scale]
+  }
+  function practicePosition(x,y){
+    if(!teeRoom.hidden){
+      const rect=canvas.getBoundingClientRect()
+      const zoom=deskGarments.get(garment).zoom
+      return [180+((x-rect.left)*360/rect.width-180)/zoom,315+((y-rect.top)*334/rect.height-matCenter)/zoom]
+    }
+    const [tableX,tableY]=position(x,y)
+    return [180+(tableX-180)/practiceZoom,315+(tableY-315)/practiceZoom]
+  }
+  function inside(b,x,y){return x>=b.x && x<=b.x+b.w && y>=b.y && y<=b.y+b.h}
+  function inGuidedFold(step,x,y){
+    const [left,top,w,h]=step.area
+    return inside({x:left,y:top,w,h},x,y)
+  }
+  function drawerDown(x,y,id){
+    if(arrangement.every(piece=>piece.cell))return
+    for(const [index,piece] of arrangement.entries()){
+      const rect=piece.cell?drawerPieceRect(piece):drawerTrayRect(index)
+      if(!inside(rect,x,y))continue
+      selectedPiece=piece
+      drawerDrag={piece,id,x,y,startX:x,startY:y,moved:false,
+        gripX:(x-rect.x)/rect.w,gripY:(y-rect.y)/rect.h}
+      drawerNotice=''
+      draw()
+      return
+    }
+    const cell=drawerCellAt(x,y), piece=selectedPiece
+    if(cell && piece){
+      const target={x:drawerGrid.x+cell.col*drawerCellSize,y:drawerGrid.y+cell.row*drawerCellSize,
+        w:drawerCellSize,h:drawerCellSize,action:()=>placeDrawerPiece(piece,cell)}
+      press={target,id}
+    }
+  }
+  function updateDrawerDrag(x,y){
+    drawerDrag.x=x
+    drawerDrag.y=y
+    drawerDrag.moved=drawerDrag.moved || Math.hypot(x-drawerDrag.startX,y-drawerDrag.startY)>=8
+  }
+  function releaseDrawerDrag(x,y){
+    updateDrawerDrag(x,y)
+    const gesture=drawerDrag
+    drawerDrag=null
+    if(!gesture.moved)return
+    const cell=drawerDropCell(gesture)
+    if(cell)placeDrawerPiece(gesture.piece,cell)
+    else if(y>=266 && y<=334 && x>=26 && x<=334){
+      gesture.piece.cell=null
+      drawerNotice=''
+    } else drawerNotice='把衣物拖进格子里再松手。'
+  }
+  function down(px,py,id){
+    if(pageMotion || foldMotion || drag || press || drawerDrag) return
+    const [tableX,tableY]=position(px,py), target=buttons.find(b=>inside(b,tableX,tableY))
+    if(target){
+      press={target,id}
+      if(screen==='cover')draw()
+      return
+    }
+    if(screen==='arrangeDrawer'){drawerDown(tableX,tableY,id);return}
+    if(screen!=='play'||folds.length===total())return
+    const [x,y]=practicePosition(px,py)
+    let part
+    const plan=guidedFolds[garment]
+    if(plan){
+      const step=plan[folds.length]
+      if(inGuidedFold(step,x,y))part=step.id
+      else if(!solo && plan.some(other=>inGuidedFold(other,x,y))){
+        showFoldCorrection(step.id,step.hint)
+        draw()
+        return
+      }
+    } else if(garment==='pants'){
+      if(!folds.length && y>=232 && y<=405 && x>=130 && x<=230)part=x<180?'left':'right'
+      const targetX=folds[0]==='left'?209:151
+      if(folds.length===1 && y>=339 && y<=405 && Math.abs(x-targetX)<=24)part='cuffs'
+      if(!solo && folds.length===1 && y>=232 && y<339 && Math.abs(x-targetX)<=24){
+        showFoldCorrection('cuffs','从裤脚抓起，再往上折。')
+        draw()
+        return
+      }
+    } else {
+      if(y>=237 && y<=396 && x>=68 && x<145)part='left'
+      if(y>=237 && y<=396 && x>215 && x<=292)part='right'
+      if(y>=323 && y<=402 && x>=144 && x<=216)part='bottom'
+      if(part==='bottom' && folds.length<2){
+        const message='先把两侧衣身折进来。'
+        if(solo)notice=message
+        else showFoldCorrection(nextPart(),message)
+        draw()
+        return
+      }
+      if(!solo && folds.length===2 && y>=232 && y<323 && x>=144 && x<=216){
+        showFoldCorrection('bottom','从下摆抓起，再向上折。')
+        draw()
+        return
+      }
+      if(!solo && folds.includes(part)){
+        const target=nextPart()
+        const message=target==='bottom'?'两侧已折好，接着把下摆往上折。':'这一侧已折好，接着折另一侧。'
+        showFoldCorrection(target,message)
+        draw()
+        return
+      }
+    }
+    if(!part || folds.includes(part))return
+    clearCorrection()
+    drag={x,y,part,p:0,id}
+    draw()
+  }
+  function move(px,py,id){
+    if(drawerDrag && drawerDrag.id===id)updateDrawerDrag(...position(px,py))
+    else if(drag && drag.id===id)updateDrag(...practicePosition(px,py))
+    else return
+    draw()
+  }
+  function updateDrag(x,y){
+    if(guidedFolds[garment]){
+      const {axis,distance}=guidedFolds[garment][folds.length]
+      const travel=(x-drag.x)*axis[0]+(y-drag.y)*axis[1]
+      drag.p=Math.max(0,Math.min(.96,travel/distance))
+      return
+    }
+    const distance=(drag.part==='bottom'||drag.part==='cuffs')?(drag.y-y)/115:(x-drag.x)*(drag.part==='left'?1:-1)/82
+    drag.p=Math.max(0,Math.min(.96,distance))
+  }
+  function up(px,py,id){
+    if(press && id===press.id){
+      const target=press.target;press=null
+      if(inside(target,...position(px,py)))target.action()
+    } else if(drawerDrag && drawerDrag.id===id){
+      releaseDrawerDrag(...position(px,py))
+    } else if(drag && drag.id===id){
+      const [x,y]=practicePosition(px,py)
+      updateDrag(x,y)
+      const guidedPantsFirst=garment==='pants' && !solo && folds.length===0
+      const dx=Math.abs(x-drag.x), rise=drag.y-y
+      const liftedEarly=guidedPantsFirst && rise>=24 && rise>dx
+      if(liftedEarly)showFoldCorrection(drag.part,'先把两条裤腿对齐，再往上折。')
+      else if(drag.p>=.65){
+        const {part,p}=drag
+        drag=null
+        animateFold(part,p,1,190,()=>finishFold(part))
+        draw()
+        return
+      }
+      else if(solo){
+        if(Math.hypot(dx,rise)>=8){
+          const part=garment==='pants' && !folds.length?'left':drag.part
+          foldRetries.set(part,(foldRetries.get(part) || 0)+1)
+        }
+        notice=hint?'沿折线再拖远一点。':'还差一点，再试一次。'
+      }
+      else if(Math.hypot(dx,rise)>=8){
+        const vertical=guidedFolds[garment]?guidedFolds[garment][folds.length].axis[1]!==0
+          :drag.part==='bottom'||drag.part==='cuffs'
+        const alongFold=vertical?Math.abs(rise)>=dx:dx>=Math.abs(rise)
+        correctFoldDrag(drag.part,drag.p>0 && alongFold)
+      }
+      const {part,p}=drag
+      drag=null
+      if(p>0)animateFold(part,p,0,160,()=>{})
+    }
+    draw()
+  }
+  function cancel(){drag=press=drawerDrag=null;draw()}
+  resize(options.width,options.height,options.ratio)
+  return {down,move,up,cancel,resize,
+    reduceMotion,setReduceMotion,
+    basketItems:clothes.map(({name,icon})=>({name,icon})),
+    deskBasketItems:deskBasketItems.map(({name,icon})=>({name,icon})),
+    enterBasket(mode){independentMode=mode==='solo';openBasket();draw()},
+    replayLastPractice(mode){
+      startLastPractice(mode==='solo')
+      draw()
+    },
+    openTabletop(){chooseTabletopClothes();draw()},
+    openCards(){showCards();draw()}
+  }
 }
-motionSetting.addEventListener('change',()=>{
- game.setReduceMotion(motionSetting.checked);
- syncMotionSetting();
+if(typeof module!=='undefined')module.exports=startGame
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const home = $('home');
+const canvas = $('table');
+const systemMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const motionSetting = $('motionSetting');
+const radios = [...document.querySelectorAll('input[name=practice]')];
+let selected = 'guided';
+try {
+  const stored = sessionStorage.getItem('foldMenuMode');
+  if (radios.some(radio => radio.value === stored)) selected = stored;
+} catch {}
+for (const radio of radios) {
+  radio.checked = radio.value === selected;
+  radio.addEventListener('change', () => {
+    selected = radio.value;
+    try { sessionStorage.setItem('foldMenuMode',selected); } catch {}
+    if (game.reduceMotion()) return;
+    const choice = radio.nextElementSibling;
+    choice.classList.add('picking');
+    choice.addEventListener('animationend', () => choice.classList.remove('picking'), {once:true});
+  });
+}
+const game = startGame(canvas, {
+  width:innerWidth, height:innerHeight, ratio:devicePixelRatio,
+  read: key => localStorage.getItem(key),
+  save: (key,value=true) => localStorage.setItem(key,typeof value==='boolean'?(value?'1':'0'):value),
+  reduceMotion: () => systemMotion.matches,
+  homeVisibility(visible, lastPractice, navigation) {
+    canvas.hidden = visible;
+    document.body.classList.toggle('playing', !visible);
+    if (visible && navigation) {
+      home.style.setProperty('--page-offset',navigation.offset+'px');
+      home.style.setProperty('--page-opacity',navigation.opacity);
+      home.dataset.pageReturn = '';
+      home.inert = true;
+    } else if (home.hasAttribute('data-page-return')) {
+      delete home.dataset.pageReturn;
+      home.inert = false;
+    }
+    if (visible) {
+      $('recentPractice').hidden = !lastPractice;
+      $('recentGarment').textContent = lastPractice?.name ?? '';
+    }
+  }
 });
-syncMotionSetting();
-function finishOpening(){
- welcome.hidden=true;
- home.hidden=false;
- home.inert=false;
- fitDock();
- window.scrollTo(0,0);
- $('deskTitle').focus({preventScroll:true});
+for (const garment of game.deskBasketItems) {
+  const name = document.createElement('span');
+  name.textContent = garment.name;
+  $('summary').append(name);
 }
-$('openDesk').onclick=()=>{
- if(game.reduceMotion()){finishOpening();return}
- if(welcome.classList.contains('is-opening'))return;
- welcome.classList.add('is-opening');
- home.hidden=false;
- fitDock();
+$('next').onclick = () => game.enterBasket(selected);
+$('cardsButton').onclick = () => game.openCards();
+$('tabletopButton').onclick = () => game.openTabletop();
+$('recentPractice').onclick = () => game.replayLastPractice(selected);
+canvas.onpointerdown = event => {
+  canvas.setPointerCapture(event.pointerId);
+  game.down(event.clientX,event.clientY,event.pointerId);
 };
-welcome.addEventListener('animationend',event=>{
- if(event.target===welcome && event.animationName==='welcome-out')finishOpening();
-});
-systemMotion.addEventListener('change',()=>{
- syncMotionSetting();
- if(game.reduceMotion() && !welcome.hidden && welcome.classList.contains('is-opening'))finishOpening();
-});
+canvas.onpointermove = event => game.move(event.clientX,event.clientY,event.pointerId);
+canvas.onpointerup = event => game.up(event.clientX,event.clientY,event.pointerId);
+// 衣物拖动由指针事件接管，避免快速上折被浏览器当成惯性滚动，吞掉紧接着的按钮点击。
+canvas.addEventListener('touchstart', event => {
+  if (canvas.parentElement.id==='teeStage' && event.cancelable && getComputedStyle(canvas).touchAction==='none') event.preventDefault();
+}, {passive:false});
+// 画布已在 pointerup 处理操作，避免触屏松手后又点中新页面同一位置的按钮。
+canvas.addEventListener('touchend', event => {
+  if (canvas.hidden && event.cancelable) event.preventDefault();
+}, {passive:false});
+canvas.onpointercancel = game.cancel;
+window.onresize = () => game.resize(innerWidth,innerHeight,devicePixelRatio);
+function syncMotion() {
+  motionSetting.checked = game.reduceMotion();
+  motionSetting.disabled = systemMotion.matches;
+  $('motionSystem').hidden = !systemMotion.matches;
+  document.documentElement.classList.toggle('reduced-motion',game.reduceMotion());
+  if (game.reduceMotion()) {
+    home.classList.remove('arriving');
+    document.querySelectorAll('.picking').forEach(choice => choice.classList.remove('picking'));
+  }
+}
+motionSetting.onchange = () => {
+  game.setReduceMotion(motionSetting.checked);
+  syncMotion();
+};
+systemMotion.addEventListener('change', syncMotion);
+syncMotion();
+if (!game.reduceMotion()) {
+  home.classList.add('arriving');
+  const garments = home.querySelectorAll('.laundry');
+  garments[garments.length-1].addEventListener('animationend', () => home.classList.remove('arriving'), {once:true});
+}
+const footer = document.querySelector('footer');
+new ResizeObserver(() => {
+  const height = Math.ceil(footer.getBoundingClientRect().height);
+  if (height) home.style.setProperty('--dock', height+'px');
+}).observe(footer);
 </script>
 </html>
