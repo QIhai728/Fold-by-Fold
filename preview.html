@@ -57,6 +57,37 @@ h1 { position: relative; width: fit-content; max-width: 100%; padding-right: 26p
 .swash { position: absolute; width: calc(63% - 16px); bottom: -6px; right: 26px; height: 9px; color: #eea441; }
 .rays { position: absolute; width: 25px; height: 27px; right: 0; top: -5px; stroke: #d77a24; }
 .scene { display: block; width: 100%; margin-top: 0; height: auto; }
+/* 首页插画里的彩蛋，热区相对原画定位，不改变衣篮与文字的排版。 */
+.scene-spot {
+  position:absolute; border-radius:48%; min-width:44px; min-height:44px;
+  outline-offset:1px; touch-action:manipulation;
+}
+.scene-spot[data-spot="flower"] { left:0; top:6%; width:19%; height:59%; }
+.scene-spot[data-spot="sun"] { left:24%; top:19%; width:27%; height:32%; }
+.scene-spot[data-spot="cat"] { left:60%; top:38%; width:22%; height:38%; }
+.scene-spot:focus-visible { outline:2px dashed #21543a; outline-offset:-2px; }
+.bloom,.visitor,.sun-kiss,.sun-wink { opacity:0; }
+.bloom,.visitor,.sun-kiss,.sun-print,.basket-glints,.desk-cat {
+  transition:opacity 180ms ease, transform 260ms ease-in;
+}
+.bloom { transform-origin:22px 80px; transform:scale(.55) rotate(-18deg); }
+.visitor { transform-origin:276px 104px; transform:translate(-24px,10px) rotate(-16deg) scale(.68); }
+.sun-print { transform-origin:151px 77px; }
+.sun-kiss { transform:translate(-5px,9px); }
+#home[data-flower] .bloom, #home[data-cat] .visitor, #home[data-sun] .sun-kiss {
+  transform:none; opacity:1;
+  transition:opacity 160ms ease, transform 480ms cubic-bezier(.22,.92,.34,1.16);
+}
+#home[data-cat] :is(.basket-glints,.desk-cat) { opacity:0; }
+#home[data-sun] .sun-print { transform:translateY(-1px) scale(1.12); transition-timing-function:ease-out; }
+#home[data-sun] .sun-smile { opacity:0; }
+#home[data-sun] .sun-wink { opacity:1; }
+#home[data-flower] .petals { transform-origin:54px 22px; animation:unfurl 590ms ease-out; }
+#home[data-cat] .kitten-head { transform-origin:303px 98px; animation:listen 1.8s ease-in-out; }
+#home[data-sun] .sun-beams { transform-origin:151px 77px; animation:ray-turn 650ms ease-out; }
+@keyframes unfurl { from { transform:scale(.2) rotate(-56deg); } 72% { transform:scale(1.12) rotate(9deg); } }
+@keyframes listen { 30% { transform:rotate(0); } 52%,74% { transform:rotate(9deg); } }
+@keyframes ray-turn { from { transform:rotate(-45deg); } }
 .basket-label { position: absolute; top: 70.4%; left: 50%; transform: translate(-50%,-50%) rotate(1deg); font-size: clamp(13px,3.95vw,18px); line-height: 1.2; color: #57442b; font-weight: 750; letter-spacing: .045em; white-space: nowrap; }
 figure { position: relative; }
 .caption { background: var(--wood); padding: 2px 15px 10px; font-size: .8125rem; font-weight: 650; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 0; color: #59442c; }
@@ -393,7 +424,7 @@ footer {
 #teeBack:active .pill { transform:translateY(2px); box-shadow:none; }
 .tee-details { padding:clamp(8px,2svh,22px) var(--gutter) clamp(24px,4svh,44px); }
 .tee-title { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
-#teeName { padding-right:0; font-size:2rem; white-space:nowrap; }
+#teeName { padding-right:0; font-size:2rem; word-break:normal; text-wrap:balance; }
 #teeName .swash { right:0; }
 #teeMode {
   background:#e1edcf; border:1.5px solid #35533e; border-radius:9px;
@@ -407,23 +438,35 @@ footer {
 .tee-desk, #teeStage canvas { position:absolute; inset:0; width:100%; height:100%; }
 .tee-desk { overflow:visible; pointer-events:none; }
 #teeStage canvas { outline-offset:-4px; }
+/* 桌边跟叠、屏幕练习与收纳共用桌沿便签。 */
+.tee-controls svg { width:21px; height:21px; flex:none; stroke-width:2; }
 .tee-controls {
-  display:grid; padding:clamp(14px,2.8svh,30px) var(--gutter) calc(18px + env(safe-area-inset-bottom));
-  gap:clamp(12px,2.2svh,24px); align-content:start; flex:1;
+  display:flex; flex-direction:column; flex:1; gap:16px;
+  padding:clamp(12px,2.2svh,24px) var(--gutter) calc(20px + env(safe-area-inset-bottom));
 }
-.tee-note { padding:4px 0 4px 12px; border-left:4px solid #d99243; align-self:center; line-height:1.6; text-wrap:pretty; }
-#teePrompt { font-weight:700; font-size:1.06rem; text-wrap:balance; }
-#teePrep { font-size:.89rem; color:#485c4e; margin-top:3px; }
-#teeAct,#teeUndo {
-  display:flex; gap:8px; justify-content:center; align-items:center; border-radius:18px;
-  min-height:54px; font-size:1.09rem; font-weight:700; padding:10px 14px; line-height:1.5;
+.tee-note {
+  position:relative; text-wrap:pretty; margin-block:auto; padding:16px 15px 13px; background:#fff2d4; border:1.5px solid #af814f;
+  border-radius:14px; flex:none; line-height:1.55;
 }
-#teeAct { position:relative; background:var(--deep); color:white; box-shadow:0 4px #1d4032; }
-#teeAct::before { content:""; position:absolute; inset:5px; border:1px dashed #d5e5c591; border-radius:14px; }
-#teeUndo { min-height:46px; color:var(--deep); font-size:.96rem; border:1.5px solid #46644d; background:#f5f2df; }
-.tee-controls svg { width:21px; height:21px; stroke-width:2; }
-#teeAct:active { transform:translateY(3px); box-shadow:0 1px #1d4032; }
-#teeUndo:active { background:#e5ecd8; }
+.tee-controls #noteTape {
+  display:block; position:absolute; left:50%; transform:translateX(-50%) rotate(-3deg);
+  width:65px; height:17px; top:-9px;
+}
+#teePrompt { font-weight:700; text-wrap:balance; font-size:1.15rem; }
+#teePrep { color:#485c4e; margin-top:3px; font-size:.94rem; }
+#teeButtons { display:flex; flex-wrap:wrap; gap:12px; }
+#teeButtons button { display:flex; align-items:center; justify-content:center; gap:6px; flex:1 1 auto; padding:10px 12px; min-height:54px; font-weight:700; border-radius:16px; font-size:1.06rem; line-height:1.55; }
+:is(#lessonPrevious,#teeUndo) { color:var(--deep); background:#fffdf4; border:1.8px solid #476547; }
+#teeButtons :is(#lessonNext,#teeAct) { flex-grow:2; position:relative; background:var(--deep); color:white; box-shadow:0 4px #1d4032; }
+:is(#lessonNext,#teeAct)::after { content:""; position:absolute; inset:5px; border:1px dashed #9ab89c; border-radius:12px; }
+:is(#lessonPrevious,#teeUndo):active { background:#e4efd9; }
+:is(#lessonNext,#teeAct):active { transform:translateY(2px); }
+.tee-page:is([data-scene="lessonDone"],[data-scene="result"]) .tee-note { background:#e6f0d9; border-color:#91a87d; }
+.tee-page:is([data-scene="lessonDone"],[data-scene="result"]) #teePrompt { color:var(--deep); }
+@container (width < 22em) {
+  #teeButtons { gap:8px; }
+  #teeButtons button { gap:4px; padding-inline:6px; font-size:1rem; }
+}
 @container (width < 21em) {
   #teeName { font-size:1.8rem; }
   .tee-page .window { opacity:.35; }
@@ -435,33 +478,22 @@ footer {
   .tee-details { padding-block:4px 18px; }
   #teeName { font-size:1.74rem; }
   .tee-progress { margin-top:12px; }
-  .tee-controls { padding-block:10px calc(12px + env(safe-area-inset-bottom)); gap:10px; }
-  #teeAct { min-height:48px; }
-}
-@media (max-height:650px) {
-  @container (width < 22em) {
-    #teePrompt { font-size:.98rem; }
-  }
-  @container (width >= 19em) {
-    .tee-controls { display:flex; flex-wrap:wrap; padding-top:8px; gap:7px 10px; }
-    .tee-note { flex-basis:100%; padding-block:0; line-height:1.45; }
-    #teeAct,#teeUndo { flex:1; gap:5px; padding-inline:6px; font-size:.96rem; min-height:46px; }
-  }
 }
 @media (max-height:600px) {
   .tee-page header { min-height:48px; padding-block:2px; }
   .tee-details { padding-block:2px 10px; }
 }
-.tee-page[data-scene="result"] #teeName,
-.tee-page[data-scene="sort"] #teeName { white-space:normal; word-break:normal; text-wrap:balance; }
 .tee-progress { min-height:22px; }
+.tee-progress:has(#drawerTick:not([hidden])) { flex-wrap:nowrap; }
+#drawerTick { flex:none; width:22px; height:22px; color:#fffdf6; background:var(--deep); padding:3px; border-radius:50%; stroke-width:2.8; }
+#teeCount { text-wrap:balance; }
 @container (width < 19em) {
   .tee-page[data-scene="result"] #teeName { font-size:16cqi; }
   .tee-page[data-scene="sort"] #teeName { font-size:14cqi; }
+  .tee-progress { font-size:.8rem; }
 }
 .tee-page[data-scene="result"] .tee-progress,
 .tee-page[data-scene="sort"] .tee-progress { margin-right:18cqi; }
-#drawerTick { width:22px; height:22px; color:#fffdf6; background:var(--deep); padding:3px; border-radius:50%; stroke-width:2.8; }
 #sortActions { display:flex; flex-wrap:wrap; gap:10px; width:100%; }
 #sortActions button {
   flex:1 1 6em; min-height:46px; border:1.5px solid #46644d; background:#f5f2df;
@@ -526,7 +558,7 @@ footer {
 @keyframes stamp-in { from { opacity:0; scale:1.5; } 70% { scale:.91; } }
 @keyframes ink-in { from { opacity:.55; filter:saturate(.3); } }
 /* 翻到图解页。装订环和折角只在纸边，正文允许随字号增高。 */
-#cardDetail { padding:28px var(--gutter) 0; }
+#cardDetail, #tabletopBook { padding:28px var(--gutter) 0; }
 .guide-paper {
   position:relative; padding:20px 16px 12px; background:#fffdf4; border:1.8px solid #795533;
   border-radius:18px; box-shadow:0 3px #f9efcd,0 5px #a87540; transform-origin:left center;
@@ -570,6 +602,47 @@ footer {
   .guide-row { grid-template-columns:minmax(0,1fr); }
   .guide-figures { width:min(100%,255px); margin:auto; }
   #cardTitle { font-size:1.52rem; }
+}
+/* 桌边跟叠的选衣册。整行是同一个入口，步数随折法变化。 */
+#tabletopBook .guide-paper { padding:14px 10px 9px; }
+.lesson-choice {
+  display:grid; grid-template-columns:clamp(62px,20cqi,90px) minmax(0,1fr) auto;
+  align-items:center; width:100%; gap:clamp(8px,3cqi,16px); padding:9px 8px;
+  border-radius:12px; text-align:left; line-height:1.4;
+}
+.lesson-choice + .lesson-choice { position:relative; }
+.lesson-choice + .lesson-choice::before {
+  content:""; position:absolute; inset:0 6px auto; border-top:1.5px dashed #d7c4a3;
+}
+.lesson-choice .sample { width:100%; transition:transform 180ms; }
+.lesson-choice strong { display:block; font-size:1.13rem; font-weight:750; word-break:keep-all; }
+.lesson-choice small { display:block; margin-top:4px; color:var(--sub); font-size:.86rem; font-weight:550; }
+.lesson-choice .count { display:flex; gap:6px; align-items:center; color:var(--deep); font-size:.89rem; font-weight:650; white-space:nowrap; }
+.lesson-choice .arrow { width:18px; height:18px; }
+@media (hover:hover) {
+  .lesson-choice:hover { background:#faf1dc; }
+  .lesson-choice:hover .sample { transform:rotate(-5deg) translateY(-2px); }
+  .lesson-choice:hover .arrow { transform:translateX(3px); }
+}
+.lesson-choice:active { background:#e6efd9; }
+@container (width < 20rem) {
+  .lesson-choice { padding-inline:3px; }
+  .lesson-choice .count { gap:2px; }
+}
+@container (width < 18rem) {
+  .lesson-choice { grid-template-columns:1fr auto; gap:5px; padding:15px 5px; }
+  .lesson-choice .sample { width:70px; }
+  .lesson-choice .lesson-name { grid-area:2/1/3/3; }
+}
+/* 跟着实物叠时，图示随按钮前进和回退，不接管触摸拖动。 */
+.tee-page[data-scene^="lesson"] #teeStage canvas { pointer-events:none; }
+.tee-page[data-scene^="lesson"] .tee-progress { margin-right:13cqi; }
+#teeSteps .current { background:#ffc768; border-color:#845a27; }
+@media (max-height:760px) {
+  .tee-controls { gap:12px; padding-top:15px; }
+  .tee-note { padding:12px 12px 8px; }
+  #teeButtons button { min-height:48px; }
+  .lesson-choice { padding-block:6px; }
 }
 </style>
 <svg class="sr" aria-hidden="true">
@@ -771,6 +844,16 @@ footer {
       <path d="M5 143q20-3 42-1t33 0m-43 16q17-2 28 0m256-41q12-3 47-1m-81 51 30-1m11 15q12 2 35-1"/>
      </g>
      <use href="#window-rays" clip-path="url(#lit-desk)" opacity=".56"/>
+     <!-- 花茎藏在叶片后面，不写进其他页面复用的花盆。 -->
+     <g class="bloom" stroke="#495630" stroke-width="2">
+      <path d="M22 83Q16 45 54 22"/>
+      <g class="petals" stroke="#794826" stroke-width="1.65">
+       <path d="M48 15C45 3 62 2 60 15 71 8 76 24 64 24 76 32 61 41 58 30 55 43 41 36 48 27 34 32 33 15 45 19Q45 16 48 15Z" fill="#fff6c3"/>
+       <circle cx="54" cy="22" r="6.5" fill="#ffc353"/>
+       <path d="m51 20 1-1" stroke="#fff3ba" stroke-width="2.6"/>
+      </g>
+      <use href="#spark" x="71" y="9" width="8" height="11"/>
+     </g>
      <g id="potted-plant" stroke="#405033" stroke-width="2">
       <ellipse cx="23" cy="122" rx="37" ry="6" fill="#bb8657" opacity=".48" stroke="none"/>
       <g class="tall-stem">
@@ -822,9 +905,19 @@ footer {
        <path d="M130 35q13 9 27 0-1 16-14 16-10 0-13-16Z" fill="#ffe0a5"/>
        <path d="m86 60 16 19m95-18-16 19m-69-7 1-8m60 10-1-9" stroke="#78452d" stroke-width="1.8"/>
        <path d="m116 47 8-4M92 63l8 9" stroke="#ffdf9c" stroke-width="3.3"/>
-       <circle cx="151" cy="77" r="9" fill="#ffdf68" stroke="#824f2c" stroke-width="1.6"/>
-       <path d="M151 63v-4m0 32v4m-14-18h-4m32 0h4m-28-10-3-3m23 23 3 3m-23-3-3 3m23-23 3-3" stroke="#824f2c" stroke-width="2"/>
-       <path d="M148 76v1m6-1v1m-5 3q2 2 4 0" stroke-width="1.4"/>
+       <g class="sun-print">
+        <circle cx="151" cy="77" r="9" fill="#ffdf68" stroke="#824f2c" stroke-width="1.6"/>
+        <path class="sun-beams" d="M151 63v-4m0 32v4m-14-18h-4m32 0h4m-28-10-3-3m23 23 3 3m-23-3-3 3m23-23 3-3" stroke="#824f2c" stroke-width="2"/>
+        <path class="sun-smile" d="M148 76v1m6-1v1m-5 3q2 2 4 0" stroke-width="1.4"/>
+        <g class="sun-wink" stroke-width="1.45">
+         <path d="M148 75v1.6m4.3-1 2.6-1.4m-2.6 1.4 2.6 1.3M148.5 80q2.7 3 5.1-.4"/>
+         <path d="M145 78h2m8 0h2" stroke="#ed8251" stroke-width="2"/>
+        </g>
+       </g>
+       <g class="sun-kiss">
+        <path d="M170 57C156 46 166 40 171 46 178 39 185 50 170 57Z" fill="#ff8f77" stroke="#80432b" stroke-width="1.6"/>
+        <path d="m166 48 1-1" stroke="#ffeac5" stroke-width="2.3"/>
+       </g>
       </g>
      </g>
      <!-- 篮沿压住衣物下摆，前面的布标随篮筐排版 -->
@@ -840,6 +933,25 @@ footer {
      <g transform="rotate(1 188 135)">
       <rect x="139" y="119" width="97" height="33" rx="5" fill="#fffae4" stroke="#614529" stroke-width="1.7"/>
       <rect x="142.5" y="122.5" width="90" height="26" rx="3" stroke-dasharray="3 3" stroke="#b5976a" stroke-width="1.1"/>
+     </g>
+     <!-- 短袜前景遮住猫的身子，爪子搭在桌上。 -->
+     <g class="visitor" stroke="#573926" stroke-width="2">
+      <ellipse cx="304" cy="105" rx="28" ry="4.5" fill="#975c2c" opacity=".24" stroke="none"/>
+      <path d="M277 100Q277 73 302 72Q324 73 325 101Q306 108 277 100Z" fill="#f6ad58"/>
+      <g class="kitten-head">
+       <path d="M282 71l2-17q0-5 5-2l11 8q6-2 13 0l12-8q4-3 4 3l1 17q8 21-23 22-32 0-25-23Z" fill="#fff6df"/>
+       <path d="m284 71 1-16q0-4 4-1l11 7q2 15-16 10Zm29-10 12-8q3-2 3 2l1 16q-13 2-16-10Z" fill="#f4aa54" stroke="none"/>
+       <path d="m288 65 1-8 6 5m24 0 6-5v8" fill="#de7e5c" stroke="none"/>
+       <g fill="#553824" stroke="none">
+        <ellipse cx="294" cy="75" rx="2.4" ry="3.1"/><ellipse cx="315" cy="75" rx="2.4" ry="3.1"/>
+        <ellipse cx="290" cy="81" rx="4" ry="2.3" fill="#f8b692"/><ellipse cx="320" cy="81" rx="4" ry="2.3" fill="#f8b692"/>
+       </g>
+       <path d="M303 77h4l-2 2Z" fill="#553824"/>
+       <path d="M305 80q-3 5-6 1m6-1q3 5 6 1M285 79l-9-3m9 6-9 2m50-5 10-3m-10 6 10 2" stroke-width="1.5"/>
+      </g>
+      <path d="M287 101q1-8 8-8t8 8q0 6-8 6t-8-6Zm24 0q0-8 8-8t8 8q0 6-8 6t-8-6Z" fill="#fff6df"/>
+      <path d="M293 103v3m4-3v3m20-3v3m4-3v3" stroke-width="1.4"/>
+      <path d="m334 50 3-7m3 13 7-4" stroke="#c37529" stroke-width="2.6"/>
      </g>
      <!-- 一双短袜搭在篮边 -->
      <g class="laundry" style="--delay:180ms" stroke="#503e39">
@@ -860,6 +972,10 @@ footer {
       <use href="#spark" x="310" y="35" width="8" height="11"/>
      </g>
     </svg>
+    <button type="button" class="scene-spot" data-spot="flower" aria-label="轻点绿植"></button>
+    <button type="button" class="scene-spot" data-spot="sun" aria-label="轻点短袖上的小太阳"></button>
+    <button type="button" class="scene-spot" data-spot="cat" aria-label="轻点篮边的短袜"></button>
+    <span id="sceneReply" class="sr" role="status"></span>
     <span id="basketTitle" class="basket-label">今日衣篮</span>
    </div>
    <figcaption id="summary" class="caption"></figcaption>
@@ -1007,15 +1123,23 @@ footer {
     <span id="cardCount"></span>
    </div>
   </div>
+  <div id="tabletopBook" hidden>
+   <div class="guide-paper">
+    <svg class="rings" viewBox="0 0 260 32" aria-hidden="true"><use href="#book-rings"/></svg>
+    <div id="lessonChoices"></div>
+   </div>
+  </div>
   <div id="cardDetail" hidden>
    <div class="guide-paper">
     <svg class="rings" viewBox="0 0 260 32" aria-hidden="true">
+     <g id="book-rings">
      <g id="book-ring" stroke="#66472d" stroke-width="1.8">
       <circle cx="10" cy="24" r="6" fill="#f1c587"/>
       <rect x="6" y="3" width="8" height="23" rx="4" fill="#8abe9e"/>
       <path d="M9 7v13" stroke="#fff5cf"/>
      </g>
      <use href="#book-ring" x="25"/><use href="#book-ring" x="215"/><use href="#book-ring" x="240"/>
+     </g>
     </svg>
     <div class="guide-label"><span id="cardMethod"></span><span class="seal"><svg aria-hidden="true"><use href="#tick"/></svg>已解锁</span></div>
     <ol id="stepList"></ol>
@@ -1073,12 +1197,19 @@ footer {
    </svg>
   </div>
   <div class="tee-controls">
-   <div class="tee-note" aria-live="polite"><div id="teePrompt"></div><div id="teePrep"></div></div>
-   <button id="teeAct" type="button">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z" fill="#ffda85" stroke="#ffda85"/></svg>
-    <span></span>
-   </button>
-   <button id="teeUndo" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4-6 6 6 6M4 10h10q7 0 7 8v1"/></svg><span>撤回上一折</span></button>
+   <div class="tee-note" aria-live="polite" aria-atomic="true">
+    <svg id="noteTape" aria-hidden="true"><use href="#striped-tape"/></svg>
+    <div id="teePrompt"></div><div id="teePrep"></div>
+   </div>
+   <div id="teeButtons">
+    <button type="button" id="lessonPrevious" hidden>上一步</button>
+    <button type="button" id="lessonNext" hidden>下一步</button>
+    <button id="teeUndo" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4-6 6 6 6M4 10h10q7 0 7 8v1"/></svg><span>撤回上一折</span></button>
+    <button id="teeAct" type="button">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z" fill="#ffda85" stroke="#ffda85"/></svg>
+     <span></span>
+    </button>
+   </div>
    <div id="sortActions" hidden>
     <button id="sortRotate" type="button">旋转</button>
     <button id="sortReset" type="button">重新摆放</button>
@@ -1194,7 +1325,7 @@ function startGame(canvas, options) {
     motionSetting=enabled
     try{options.save(motionKey,enabled)}catch(e){}
   }
-  const ink = '#22342a', paper = '#f3eee3', green = '#3e5c46', peach = '#df987e'
+  const ink = '#22342a', paper = '#f3eee3', green = '#3e5c46'
   let screen = options.homeVisibility ? 'menu' : 'cover', solo = false, folds = [], hint = false, drag = null
   let notice = '', buttons = [], press = null, originX, originY, scale, width, height, ratio
   let foldCorrection = null
@@ -1269,20 +1400,6 @@ function startGame(canvas, options) {
     label('FOLD BY FOLD',26,28,12,green,'left',true)
     line([[26,46],[334,46]],'#b8c0af')
     label(title,26,90,32,ink,'left',true); label(sub,27,128,15)
-  }
-  function board() {
-    box(24,164,312,324,20,'#fbf7ee','#ddd4c2')
-  }
-  function stack() {
-    const colors=['#95a88a','#e5bd78',peach]
-    colors.forEach((col,i)=>{
-      const x=90+i*4,y=350-i*27
-      box(x,y,176,33,12,col,ink)
-      line([[x+16,y+23],[x+143,y+23],[x+151,y+20]],'#59634e')
-    })
-    path([[98,302],[128,270],[222,270],[269,300],[254,308],[108,308]],peach)
-    line([[146,270],[153,278],[177,280],[189,270]])
-    box(222,306,23,11,2,'#fff4d7',ink)
   }
   const coverButton = {x:24,y:554,w:312,h:54}
   const coverDuration = 400
@@ -1469,6 +1586,7 @@ function startGame(canvas, options) {
   // 每个衣片上的轮廓、口袋和针脚共用同一组投影坐标。四个数表示二次曲线的控制点和终点。
   const flat=(x,y)=>[x,y]
   function fabricPath(project,points,fill,stroke,weight=1.95){
+    if(project.height)points=fabricContour(points)
     c.beginPath()
     c.moveTo(...project(...points[0]))
     for(let i=1;i<points.length;i++){
@@ -1484,24 +1602,97 @@ function startGame(canvas, options) {
       c.stroke()
     }
   }
-  // 折轴处固定，布料中段略微弯曲，远端随折叠抬起并回落。
-  function fabricTurn(pivot,axis,span,part,steps,gesture){
-    const amount=progress(part,steps,gesture)
-    if(!amount)return flat
+  // 布面移动时细分长边，让滚边、刺绣和针脚与轮廓共用同一条弧线。
+  function fabricContour(points){
+    const path=[points[0]]
+    for(const [cx,cy,ex=cx,ey=cy] of points.slice(1)){
+      const [x,y]=path.at(-1)
+      const n=Math.max(1,Math.ceil((Math.hypot(cx-x,cy-y)+Math.hypot(ex-cx,ey-cy))/5))
+      for(let j=1;j<=n;j++){
+        const t=j/n,s=1-t
+        path.push([s*s*x+2*s*t*cx+t*t*ex,s*s*y+2*s*t*cy+t*t*ey])
+      }
+    }
+    return path
+  }
+  function clothShadow(map,outline,color='#563e2c'){
+    if(!map.height)return
+    c.save()
+    c.globalAlpha*=.16*map.height
+    c.translate(0,2+7*map.height)
+    fabricPath(map,outline,color)
+    c.restore()
+  }
+  // 固定折轴。抓点附近先翻，远处略滞后；沿折轴的距离决定手指提起的范围。
+  function fabricTurn(pivot,axis,span,part,steps,gesture,grip,flex=1){
+    const p=progress(part,steps,gesture)
+    const active=gesture?.part===part?gesture:null
+    const pinch=(active?.pinch || 0)*(1-.8*easeBetween(p,.22,.93))
+    const settle=active?.rebound || 0
+    if(!p && !pinch && !settle)return flat
     const [nx,ny]=axis
-    const lift=Math.sin(Math.PI*amount)
-    const across=Math.cos(Math.PI*amount)-1
-    const settle=gesture?.part===part?gesture.rebound || 0:0
-    return (x,y)=>{
+    const lift=p>0 && p<1?Math.sin(Math.PI*p):0
+    const across=Math.cos(Math.PI*p)-1
+    const radius=span>80 && nx ? 52 : span<55 ? 30 : 42
+    const map=(x,y)=>{
       const d=(x-pivot[0])*nx+(y-pivot[1])*ny
       const u=Math.min(1,Math.abs(d)/span)
-      const travel=d*(across+.32*lift*(1-u))
-      return [x+travel*nx,y+travel*ny+u*(settle-10*lift)]
+      const along=(y-grip[1])*nx-(x-grip[0])*ny
+      const near=Math.exp(-((along/radius)**2))
+      const curl=flex*lift*(.36*(1-u)+.115-.19*near)
+      const gripLift=pinch*near*Math.min(1,u*2.4)
+      const travel=d*(across+curl-.046*gripLift)
+      const raised=flex*(lift*u*(9+4*near)+5*gripLift)
+      return [x+travel*nx,y+travel*ny+u*settle-raised]
     }
+    map.height=Math.min(1,flex*(lift+.44*pinch))
+    return map
+  }
+  function movingEdge(gesture,part){
+    return gesture?.part===part && (gesture.pinch || gesture.rebound)
+  }
+  // 短袖的局部坐标：沿折线找抓取点，垂直折线量布长。右侧沿用左侧的镜像。
+  function cottonFold(part,p,gesture){
+    const hem=part==='bottom', span=hem?81:72
+    const active=gesture?.part===part?gesture:null
+    const grip=active?.grip ?? (hem?180:278)
+    const pinch=(active?.pinch || 0)*(1-.78*easeBetween(p,.2,.9))
+    const settle=active?.rebound || 0
+    const lift=p>0 && p<1?Math.sin(Math.PI*p):0
+    const turn=Math.cos(Math.PI*p)
+    const height=Math.min(1,lift+pinch*.35)
+    const pressure=v=>Math.exp(-(((v-grip)/(hem?31:43))**2))
+    function project(x,y,shadow=0){
+      const d=hem?y-313:144-x, v=hem?x:y
+      const u=d/span, near=pressure(v)
+      // 抓住的一小片先转，靠折轴的布稍慢。两端落平时弧度归零。
+      const curl=lift*(hem ? .24*(1-u)+.10-.105*near : .46*(1-u)+.16-.32*near)
+      const raised=lift*u*(11+6*near)+pinch*near*Math.min(1,u*2.5)*6
+      const reach=d*(turn+curl)-pinch*near*u*(hem?1:5)
+      const drop=settle*u+shadow*raised*.95
+      if(hem){
+        const tuck=(grip-x)*u*(lift*.07+pinch*.055)
+        return [x+tuck,313+reach-raised*.65+drop]
+      }
+      return [144-reach,y-raised+(grip-y)*near*lift*u*.12+drop]
+    }
+    project.height=height
+    function shadow(outline){
+      if(!height)return
+      const path=fabricContour(outline)
+      for(const offset of [.42,.86]){
+        c.save()
+        c.globalAlpha*=.115
+        fabricPath((x,y)=>project(x,y,offset),path,'#724326',null)
+        c.restore()
+      }
+    }
+    return {project,shadow,height}
   }
   function drawSunnyShirt(steps,gesture,showGuide){
     const edge='#583923', thread='#a95526', cotton='#ffa75b', lining='#ffc27d'
     const hem=progress('bottom',steps,gesture)
+    const turningHem=hem>0 || movingEdge(gesture,'bottom')
     const still=flat
     function seam(project,points,fill=null,stroke=edge,weight=1.95){
       fabricPath(project,points,fill,stroke,weight)
@@ -1513,7 +1704,7 @@ function startGame(canvas, options) {
     }
     // 连续的衣身不画竖向分割线，只有真正翻起后才露出折边。
     c.save()
-    if(hem>0){c.beginPath();c.rect(50,190,260,123);c.clip()}
+    if(turningHem){c.beginPath();c.rect(50,190,260,123);c.clip()}
     const neck=[[144,234],[162,228],[179,240,198,228],[216,234]]
     seam(still,[...neck,[216,393],[180,396,144,393]],cotton,null)
     seam(still,neck)
@@ -1541,20 +1732,25 @@ function startGame(canvas, options) {
     c.restore()
     function sleeve(part){
       const p=progress(part,steps,gesture)
-      const lift=Math.sin(Math.PI*p), turn=Math.cos(Math.PI*p)
-      const spring=gesture?.part===part?gesture.rebound || 0:0
-      const project=(x,y)=>{
-        const u=(144-x)/72
-        const bow=lift*(1-u)*u*13
-        return [144-(144-x)*turn+bow,u*(-12*lift+spring)+y]
-      }
+      const {project,shadow,height}=cottonFold(part,p,gesture)
       c.save()
       if(part==='right'){c.translate(360,0);c.scale(-1,1)}
       const sleeveEdge=[[144,234],[113,242],[109,243,105,247],[73,278],
         [71,280,73,282],[95,307],[97,309,99,307],[118,293],
         [119,343,116,388],[116,391,119,391],[131,393,144,393]]
-      const panel=p>.5?lining:cotton
-      seam(project,sleeveEdge,panel,null)
+      shadow(sleeveEdge)
+      // 布料转到侧面时，折轴仍有一圈可见的厚度。
+      const roll=6*Math.sin(Math.PI*p)**4
+      if(roll>.05){
+        seam(still,[[144,234],[144-roll*1.8,278,144-roll,336],[144-roll,385,144,393]],lining,thread,1.2)
+      }
+      seam(project,sleeveEdge,cotton,null)
+      if(p>.38){
+        c.save()
+        c.globalAlpha*=easeBetween(p,.38,.58)
+        seam(project,sleeveEdge,lining,null)
+        c.restore()
+      }
       seam(project,[[73,280],[79,273],[104,303],[97,308]],'#ffca85',null)
       seam(project,[[79,273],[104,303]],null,thread,1.5)
       stitches(project,[[76,277],[100,305]])
@@ -1565,6 +1761,14 @@ function startGame(canvas, options) {
       stitches(project,[[117,387],[128,388,144,389]])
       seam(project,[[124,245],[138,241]],null,'#ffd68f',2.9)
       seam(project,[[121,371],[123,362,127,358]],null,'#e68744',1.6)
+      if(height){
+        c.save()
+        c.globalAlpha*=Math.min(1,height)
+        seam(project,[[115,263],[102,274,89,278],[99,277,115,263]],'#ffe3aa',null)
+        seam(project,[[112,283],[102,290,97,289],[102,293,112,283]],'#d87638',null)
+        seam(project,[[136,241],[139,299,135,356]],null,'#ffe1a3',2.6)
+        c.restore()
+      }
       seam(project,sleeveEdge)
       if(p>0){
         seam(still,[[144,234],[144,393]],null,edge,Math.min(1.9,p*9))
@@ -1577,26 +1781,51 @@ function startGame(canvas, options) {
     sleeve(upper==='left'?'right':'left')
     sleeve(upper==='left'?'left':'right')
     c.restore()
-    if(hem>0){
-      const lift=Math.sin(Math.PI*hem), turn=Math.cos(Math.PI*hem)
-      const project=(x,y)=>{
-        const u=(y-313)/81
-        const bow=(1-((x-180)/36)**2)*lift
-        return [x+(x-180)*u*lift*.06,313+(y-313)*turn+u*((gesture?.rebound || 0)-9*lift-6*bow)]
-      }
+    if(turningHem){
+      const {project,shadow,height}=cottonFold('bottom',hem,gesture)
       const flap=[[144,313],[144,390],[144,393,147,393],[180,396,213,393],[216,393,216,390],[216,313]]
-      seam(project,flap,hem>.5?cotton:lining)
-      seam(project,[[145,386],[180,389,215,386]],null,thread,1.25)
-      stitches(project,[[145,389],[180,392,215,389]])
-      if(hem<.5){
-        seam(project,[[171,313],[171,394]],null,thread,1.4)
-        seam(project,[[189,313],[189,394]],null,thread,1.4)
-      }else{
+      shadow(flap)
+      const roll=7*Math.sin(Math.PI*hem)**4
+      if(roll>.05){
+        seam(still,[[144,313],[146,313+roll,152,313+roll],[208,313+roll],[214,313+roll,216,313]],lining,thread,1.3)
+      }
+      seam(project,flap,cotton,null)
+      const back=easeBetween(hem,.4,.55)
+      if(back<1){
+        c.save()
+        c.globalAlpha*=1-back
+        // 翻起下摆时保留刚才压在上面的两层侧片，以及露出的半个太阳。
+        seam(project,[[166,313],[180,327,194,313]],'#ffe476','#754122',1.9)
+        seam(project,[[180,324],[180,330]],null,'#754122',2)
+        for(const side of [-1,1]){
+          const x=180+36*side, inner=180+10*side
+          const panel=[[x,313],[inner,313],[inner,358,inner-2*side,390],[inner,392],[x,393]]
+          seam(project,panel,lining,null)
+          seam(project,panel.slice(1),null,edge,1.6)
+          seam(project,[[x-3*side,316],[x-3*side,382]],null,'#ffdc9c',1.5)
+          seam(project,[[inner+5*side,358],[inner+9*side,362,inner+11*side,371]],null,'#e68744',1.6)
+        }
+        c.restore()
+      }
+      if(back>0){
+        c.save()
+        c.globalAlpha*=back
         seam(project,[[149,317],[180,320,211,317]],null,'#ffcb7e',2.5)
         seam(project,[[196,385],[196,375],[207,375],[207,385],[196,385]],'#fff2bd',edge,1.2)
         seam(project,[[199,381],[204,381]],null,thread,1.6)
+        c.restore()
       }
-      seam(still,[[144,313],[180,315,216,313]],null,edge,1.85)
+      if(height){
+        c.save()
+        c.globalAlpha*=Math.min(1,height)
+        seam(project,[[152,382],[157,363,171,351],[160,365,152,382]],'#da7836',null)
+        seam(project,[[163,374],[175,352,190,348]],null,'#ffdc9c',2)
+        c.restore()
+      }
+      seam(project,[[145,386],[180,389,215,386]],null,thread,1.25)
+      stitches(project,[[145,389],[180,392,215,389]])
+      seam(project,flap)
+      if(hem>0)seam(still,[[144,313],[180,315,216,313]],null,edge,1.85*easeBetween(hem,0,.36))
     }
     if(showGuide && !gesture && steps.length<shirtGuide.length){
       const part=(screen==='play' && foldCorrection?.part) || nextPart(steps)
@@ -1610,6 +1839,7 @@ function startGame(canvas, options) {
     const edge='#50364f', lilac='#c49ed0', reverse='#dcbadb', rib='#a47ab5'
     const cream='#fff0cf', thread='#835487'
     const bottom=progress('bottom',steps,gesture)
+    const foldingHem=bottom>0 || movingEdge(gesture,'bottom')
     const [shoulder,underarm]=sweaterSleeveCrease
     function knit(map,points,color=thread,w=1.4){
       fabricPath(map,points,null,color,w)
@@ -1634,16 +1864,22 @@ function startGame(canvas, options) {
     function sidePanel(side){
       const folded=progress(side,steps,gesture)
       const cuff=progress(side+'Cuff',steps,gesture)
-      const body=fabricTurn([146,235],[1,0],94,side,steps,gesture)
+      const body=fabricTurn([146,235],[1,0],94,side,steps,gesture,[0,gesture?.y ?? 266],1.09)
       // 先沿肩头到腋下的斜线计算袖片，再应用衣身翻折，保证两端始终共用一条折轴。
-      const turn=fabricTurn(shoulder,[diagonal,diagonal],44,side+'Cuff',steps,gesture)
+      // 折回后的袖口已镜像，抓点也要还原到平铺时的袖片坐标。
+      const cuffX=gesture?.x==null?57:side==='left'?292-gesture.x:gesture.x-68
+      const turn=fabricTurn(shoulder,[diagonal,diagonal],44,side+'Cuff',steps,gesture,[cuffX,gesture?.y ?? 265],.82)
       const sleeve=(x,y)=>body(...turn(x,y))
+      sleeve.height=turn.height || body.height
       const outside=[shoulder,[124,240,146,235]]
       const inner=[[123,400],[121,348,123,272],[100,279,underarm[0],underarm[1]]]
       const arm=[shoulder,[89,250,52,254],[51,265,52,277],[71,278,88,277]]
       c.save()
       if(side==='right'){c.translate(360,0);c.scale(-1,1)}
-      fabricPath(body,[...outside,[146,400],...inner],folded>.5?reverse:lilac)
+      const panel=[...outside,[146,400],...inner]
+      clothShadow(body,panel)
+      clothShadow(sleeve,arm)
+      fabricPath(body,panel,folded>.5?reverse:lilac)
       if(folded<=.5)pattern(body,146,-1,1)
       ribbing(body,123,146)
       knit(body,outside,edge,2)
@@ -1668,7 +1904,7 @@ function startGame(canvas, options) {
       c.restore()
     }
     c.save()
-    if(bottom){c.beginPath();c.rect(30,180,300,135);c.clip()}
+    if(foldingHem){c.beginPath();c.rect(30,180,300,135);c.clip()}
     const neck=[[146,235],[162,229],[180,238,198,229],[214,235]]
     fabricPath(flat,[...neck,[214,400],[146,400]],lilac)
     knit(flat,neck,edge,2)
@@ -1681,10 +1917,14 @@ function startGame(canvas, options) {
     sidePanel(rightOnTop?'left':'right')
     sidePanel(rightOnTop?'right':'left')
     c.restore()
-    if(bottom){
-      const turn=fabricTurn([180,315],[0,1],85,'bottom',steps,gesture)
+    if(foldingHem){
+      const turn=fabricTurn([180,315],[0,1],85,'bottom',steps,gesture,[gesture?.x ?? 180,0],.92)
       const flap=[[146,315],[146,400],[214,400],[214,315]]
-      fabricPath(turn,flap,bottom>.5?lilac:reverse)
+      clothShadow(turn,flap)
+      fabricPath(turn,flap,lilac)
+      if(bottom<.5){
+        for(const [a,b] of [[146,169],[191,214]])fabricPath(turn,[[a,315],[a,400],[b,400],[b,315]],reverse)
+      }
       ribbing(turn,146,214)
       if(bottom<.5){
         for(const x of [169,191])knit(turn,[[x,315],[x,400]],edge,1.8)
@@ -1694,13 +1934,34 @@ function startGame(canvas, options) {
         knit(turn,[[197,382],[199,380],[202,382]],thread,1.25)
       }
       knit(turn,flap,edge,2)
-      knit(flat,[[146,315],[180,317,214,315]],edge,1.9)
+      if(bottom>0)knit(flat,[[146,315],[180,317,214,315]],edge,Math.min(1.9,bottom*7))
     }
     if(!gesture && showGuide)drawFoldCue(sweaterFolds[steps.length])
   }
   function drawFoldCue(step){
     if(!step)return
     const [x,y]=step.grab
+    if(screen==='tabletopGuide'){
+      // 实物跟叠只标出折线与移动方向，避免把图示看成要按住的拖拽点。
+      c.save()
+      if(step.id!=='align'){
+        c.setLineDash([5,5])
+        c.lineWidth=4.5;line(step.crease,'#fff9e8')
+        c.lineWidth=2;line(step.crease,green)
+        c.setLineDash([])
+      }
+      const length=step.id==='align'?78:step.id?.endsWith('Cuff')?43:65
+      c.translate(x,y)
+      c.rotate(Math.atan2(step.axis[1],step.axis[0]))
+      c.lineJoin='round';c.lineCap='round'
+      for(const [color,weight] of [['#fff9e8',7],['#22573e',3.4]]){
+        c.strokeStyle=color;c.lineWidth=weight
+        c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(length*.48,-17,length,0)
+        c.moveTo(length-12,3);c.lineTo(length,0);c.lineTo(length-5,-11);c.stroke()
+      }
+      c.restore()
+      return
+    }
     if(screen==='done'){
       c.save()
       if(step.id==='align'){
@@ -1740,9 +2001,13 @@ function startGame(canvas, options) {
     const half=progress('bottom',steps,gesture)
     const left=progress('left',steps,gesture), right=progress('right',steps,gesture)
     const stroke=(map,points,color=trim,width=1.25)=>fabricPath(map,points,null,color,width)
-    const shift=(map,dy)=>(x,y)=>{
-      const [u,v]=map(x,y)
-      return [u,v+dy]
+    const shift=(map,dy)=>{
+      const layer=(x,y)=>{
+        const [u,v]=map(x,y)
+        return [u,v+dy]
+      }
+      layer.height=map.height
+      return layer
     }
     // 沿着布边绘制织带与短针脚，翻到背面时织带也随之翻转。
     function band(map,x1,x2,y,dir){
@@ -1761,6 +2026,7 @@ function startGame(canvas, options) {
     function cloth(map,x1,x2,y1,y2,front,topBand,bottomBand,depth,fringe){
       const outline=[[x1+5,y1],[x2-5,y1],[x2,y1,x2,y1+5],[x2,y2-5],
         [x2,y2,x2-5,y2],[x1+5,y2],[x1,y2,x1,y2-5],[x1,y1+5],[x1,y1,x1+5,y1]]
+      clothShadow(map,outline)
       // 每次折起都把下一层留在下面，侧边露出的布层显示厚度。
       if(depth>0)fabricPath(shift(map,depth),outline,'#79b498',edge,1.45)
       if(fringe){
@@ -1786,27 +2052,27 @@ function startGame(canvas, options) {
       c.restore()
       stroke(map,outline,edge,1.65)
     }
-    if(!half){
+    if(!half && !movingEdge(gesture,'bottom')){
       cloth(flat,74,286,253,381,mint,true,true,2,[74,286])
     }else if(half<1){
       cloth(flat,74,286,253,317,mint,true,false,2,[74,286])
       // 布边翻到侧面时收窄针脚，避免织带和流苏挤到折轴外面。
-      const lift=Math.sin(Math.PI*half)
-      const span=64*Math.cos(Math.PI*half)-9*lift+(gesture?.rebound || 0)
-      const turn=(x,y)=>[x,317-3*half+(y-317)/64*(span-3*lift*(1-((x-180)/106)**2))]
-      cloth(turn,74,286,317,381,half>.5?'#a5dbc1':mint,false,Math.abs(span)>14,1.7,Math.abs(span)>26?[74,286]:null)
+      const fold=fabricTurn([180,317],[0,1],64,'bottom',steps,gesture,[gesture?.x ?? 180,0],1.04)
+      const turn=shift(fold,-3*half)
+      const span=Math.abs(turn(180,381)[1]-turn(180,317)[1])
+      cloth(turn,74,286,317,381,half>.5?'#a5dbc1':mint,false,span>14,1.7,span>26?[74,286]:null)
     }else{
-      const base=left>0?145:74, end=right>0?215:286
+      const foldingLeft=left>0 || movingEdge(gesture,'left')
+      const foldingRight=right>0 || movingEdge(gesture,'right')
+      const base=foldingLeft?145:74, end=foldingRight?215:286
       cloth(flat,base,end,253,317,mint,true,false,2,null)
-      cloth(shift(flat,-3),base,end,253,317,'#a5dbc1',true,false,0,[74,286])
+      const settle=gesture?.part==='bottom'?gesture.rebound || 0:0
+      cloth(shift(flat,-3+settle),base,end,253,317,'#a5dbc1',true,false,0,[74,286])
       // 两端先后包住中段，后折的一端盖在前一端上方。
       function foldEnd(id,x1,x2,hinge,p,height){
-        if(!p)return
-        const turn=fabricTurn([hinge,253],[1,0],71,id,steps,gesture)
-        const map=(x,y)=>{
-          const [u,v]=turn(x,y)
-          return [u,v-3-p*height]
-        }
+        if(!p && !movingEdge(gesture,id))return
+        const turn=fabricTurn([hinge,253],[1,0],71,id,steps,gesture,[0,gesture?.y ?? 283],.9)
+        const map=shift(turn,-3-p*height)
         cloth(map,x1,x2,253,317,p>.5?mint:'#a5dbc1',true,false,3,p<.5?[74,286]:null)
       }
       foldEnd('left',74,145,145,left,5)
@@ -1819,7 +2085,8 @@ function startGame(canvas, options) {
     const edge='#553630', seam='#9f4c44', cream='#fff1cb'
     // 袜跟和脚背共用折轴端点，翻起后袜尖停在条纹下方。
     const [heelFold,instepFold]=sockFoldEdge
-    const fold=fabricTurn(instepFold,toeAxis,50,'toes',steps,gesture)
+    const grip=[(gesture?.x ?? 237)-alignedSockX,(gesture?.y ?? 334)+1.5]
+    const toeTurn=fabricTurn(instepFold,toeAxis,50,'toes',steps,gesture,grip,.67)
     const ankle=[heelFold,[-34,319,-28,307],[-25,301,-25,297],
       [-25,250],[-25,246,-21,246],[12,246],[16,246,16,250],
       [16,296],[16,302,...instepFold]]
@@ -1835,31 +2102,46 @@ function startGame(canvas, options) {
       const body=upper?'#f8ac98':'#f18e89'
       const contrast=upper?'#ec726c':'#cd5b62'
       // 袜口叠齐后只露出一小条底色。弧线抬起并轻轻落下，撤回时反向播放。
-      const arc=upper?Math.sin(Math.PI*align):0
+      // 对齐后两只袜子都要进入袜尖翻折，不能用 sin(π) 的浮点余量判断阶段。
+      const aligning=upper && align<1
+      const arc=aligning?Math.sin(Math.PI*align):0
       const bounce=upper && gesture?.part==='align'?gesture.rebound || 0:0
       c.save()
+      // 对袜时，抓住的部分先走，袜尖和袜跟稍后跟上。两边在同一条脚背线上相接。
+      const pinch=upper && gesture?.part==='align'?(gesture.pinch || 0)*(1-align):0
+      const move=(x,y)=>{
+        const near=Math.exp(-(((y-(gesture?.y ?? 282))/35)**2))
+        return [x-arc*(1-near)*6+near*pinch*2,y-near*(arc*3+pinch*5)]
+      }
+      move.height=arc+pinch*.4
+      const sock=aligning?move:flat
+      const fold=aligning?move:toeTurn
       c.translate(upper?116+(alignedSockX-116)*align:sockOrigin,upper?-1.5*align-10*arc+bounce:0)
       c.translate(0,300);c.rotate(-.08*arc)
       c.scale(1+bounce*.007,1-bounce*.01)
       c.translate(0,-300)
-      fabricPath(flat,ankle,body)
-      fabricPath(flat,[[-25,257],[-25,250],[-25,246,-21,246],[12,246],
+      if(upper){
+        clothShadow(sock,ankle)
+        clothShadow(fold,foot)
+      }
+      fabricPath(sock,ankle,body)
+      fabricPath(sock,[[-25,257],[-25,250],[-25,246,-21,246],[12,246],
         [16,246,16,250],[16,257]],contrast)
-      for(let x=-21;x<=13;x+=4)stitch(flat,[[x,249],[x,254]],'#ffbfac',1.1)
-      stitch(flat,[[-25,257],[16,257]])
-      for(const y of [263,271])stitch(flat,[[-24,y],[15,y]],cream,4)
-      stitch(flat,[[-20,281],[-20,297]],'#ffcfb5',2.1)
+      for(let x=-21;x<=13;x+=4)stitch(sock,[[x,249],[x,254]],'#ffbfac',1.1)
+      stitch(sock,[[-25,257],[16,257]])
+      for(const y of [263,271])stitch(sock,[[-24,y],[15,y]],cream,4)
+      stitch(sock,[[-20,281],[-20,297]],'#ffcfb5',2.1)
       const heel=[heelFold,[-32,320,-27,309],[-16,305,-8.4,317.5]]
-      fabricPath(flat,heel,contrast)
-      stitch(flat,[[-25,306],[-14,306,-8.4,317.5]])
-      stitch(flat,ankle,edge,1.85)
+      fabricPath(sock,heel,contrast)
+      stitch(sock,[[-25,306],[-14,306,-8.4,317.5]])
+      stitch(sock,ankle,edge,1.85)
       c.save()
       fabricPath(fold,foot,toes>.5?(upper?'#ffc2a8':'#efa098'):body)
       c.clip()
       const patchColor=toes>.5?(upper?'#ee9180':'#d97475'):contrast
       fabricPath(fold,[heelFold,[-8.4,317.5],[-6,328,-13,341],[-22,336,...heelFold]],patchColor)
       stitch(fold,[[-8.4,317.5],[-6,328,-13,341]])
-      if(!toes)stitch(flat,[heelFold,[-8.4,317.5]],contrast,1.1)
+      if(!toes)stitch(sock,[heelFold,[-8.4,317.5]],contrast,1.1)
       fabricPath(fold,toePatch,patchColor)
       stitch(fold,toeSeam,seam,1.35)
       c.setLineDash([1.8,2.2])
@@ -2130,8 +2412,10 @@ function startGame(canvas, options) {
     const moving=steps[0] || gesture?.part || 'left'
     const mirror=moving==='right'
     const flip=progress(moving,steps,gesture), lift=progress('cuffs',steps,gesture)
-    const foldLeg=fabricTurn([180,231],[1,0],49,moving,steps,gesture)
-    const foldHem=fabricTurn([180,315],[0,1],84,'cuffs',steps,gesture)
+    const lifting=lift>0 || movingEdge(gesture,'cuffs')
+    const gripX=gesture?.x==null?209:mirror?360-gesture.x:gesture.x
+    const foldLeg=fabricTurn([180,231],[1,0],49,moving,steps,gesture,[0,gesture?.y ?? 320],.68)
+    const foldHem=fabricTurn([180,315],[0,1],84,'cuffs',steps,gesture,[gripX,0],.77)
     // 以左裤腿为纸样。先从右边折时，整体镜像，裤袋和卷边跟随同一条裤腿。
     const otherLeg=(x,y)=>[360-x,y]
     const lower=[[133.5,315],[131,369,130,395],[130,397,132,397],
@@ -2159,6 +2443,7 @@ function startGame(canvas, options) {
     function half(map,back,turning){
       const outline=[[180,233],[161,233,138,230],[135,259,133.5,315],
         ...lower.slice(1),[173,290,180,282]]
+      if(turning)clothShadow(map,outline)
       fabricPath(map,outline,back?'#8dbbd6':denim)
       // 裤腰、裤袢与前后不同的口袋。
       fabricPath(map,[[138,230],[161,233,180,233],[180,246],[157,246,136.7,243]],'#abd3e3')
@@ -2191,17 +2476,31 @@ function startGame(canvas, options) {
     c.save()
     if(mirror){c.translate(360,0);c.scale(-1,1)}
     c.save()
-    if(lift){c.beginPath();c.rect(115,216,130,99);c.clip()}
+    if(lifting){c.beginPath();c.rect(115,216,130,99);c.clip()}
     half(otherLeg,false,false)
+    // 侧立的牛仔布仍有厚度，裤脚不会在经过折轴时缩成一根线。
+    if(flip>.32 && flip<.68){
+      const width=2.6*Math.sin(Math.PI*(flip-.32)/.36)**2
+      const rim=(x,y)=>{
+        const [u,v]=foldLeg(x,y)
+        return [u-width,v]
+      }
+      rim.height=foldLeg.height
+      const edgeLine=[[138,230],[135,259,133.5,315],[131,369,130,395]]
+      sew(rim,edgeLine,edge,width*2+.6)
+      sew(rim,edgeLine,'#a6d1e1',width*1.35+.2)
+    }
     half(foldLeg,flip>.5,true)
     c.restore()
-    if(lift){
+    if(lifting){
       // 裤腿向外微张，提起裤脚时略往内收，使外缝对齐裤腰。
       const turn=(x,y)=>foldHem(360-x-8*lift*(y-315)/84,y)
+      turn.height=foldHem.height
+      clothShadow(turn,lower)
       fabricPath(turn,lower,lift>.5?denim:'#8dbbd6')
       legDetails(turn)
       sew(turn,lower,edge,1.95)
-      sew(flat,[[189,315],[207,317,226.5,315]],edge,1.85)
+      if(lift>0)sew(flat,[[189,315],[207,317,226.5,315]],edge,Math.min(1.85,lift*7))
       if(lift>.5)sew(turn,[[167,319],[152,321,137,319]],'#acd5e5',2)
     }
     c.restore()
@@ -2340,7 +2639,7 @@ function startGame(canvas, options) {
   }
   function drawStorage(design){
     const moving=screen==='stowing'
-    const last=basket && (moving?packed.length+1:packed.length)===todayBasket.length
+    const last=basket?(moving?packed.length+1:packed.length)===todayBasket.length:!solo
     const count=basket?todayBasket.length:1
     const t=moving?stowProgress:1
     const open=easeBetween(t,0,.44)-(last?0:easeBetween(t,.8,1))
@@ -2361,7 +2660,7 @@ function startGame(canvas, options) {
       line([[0,69],[360,69]],'#ffda95')
       grain(18,75,43);grain(241,77,35)
       drawerFrame(28,91,304,162,count)
-      if(basket)packed.forEach((item,i)=>drawFoldedItem(item,slot(i),landing,size))
+      if(basket || !moving)packed.forEach((item,i)=>drawFoldedItem(item,slot(i),landing,size))
     }
     if(moving){
       // 用练习页的中心和缩放作为首帧，避免切换时衣物跳回画布中央。
@@ -2506,75 +2805,43 @@ function startGame(canvas, options) {
     tabletopReturn=from
     navigatePage('tabletopGuide')
   }
-  function drawTabletopChoices(){
-    heading('桌边跟叠','选一件你手边的衣服。')
-    board()
-    clothes.filter(item=>tabletopGuides[item.id]).forEach((item,index)=>{
-      const y=180+index*60
-      const centerY=y+26
-      box(40,y,280,52,14,'#f1eadb',green)
-      c.save()
-      c.translate(96,centerY)
-      c.scale(.61,.61)
-      c.translate(-96,-70)
-      basketPreview(item,96)
-      c.restore()
-      label(item.name,145,centerY,19,ink,'left',true)
-      label('›',296,centerY,23,green,'center')
-      buttons.push({x:40,y,w:280,h:52,action:()=>openTabletopGuide(item)})
-    })
-    button('回到主菜单',568,returnToDesk,true)
-  }
   function changeTabletopStep(direction){
-    tabletopStep+=direction
-    startPageMotion('step',0,150)
-  }
-  function drawTabletopGuide(stepOpacity){
     const lesson=tabletopGuides[tabletopItem.id]
-    const step=lesson[tabletopStep]
-    const steps=lesson.slice(0,tabletopStep).map(step=>step.id)
-    const fromCard=tabletopReturn==='done'
-    if(!step){
-      heading('叠好了',tabletopItem.name)
-      board()
-      c.save()
-      c.globalAlpha*=stepOpacity
-      drawGarment(tabletopItem.id,steps,null,true,false)
-      c.restore()
-      button('再选一件',510,chooseTabletopClothes)
-      button('回到主菜单',568,returnToDesk,true)
-      return
-    }
-    const last=tabletopStep===lesson.length-1
-    heading('桌边跟叠',tabletopItem.name+' · 第 '+(tabletopStep+1)+' / '+lesson.length+' 步')
-    label(fromCard?'回到口诀卡':'返回选衣',332,28,14,green,'right',true)
-    buttons.push({x:244,y:6,w:92,h:44,action:()=>navigatePage(tabletopReturn,true)})
-    board()
-    c.save()
-    c.globalAlpha*=stepOpacity
-    label(step.card,44,192,21,ink,'left',true)
-    c.save()
-    c.translate(180,310)
-    c.scale(1.12,1.12)
-    c.translate(-180,-310)
-    drawGarment(tabletopItem.id,steps,null,true,true)
-    c.restore()
-    label(step.tabletopHint || step.hint,44,451,15)
-    c.restore()
-    button(last?'叠好了':'下一步',510,()=>{
-      if(last && fromCard)navigatePage('done',true)
-      else changeTabletopStep(1)
-    })
-    if(tabletopStep)button('上一步',568,()=>changeTabletopStep(-1),true)
+    const forward=direction>0
+    const step=lesson[forward?tabletopStep:tabletopStep-1]
+    if(!step)return
+    animateFold(step.id,forward?0:1,forward?1:0,forward?630:420,()=>{
+      tabletopStep+=direction
+      if(tabletopStep===lesson.length && tabletopReturn==='done')navigatePage('done',true)
+    },true)
   }
   function start(independent, item='shirt', inBasket=false) {
     garment=item; basket=inBasket
     foldRetries.clear();practiceReview=''
     solo=independent; folds=[]; foldMotion=null; hint=false; clearCorrection();screen='play'
   }
-  function animateFold(part,from,to,duration,finish,easeInOut=false){
+  // 按住时只抬起指尖附近的布边，不提前推进折叠进度。
+  function liftFabricEdge(hold){
+    if(reduceMotion())return
+    hold.grip=hold.part==='bottom'?hold.x:hold.y
+    const started=performance.now()
+    function lift(now){
+      if(drag!==hold)return
+      hold.pinch=reduceMotion()?0:easeBetween(now-started,0,130)
+      draw()
+      if(hold.pinch<1 && !reduceMotion())requestFrame(lift)
+    }
+    requestFrame(lift)
+  }
+  const fabricResponse={shirt:[300,3.7],pants:[285,2.3],sweater:[330,4],towel:[315,3.1],socks:[285,3.6]}
+  function animateFold(part,from,to,duration,finish,easeInOut=false,hold=null){
     if(reduceMotion()){finish();return}
-    const movement={part,p:from}
+    const fabric=screen==='tabletopGuide'?tabletopItem.id:garment
+    const movement={part,p:from,x:hold?.x,y:hold?.y,grip:hold?.grip,pinch:hold?.pinch || 0}
+    // 各材质的压平时间与回弹幅度，手动松开和演示共用相同的落点。
+    const [release,rebound]=fabricResponse[fabric]
+    if(hold)duration=to?release:230
+    else if(!to)duration=460
     foldMotion=movement
     const started=Date.now()
     function advance(){
@@ -2586,17 +2853,14 @@ function startGame(canvas, options) {
         draw()
         return
       }
-      const eased=easeInOut?time*time*(3-2*time):1-(1-time)**3
-      movement.p=from+(to-from)*eased
-      if(garment==='socks' && part==='align' && to===1){
-        // 手动松开时剩余距离很短，让回弹跟随落下的时间而非剩余路程。
-        const landing=from===0 ? .72 : .25
-        const tail=Math.max(0,(time-landing)/(1-landing))
-        movement.rebound=Math.sin(Math.PI*2*tail)*(1-tail)*3.6
-      }else if(deskGarments.has(garment) && time>.72){
-        const tail=(time-.72)/.28
-        movement.rebound=-Math.sin(Math.PI*2*tail)*(1-tail)*4*Math.abs(to-from)
-      }
+      const contact=hold && to ? .76-.35*easeBetween(from,.65,.96) : .74
+      const phase=Math.min(1,time/contact)
+      const travel=easeInOut?phase*phase*(3-2*phase):1-(1-phase)**2
+      movement.p=from+(to-from)*travel
+      movement.pinch=(hold?.pinch || 0)*(1-easeBetween(time,0,contact))
+      const tail=Math.max(0,(time-contact)/(1-contact))
+      const direction=fabric==='socks' && part==='align'?1:-1
+      movement.rebound=direction*Math.sin(Math.PI*2*tail)*(1-tail)*rebound*(hold ? .82:1)
       draw()
       requestFrame(advance)
     }
@@ -2695,8 +2959,10 @@ function startGame(canvas, options) {
       else navigatePage('basket',true)
       return
     }
-    if(!solo && item.id==='pants'){screen='pantsStored';return}
-    screen=solo?'done':'stored'
+    // 从口诀卡进入的单件跟练，沿用刚才的衣物和抽屉，独立完成后再打开口诀卡。
+    if(solo){screen='done';return}
+    packed=[item]
+    screen='drawer'
   }
   function startStowing(){
     const item={id:garment,steps:folds.slice(),warm:solo || basket}
@@ -2862,24 +3128,81 @@ function startGame(canvas, options) {
     action()
     draw()
   }
-  teePart('#teeBack').onclick=()=>teeAction(screen==='arrangeDrawer'?()=>navigatePage('drawer',true):returnToDesk)
-  teePart('#teeAct').onclick=()=>{
-    if(screen==='drawer' || screen==='arrangeDrawer')teeAction(openDrawerArrangement)
-    else teeAction(folds.length===total()?startStowing:demonstrateFold)
-  }
-  teePart('#teeUndo').onclick=()=>teeAction(screen==='drawer'?openBasket:undoFold)
+  teePart('#teeBack').onclick=()=>teeAction(()=>{
+    if(screen==='tabletopGuide' && tabletopStep<tabletopGuides[tabletopItem.id].length)navigatePage(tabletopReturn,true)
+    else if(screen==='arrangeDrawer')navigatePage('drawer',true)
+    else returnToDesk()
+  })
+  teePart('#lessonPrevious').onclick=()=>teeAction(()=>changeTabletopStep(-1))
+  teePart('#lessonNext').onclick=()=>teeAction(()=>{
+    if(tabletopStep===tabletopGuides[tabletopItem.id].length)chooseTabletopClothes()
+    else changeTabletopStep(1)
+  })
+  teePart('#teeAct').onclick=()=>teeAction(()=>{
+    if(screen==='drawer' && !basket){
+      start(true,garment)
+      navigatePage('play')
+    }else if(screen==='drawer' || screen==='arrangeDrawer')openDrawerArrangement()
+    else if(folds.length===total())startStowing()
+    else demonstrateFold()
+  })
+  teePart('#teeUndo').onclick=()=>teeAction(screen==='drawer'?(basket?openBasket:returnToDesk):undoFold)
   teePart('#sortReset').onclick=()=>teeAction(openDrawerArrangement)
   teePart('#sortRotate').onclick=()=>teeAction(rotateDrawerPiece)
   function setTeeText(selector,value){
     const node=teePart(selector)
     if(node.textContent!==value)node.textContent=value
   }
+  // 复用练习桌的画布与衣片。跟叠只翻示范步骤，不写入训练进度或解锁记录。
+  function drawTabletopLesson(design,entering){
+    const plan=tabletopGuides[tabletopItem.id]
+    const step=plan[tabletopStep]
+    const last=tabletopStep===plan.length-1
+    const steps=plan.slice(0,tabletopStep).map(entry=>entry.id)
+    if(entering || teeSteps.dataset.page!==String(tabletopStep)){
+      teeSteps.dataset.page=String(tabletopStep)
+      Array.from(teeSteps.children).forEach((dot,i)=>{
+        dot.classList.toggle('complete',i<tabletopStep)
+        dot.classList.toggle('current',i===tabletopStep)
+      })
+      setTeeText('#teeName span',step?tabletopItem.name:'叠好了')
+      setTeeText('#teeMode','桌边跟叠')
+      setTeeText('#teeBackText',step?(tabletopReturn==='done'?'回到口诀卡':'返回选衣'):'主菜单')
+      setTeeText('#teeCount',step?'第 '+(tabletopStep+1)+' / '+plan.length+' 步':tabletopItem.name)
+      teeSteps.hidden=!step
+      teePart('#drawerTick').toggleAttribute('hidden',!!step)
+      setTeeText('#teePrompt',step?step.card:mnemonics[tabletopItem.id])
+      setTeeText('#teePrep',step?(step.tabletopHint || step.hint):'')
+      teePart('#teePrep').hidden=!step
+      teePart('#lessonPrevious').hidden=!step || !tabletopStep
+      setTeeText('#lessonNext',!step?'再选一件':last?'叠好了':'下一步')
+      if(entering)teePart('#teeName').focus({preventScroll:true})
+      else if(!tabletopStep)teePart('#lessonNext').focus({preventScroll:true})
+    }
+    // 最后一折收拢到垫子中央，沿用同一件叠好的衣物作完成图。
+    const settle=!step?1:last && foldMotion?.part===step.id?easeBetween(foldMotion.p,.6,1):0
+    const center=foldedCenter({id:tabletopItem.id,steps})
+    c.translate(180,matCenter)
+    const zoom=design.zoom*(1+settle*.27)
+    c.scale(zoom,zoom)
+    c.translate(-180+(180-center.x)*settle,-315+(315-center.y)*settle)
+    design.paint(steps,foldMotion,!!step)
+    if(!step){
+      c.translate(center.x,center.y)
+      for(const [x,y,size] of [[-58,-33,8],[57,28,6],[65,15,3]]){
+        c.lineWidth=1.2
+        path([[x,y-size*1.3],[x+size*.32,y-size*.32],[x+size,y],[x+size*.32,y+size*.32],
+          [x,y+size*1.3],[x-size*.32,y+size*.32],[x-size,y],[x-size*.32,y-size*.32]],'#ffcf55','#94622c')
+      }
+    }
+  }
   function syncTeeView(navigation){
     const taking=screen==='taking', stowing=screen==='stowing'
     const result=screen==='drawer', sorting=screen==='arrangeDrawer'
     const storage=result || sorting
-    const design=deskGarments.get(garment)
-    if(!design || (!taking && !stowing && !storage && screen!=='play')){
+    const lesson=screen==='tabletopGuide'
+    const design=deskGarments.get(lesson?tabletopItem.id:garment)
+    if(!design || (!lesson && !taking && !stowing && !storage && screen!=='play')){
       if(!teeRoom.hidden){
         teeRoom.hidden=true
         teeRoom.before(canvas)
@@ -2888,55 +3211,79 @@ function startGame(canvas, options) {
       }
       return false
     }
-    const scene=sorting?'sort':result?'result':stowing?'stowing':'practice'
+    const lessonLength=lesson?tabletopGuides[tabletopItem.id].length:0
+    const scene=lesson?(tabletopStep===lessonLength?'lessonDone':'lesson'):
+      sorting?'sort':result?'result':stowing?'stowing':'practice'
     const entering=teeRoom.hidden || teePage.dataset.scene!==scene
     if(teeRoom.hidden){
       teeRoom.hidden=false
       teeStage.append(canvas)
-      teeSteps.replaceChildren(...Array.from({length:total()},()=>document.createElement('i')))
+      teeSteps.replaceChildren(...Array.from({length:lesson?lessonLength:total()},()=>document.createElement('i')))
     }
-    const item=clothes.find(entry=>entry.id===garment)
-    const placed=sorting?arrangement.filter(piece=>piece.cell).length:0
-    const arranged=sorting && placed===arrangement.length
-    const done=folds.length===total()
     if(entering){
       teePage.dataset.scene=scene
-      if(!stowing)teeRoom.scrollTop=0
+      if(!stowing && scene!=='lessonDone')teeRoom.scrollTop=0
+      teePart('#noteTape').style.color=paperStyles[lesson?tabletopItem.id:garment][1]
+      teePart('#lessonNext').hidden=!lesson
+      teePart('#lessonPrevious').hidden=!lesson
       teePart('#teeMode').hidden=storage
       teeSteps.hidden=storage
-      setTeeText('#teeMode',solo?'独立训练':'跟练')
-      setTeeText('#teeBackText',sorting?'练习结果':'主菜单')
       teePart('#teeBack').disabled=stowing
       teePart('#teeAct').disabled=stowing
       teePart('#teeUndo').disabled=stowing
-      teePart('#teeUndo svg').toggleAttribute('hidden',storage)
-      setTeeText('#teeUndo span',result?'再收一篮':'撤回上一折')
+      if(lesson){
+        teePart('#teeAct').hidden=true
+        teePart('#teeUndo').hidden=true
+        teePart('#sortActions').hidden=true
+      }else{
+        setTeeText('#teeMode',solo?'独立训练':'跟练')
+        setTeeText('#teeBackText',sorting?'练习结果':'主菜单')
+        teePart('#teeUndo svg').toggleAttribute('hidden',storage)
+        setTeeText('#teeUndo span',result?(basket?'再收一篮':'回到主菜单'):'撤回上一折')
+      }
     }
     teePage.style.transform=navigation?'translateX('+navigation.offset+'px)':''
     teePage.style.opacity=navigation?navigation.opacity:''
-    setTeeText('#teeName span',sorting?(arranged?'抽屉整理好了':'整理小抽屉'):result?'衣篮收好了':item.name)
-    if(entering && !stowing)teePart('#teeName').focus({preventScroll:true})
-    teePart('#drawerTick').toggleAttribute('hidden',!result && !arranged)
-    teePart('#sortActions').hidden=!sorting || arranged
-    teePart('#sortRotate').disabled=!selectedPiece || drawerFootprint(selectedPiece)[0]===drawerFootprint(selectedPiece)[1]
-    teePart('#teeAct').hidden=sorting?!arranged:!result && solo && !done
-    teePart('#teeAct svg').toggleAttribute('hidden',done || storage)
-    teePart('#teeUndo').hidden=sorting || (!result && !folds.length)
-    if(storage){
-      setTeeText('#teeCount',sorting?'已摆好 '+placed+' / '+arrangement.length+' 件':'已收好 '+packed.length+' / '+todayBasket.length+' 件')
-      const guide=arranged?'这篮衣物都有自己的位置了。':drawerNotice || (selectedPiece?'点一格作为衣物左上角。':'点选或拖动衣物，把它们放进抽屉。')
-      setTeeText('#teePrompt',sorting?guide:'今天的衣服都收进抽屉了。')
-      setTeeText('#teePrep',practiceReview)
-      teePart('#teePrep').hidden=!result || !practiceReview
-      setTeeText('#teeAct span',sorting?'再摆一次':'整理小抽屉')
-    }else{
-      Array.from(teeSteps.children).forEach((step,index)=>step.classList.toggle('complete',index<folds.length))
-      setTeeText('#teeCount','已完成 '+folds.length+' / '+total()+' 折')
-      const stowNote=stowProgress<.75?'正在收好'+item.name+'…':item.name+'收好了。'
-      setTeeText('#teePrompt',stowing?stowNote:prompt())
-      setTeeText('#teePrep',item.prep)
-      teePart('#teePrep').hidden=!!(folds.length || notice)
-      setTeeText('#teeAct span',done?'放进抽屉':'演示这一折')
+    if(!lesson){
+      const item=clothes.find(entry=>entry.id===garment)
+      const placed=sorting?arrangement.filter(piece=>piece.cell).length:0
+      const arranged=sorting && placed===arrangement.length
+      const done=folds.length===total()
+      const single=result && !basket
+      const resultTitle=single?item.name+'收好了':'衣篮收好了'
+      setTeeText('#teeName span',sorting?(arranged?'抽屉整理好了':'整理小抽屉'):result?resultTitle:item.name)
+      if(entering && !stowing)teePart('#teeName').focus({preventScroll:true})
+      teePart('#drawerTick').toggleAttribute('hidden',!result && !arranged)
+      teePart('#sortActions').hidden=!sorting || arranged
+      teePart('#sortRotate').disabled=!selectedPiece || drawerFootprint(selectedPiece)[0]===drawerFootprint(selectedPiece)[1]
+      teePart('#teeAct').hidden=sorting?!arranged:!result && solo && !done
+      teePart('#teeAct svg').toggleAttribute('hidden',done || storage)
+      teePart('#teeUndo').hidden=sorting || (!result && !folds.length)
+      if(single){
+        setTeeText('#teeCount','跟练完成 · '+total()+' 折')
+        setTeeText('#teePrompt',mnemonics[garment])
+        setTeeText('#teePrep','独立完成一次，就能解锁'+item.name+'口诀卡。')
+        teePart('#teePrep').hidden=false
+        setTeeText('#teeAct span','开始独立训练')
+      }else if(storage){
+        setTeeText('#teeCount',sorting?'已摆好 '+placed+' / '+arrangement.length+' 件':'已收好 '+packed.length+' / '+todayBasket.length+' 件')
+        const guide=arranged?'这篮衣物都有自己的位置了。':drawerNotice || (selectedPiece?'点一格作为衣物左上角。':'点选或拖动衣物，把它们放进抽屉。')
+        setTeeText('#teePrompt',sorting?guide:'今天的衣服都收进抽屉了。')
+        setTeeText('#teePrep',practiceReview)
+        teePart('#teePrep').hidden=!result || !practiceReview
+        setTeeText('#teeAct span',sorting?'再摆一次':'整理小抽屉')
+      }else{
+        Array.from(teeSteps.children).forEach((step,index)=>{
+          step.classList.toggle('complete',index<folds.length)
+          step.classList.toggle('current',index===folds.length)
+        })
+        setTeeText('#teeCount','已完成 '+folds.length+' / '+total()+' 折')
+        const stowNote=stowProgress<.75?'正在收好'+item.name+'…':item.name+'收好了。'
+        setTeeText('#teePrompt',stowing?stowNote:prompt())
+        setTeeText('#teePrep',item.prep)
+        teePart('#teePrep').hidden=!!(folds.length || notice)
+        setTeeText('#teeAct span',done?'放进抽屉':'演示这一折')
+      }
     }
     const unit=teeStage.clientWidth/360*ratio
     if(canvas.width!==Math.round(360*unit) || canvas.height!==Math.round(334*unit)){
@@ -2948,7 +3295,8 @@ function startGame(canvas, options) {
     c.clearRect(0,0,360,334)
     c.save()
     c.lineJoin='round';c.lineCap='round'
-    if(sorting)drawDrawerArrangement()
+    if(lesson)drawTabletopLesson(design,entering)
+    else if(sorting)drawDrawerArrangement()
     else if(stowing || result)drawStorage(design)
     else {
       c.globalAlpha=blend
@@ -3005,6 +3353,8 @@ function startGame(canvas, options) {
   const cardPart=selector=>cardPage.querySelector(selector)
   const deck=cardPart('#cardDeck')
   const detail=cardPart('#cardDetail')
+  const book=cardPart('#tabletopBook')
+  let bookScroll=0
   const newCards=new Set()
   const paperStyles={
     shirt:['抽屉折法','#ffc176','#ffedce'],
@@ -3017,15 +3367,43 @@ function startGame(canvas, options) {
   cardPart('header').prepend(document.querySelector('#home .brand').cloneNode(true))
   cardPart('.room').prepend(document.querySelector('#home .window').cloneNode(true))
   cardPart('#cardHome').onclick=()=>{
+    const origin=screen==='tabletopChoose'?'tabletopButton':'cardsButton'
     returnToDesk()
     draw()
-    document.getElementById('cardsButton').focus({preventScroll:true})
+    document.getElementById(origin).focus({preventScroll:true})
   }
   cardPart('#cardIndex').onclick=()=>{navigatePage('cards',true);draw()}
   cardPart('#cardRepeat').onclick=()=>{start(true,garment);navigatePage('play');draw()}
   cardPart('#cardFollow').onclick=()=>{
     openTabletopGuide(clothes.find(item=>item.id===garment),'done')
     draw()
+  }
+  function showTabletopBook(){
+    cardPart('#cardLead').textContent='选一件你手边的衣服。'
+    const choices=cardPart('#lessonChoices')
+    if(choices.childElementCount)return
+    for(const item of clothes){
+      const plan=tabletopGuides[item.id]
+      if(!plan)continue
+      const [method,,patch]=paperStyles[item.id]
+      const button=document.createElement('button')
+      button.type='button'
+      button.className='lesson-choice'
+      button.dataset.item=item.id
+      button.innerHTML=`
+        <svg class="sample" viewBox="0 0 88 88" aria-hidden="true">
+          <path d="M5 43Q7 5 43 7q36-2 39 34 4 39-38 40Q3 81 5 43Z" fill="${patch}" stroke="none"/>
+          <use href="#cloth-${item.id}" x="7" y="6" width="74" height="74" transform="rotate(${item.id==='pants'?4:-5} 44 44)"/>
+        </svg>
+        <span class="lesson-name"><strong>${item.name}</strong><small>${method}</small></span>
+        <span class="count">${plan.length} 步<svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></span>`
+      button.onclick=()=>{
+        bookScroll=cardRoom.scrollTop
+        openTabletopGuide(item)
+        draw()
+      }
+      choices.append(button)
+    }
   }
   function makeMemo(item){
     const open=finished.has(item.id)
@@ -3122,13 +3500,14 @@ function startGame(canvas, options) {
   }
   function syncCardView(navigation){
     const index=screen==='cards'
-    const next=index?'cards':screen==='done'?garment:''
+    const choosing=screen==='tabletopChoose'
+    const next=choosing || index?screen:screen==='done'?garment:''
     if(!next){
       if(cardView){
         cardRoom.hidden=true
         cardView=''
       }
-      if(screen==='menu'){deckScroll=0;lastCard=''}
+      if(screen==='menu'){deckScroll=bookScroll=0;lastCard='';tabletopItem=null}
       return false
     }
     canvas.hidden=true
@@ -3136,14 +3515,17 @@ function startGame(canvas, options) {
       cardView=next
       cardRoom.hidden=false
       deck.hidden=!index
-      detail.hidden=index
-      cardPart('.brand').hidden=!index
-      cardPart('#cardIndex').hidden=index
-      cardPart('#cardTitle span').textContent=index?'叠衣口诀卡':clothes.find(item=>item.id===garment).name
-      if(index)showDeck()
+      book.hidden=!choosing
+      detail.hidden=index || choosing
+      cardPart('.brand').hidden=!index && !choosing
+      cardPart('#cardIndex').hidden=index || choosing
+      cardPart('#cardTitle span').textContent=choosing?'桌边跟叠':index?'叠衣口诀卡':clothes.find(item=>item.id===garment).name
+      if(choosing)showTabletopBook()
+      else if(index)showDeck()
       else showGuidePage()
-      cardRoom.scrollTop=index?deckScroll:0
-      const previous=index && lastCard && deck.querySelector('[data-item="'+lastCard+'"]')
+      cardRoom.scrollTop=choosing?bookScroll:index?deckScroll:0
+      const previous=choosing && tabletopItem?book.querySelector('[data-item="'+tabletopItem.id+'"]'):
+        index && lastCard && deck.querySelector('[data-item="'+lastCard+'"]')
       const target=previous || cardPart('#cardTitle')
       target.focus({preventScroll:true})
     }
@@ -3169,32 +3551,10 @@ function startGame(canvas, options) {
     }
     if(screen==='menu' || screen==='cover'){
       if(!options.homeVisibility)drawDesk()
-    } else if(screen==='tabletopChoose'){
-      drawTabletopChoices()
-    } else if(screen==='tabletopGuide'){
-      drawTabletopGuide(motion?.kind==='step'?motion.opacity:1)
     } else if(screen==='taking'){
       drawTaking()
-    } else if(screen==='pantsStored'){
-      heading('长裤收好了','裤腿先对齐，裤脚找裤腰。')
-      board()
-      pants()
-      button('开始长裤独立训练',510,()=>{
-        start(true,'pants')
-        navigatePage('play')
-      })
-      button('回到主菜单',568,returnToDesk,true)
     } else if(screen==='play') {
       drawPractice()
-    } else {
-      heading('第一件，收好了','换一件颜色，试着自己叠一次。')
-      board()
-      stack()
-      button('开始独立训练',510,()=>{
-        start(true,garment)
-        navigatePage('play')
-      })
-      button('回到主菜单',568,returnToDesk,true)
     }
     if(screen==='cover'){
       buttons=[]
@@ -3315,6 +3675,7 @@ function startGame(canvas, options) {
     if(!part || folds.includes(part))return
     clearCorrection()
     drag={x,y,part,p:0,id}
+    liftFabricEdge(drag)
     draw()
   }
   function move(px,py,id){
@@ -3347,9 +3708,9 @@ function startGame(canvas, options) {
       const liftedEarly=guidedPantsFirst && rise>=24 && rise>dx
       if(liftedEarly)showFoldCorrection(drag.part,'先把两条裤腿对齐，再往上折。')
       else if(drag.p>=.65){
-        const {part,p}=drag
+        const hold=drag
         drag=null
-        animateFold(part,p,1,190,()=>finishFold(part))
+        animateFold(hold.part,hold.p,1,190,()=>finishFold(hold.part),false,hold)
         draw()
         return
       }
@@ -3366,9 +3727,9 @@ function startGame(canvas, options) {
         const alongFold=vertical?Math.abs(rise)>=dx:dx>=Math.abs(rise)
         correctFoldDrag(drag.part,drag.p>0 && alongFold)
       }
-      const {part,p}=drag
+      const hold=drag
       drag=null
-      if(p>0)animateFold(part,p,0,160,()=>{})
+      if(hold.p>0 || hold.pinch)animateFold(hold.part,hold.p,0,160,()=>{},false,hold)
     }
     draw()
   }
@@ -3412,12 +3773,36 @@ for (const radio of radios) {
     choice.querySelector('.mode-ill').addEventListener('animationend', () => choice.classList.remove('picking'), {once:true});
   });
 }
+// 轻点才回应，重复点同一处不会叠加计时。切页时收起，不写入练习记录。
+function setupDeskSurprises() {
+  const status = $('sceneReply');
+  const timers = new Map();
+  const replies = {flower:'绿植开出了一朵小花。', sun:'小太阳眨眨眼，送出一颗爱心。', cat:'小猫从短袜后面探出了头。'};
+  function hide(key) {
+    clearTimeout(timers.get(key));
+    timers.delete(key);
+    home.removeAttribute('data-'+key);
+    if (status.textContent === replies[key]) status.textContent = '';
+  }
+  for (const button of home.querySelectorAll('.scene-spot')) {
+    const key = button.dataset.spot;
+    button.addEventListener('click', () => {
+      if (timers.has(key)) return;
+      home.setAttribute('data-'+key,'');
+      status.textContent = replies[key];
+      timers.set(key,setTimeout(() => hide(key),key==='sun'?1550:2550));
+    });
+  }
+  return () => { for (const key of timers.keys()) hide(key); };
+}
+const hideSurprises = setupDeskSurprises();
 const game = startGame(canvas, {
   width:innerWidth, height:innerHeight, ratio:devicePixelRatio,
   read: key => localStorage.getItem(key),
   save: (key,value=true) => localStorage.setItem(key,typeof value==='boolean'?(value?'1':'0'):value),
   reduceMotion: () => systemMotion.matches,
   homeVisibility(visible, lastPractice, navigation) {
+    if (!visible && !document.body.classList.contains('playing')) hideSurprises();
     canvas.hidden = visible;
     document.body.classList.toggle('playing', !visible);
     if (visible && navigation) {
